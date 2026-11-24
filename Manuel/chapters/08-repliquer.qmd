@@ -1,0 +1,152 @@
+# Répliquer l'étude : hasard, puissance et biais {#sec-ch8}
+
+```{r}
+#| include: false
+source("_common.R")
+RP <- REF$rep; PW <- REF$puissance
+rej <- function(x) mean(x$u$pvalue < .05, na.rm = TRUE)
+rejv <- function(x) mean(x$v$pvalue < .05)
+col <- function(x, k) x$beta[, k]
+k_er <- 4; k_sr <- 5   # Effort → Réussite, SSE → Réussite dans le modèle corrigé
+m100 <- mean(col(RP$plus100, k_er)); m2000 <- mean(col(RP$plus2000, k_er))
+s100 <- sd(col(RP$plus100, k_er)); s2000 <- sd(col(RP$plus2000, k_er))
+```
+
+::: {.callout-tip appearance="simple"}
+## Du manuel à l'application
+[Ouvrir simPath sur l'onglet Répliquer l'étude](https://shiny.dcstats.org/simPath/?onglet=repliquer&scen=reussite).
+:::
+
+::: {.callout-note title="Objectifs du chapitre"}
+- Voir la variabilité d'échantillonnage des coefficients d'une étude à l'autre.
+- Relier la probabilité de rejeter un modèle faux à la taille d'échantillon (puissance).
+- Vérifier qu'un modèle juste est rejeté environ 5 % du temps.
+- Distinguer la **variabilité**, qui diminue avec N, du **biais**, qui n'en dépend pas.
+:::
+
+::: {.callout-tip title="Idée centrale"}
+Une étude n'est qu'un tirage parmi d'autres. En refaisant la même étude des centaines de fois, on voit ce qui relève du hasard (l'étendue des estimations) et ce qui relève d'un mauvais modèle (le décalage systématique des estimations). Plus d'observations réduisent le premier, jamais le second.
+:::
+
+## Refaire l'étude des centaines de fois {#sec-ch8-principe}
+
+Puisque les données de simPath sont simulées à partir d'un modèle connu, on peut faire ce qu'aucun chercheur ne peut faire : **répéter l'étude**. Chaque réplication tire un nouvel échantillon de taille N du vrai modèle, y ajuste **votre** modèle (celui de Construire et évaluer) et le **vrai** modèle, puis enregistre le χ², le CFI, le RMSEA et les coefficients.
+
+::: {.callout-note title="Dans l'application"}
+Dans l'onglet **Répliquer l'étude**, choisissez la **taille de chaque échantillon** et le **nombre de réplications** (100, 200 ou 500), puis cliquez **Lancer les réplications**. La première carte donne, pour votre modèle et pour le vrai modèle, la proportion des réplications où le χ² rejette le modèle et où les indices atteignent leur repère. La seconde montre, pour chaque flèche de votre modèle, l'histogramme des β estimés, avec la vraie valeur (trait rouge, 0 si la flèche n'existe pas dans le vrai modèle) et la moyenne des estimations (tirets).
+:::
+
+![Cinq cents réplications du modèle de départ du scénario Réussite scolaire, N = 400. Le modèle est rejeté à chaque fois; la flèche Effort → Réussite est surestimée en moyenne.](../images/app/ch08_repliquer.png){#fig-app-ch08-rep width=100%}
+
+## Un modèle juste est rejeté… 5 % du temps {#sec-ch8-alpha}
+
+Le test du χ² est construit pour rejeter un modèle juste avec une probabilité α = 0,05. Les réplications le confirment : sur 500 échantillons de N = 2 000, le vrai modèle du scénario Réussite scolaire est rejeté dans `r pct(rejv(RP$vrai2000))` des cas. Dans les petits échantillons, le test est un peu trop sévère (`r pct(PW$rej_vrai[PW$n == 50])` des rejets avec N = 50), parce que la loi du χ² n'est qu'une approximation, valable quand N est grand. Un modèle rejeté une fois n'est donc pas forcément faux; un modèle juste a une chance sur vingt d'être rejeté par malchance.
+
+## Puissance : détecter un modèle faux {#sec-ch8-puissance}
+
+Le modèle de départ (sans les flèches SSE → Réussite et Motivation → Réussite) est faux. Avec N = 100, le χ² le rejette dans `r pct(rej(RP$dep100))` des réplications; avec N = 400, dans `r pct(rej(RP$dep400))`. Le modèle corrigé (une seule flèche manquante, Motivation → Réussite, de β = 0,15) est beaucoup moins faux : il n'est rejeté que dans `r pct(rej(RP$plus100))` des réplications avec N = 100, et dans `r pct(rej(RP$plus400))` avec N = 400. La probabilité de rejeter un modèle faux est la **puissance** du test; elle dépend de l'ampleur de l'erreur et de N.
+
+```{r}
+#| label: fig-puissance
+#| fig-cap: "Proportion des réplications (300 par point) où le χ² rejette le modèle, selon la taille d'échantillon. Le modèle de départ (deux flèches manquantes) est presque toujours rejeté dès N = 150; le modèle corrigé (une petite flèche manquante) demande plusieurs centaines d'observations; le vrai modèle reste près de 5 %."
+#| fig-height: 3.4
+d <- rbind(data.frame(n = PW$n, p = PW$rej_dep, m = "Départ (deux flèches manquantes)"),
+           data.frame(n = PW$n, p = PW$rej_plus, m = "Corrigé (une flèche manquante)"),
+           data.frame(n = PW$n, p = PW$rej_vrai, m = "Vrai modèle"))
+d$m <- factor(d$m, levels = unique(d$m))
+ggplot(d, aes(n, p, colour = m)) + geom_hline(yintercept = .05, linetype = 3) + geom_line(linewidth = 1) + geom_point(size = 2) +
+  scale_colour_manual(values = c(unname(PAL["rouge"]), unname(PAL["orange"]), unname(PAL["vert"]))) +
+  scale_y_continuous(labels = function(x) paste0(v(100 * x, 0), " %"), limits = c(0, 1)) +
+  scale_x_continuous(labels = function(x) ent(x)) +
+  labs(x = "Taille de chaque échantillon (N)", y = "Rejet par le χ²", colour = NULL) + theme_manuel(11) +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+Deux leçons en découlent. Un petit échantillon laisse passer des modèles faux : l'absence de rejet n'est pas une preuve. Un très grand échantillon rejette des modèles presque justes : c'est pourquoi on lit l'ampleur de l'écart (CFI, RMSEA, SRMR) en plus du χ² (chapitre 3).
+
+## Variabilité et biais {#sec-ch8-biais}
+
+Regardons maintenant les coefficients du modèle corrigé, auquel manque toujours la flèche Motivation → Réussite. Le vrai effet direct de l'effort sur la réussite vaut 0,40. D'une réplication à l'autre, l'estimation varie :
+
+- avec N = 100, la moyenne des estimations est `r v(m100)` et leur écart-type `r v(s100, 3)`;
+- avec N = 2 000, la moyenne est `r v(m2000)` et l'écart-type `r v(s2000, 3)`.
+
+L'écart-type a été divisé par plus de quatre : c'est la **variabilité d'échantillonnage**, qui décroît comme $1/\sqrt{N}$. La moyenne, elle, reste vers `r v(m2000)` au lieu de 0,40 : c'est un **biais** de spécification. Puisque la motivation n'a pas de flèche directe vers la réussite, la flèche de l'effort absorbe une partie de son influence. Aucune taille d'échantillon ne corrige ce biais; seul un meilleur modèle le peut.
+
+```{r}
+#| label: fig-biais
+#| fig-cap: "Distribution du β de la flèche Effort → Réussite dans le modèle corrigé (500 réplications). Avec plus d'observations, l'histogramme se resserre autour d'une mauvaise valeur : la vraie valeur (trait rouge) reste hors de portée."
+#| fig-height: 3
+d <- rbind(data.frame(b = col(RP$plus100, k_er), N = "N = 100"), data.frame(b = col(RP$plus2000, k_er), N = "N = 2 000"))
+ggplot(d, aes(b)) + geom_histogram(bins = 40, fill = PAL["bleu"], colour = "white") +
+  geom_vline(xintercept = .40, colour = PAL["rouge"], linewidth = 1.2) +
+  facet_wrap(~N, ncol = 2) + scale_x_continuous(labels = lab_fr(2)) +
+  labs(x = "β estimé de Effort → Réussite", y = "Réplications") + theme_manuel(11)
+```
+
+Le scénario de la plage pousse cette logique à l'extrême : avec seulement les glaces et les sauvetages mesurés, le β de Glaces → Sauvetages vaut en moyenne `r v(mean(RP$plage400$beta))` avec N = 400 et `r v(mean(RP$plage2000$beta))` avec N = 2 000, pour une vraie valeur de zéro. Le modèle est saturé, donc jamais rejeté : 100 % des réplications donnent un ajustement parfait et un coefficient significatif.
+
+## Atelier guidé 8 — Combien d'élèves fallait-il ? {#sec-atelier-8}
+
+### Le besoin
+
+Une équipe prépare une nouvelle enquête sur la réussite scolaire. Elle veut savoir quelle taille d'échantillon permettrait de détecter qu'il manque une flèche modeste au modèle corrigé, et si ses coefficients seraient fiables.
+
+### Reconstituer le cas
+
+Scénario **Réussite scolaire** : modèle de départ + SSE → Réussite. Dans **Répliquer l'étude**, choisissez 500 réplications et N = 100, puis lancez. Recommencez avec N = 400, puis N = 2 000.
+
+### Lire pour décider
+
+Le taux de rejet passe de `r pct(rej(RP$plus100))` (N = 100) à `r pct(rej(RP$plus400))` (N = 400) puis `r pct(rej(RP$plus2000))` (N = 2 000). Pour avoir 80 % de chances de détecter la flèche manquante, il faut entre 400 et 600 élèves (@fig-puissance). Les histogrammes montrent en parallèle que, même avec 2 000 élèves, la flèche Effort → Réussite resterait biaisée tant que la flèche manquante n'est pas ajoutée.
+
+### Conclusion et activité de transfert
+
+« Avec 100 élèves, un modèle auquel il manque un effet de 0,15 passerait le test du χ² trois fois sur quatre. Il faut viser au moins 500 élèves pour le détecter de façon fiable. Mais la taille d'échantillon ne corrige pas un modèle mal spécifié : elle rend seulement ses erreurs plus visibles. »
+
+Ajoutez maintenant Motivation → Réussite (le modèle devient le vrai modèle) et relancez avec N = 100. Que deviennent le taux de rejet et les biais ?
+
+::: {.callout-tip title="Réponse" collapse="true"}
+Le taux de rejet tombe près de 5 % (`r pct(rej(RP$vrai100))` dans nos réplications) : c'est le risque α. Toutes les flèches sont alors sans biais notable : les moyennes des estimations coïncident avec les vraies valeurs, seuls les histogrammes restent larges, puisque N = 100 est petit.
+:::
+
+::: {.callout-important title="À retenir"}
+- Un modèle juste est rejeté par le χ² environ 5 % du temps (un peu plus dans les petits échantillons).
+- La puissance de détecter un modèle faux croît avec N et avec l'ampleur de l'erreur.
+- La variabilité des estimations diminue avec N; le biais dû à une mauvaise spécification, non.
+- Ne pas rejeter un modèle n'est pas le confirmer, surtout avec un petit N.
+:::
+
+## Quiz {.unnumbered}
+
+1. Sur 500 réplications, un modèle juste est rejeté 26 fois. Est-ce inquiétant ?
+2. Pourquoi l'histogramme d'un coefficient se resserre-t-il quand N augmente ?
+3. Un coefficient est biaisé de +0,10 avec N = 200. Que devient le biais avec N = 5 000 ?
+4. Avec un modèle saturé, quelle proportion des réplications rejette le modèle ?
+
+::: {.callout-tip title="Réponses" collapse="true"}
+1. Non : 26/500 = 5,2 %, conforme au risque α de 5 %.
+2. Parce que l'erreur-type d'un coefficient diminue comme $1/\sqrt{N}$.
+3. Il reste d'environ +0,10 : un biais de spécification ne dépend pas de N.
+4. Aucune : avec 0 ddl, le χ² vaut 0 et le modèle n'est jamais testé.
+:::
+
+## Exercices {.unnumbered}
+
+[]{#ex-8-1}
+
+**8.1** — Scénario **Programme de prévention**, chaîne de départ (sans flèche directe). Lancez 500 réplications avec N = 400 puis N = 1 500. Combien de fois la chaîne est-elle rejetée ? Le β de Connaissances → Attitude est-il biaisé ? Pourquoi ?
+
+[Lire le corrigé 8.1](B-solutionnaire.qmd#sol-8-1).
+
+[]{#ex-8-2}
+
+**8.2** — Même scénario, modèle avec flèche directe Heures → Attitude, N = 100. Dans quelle proportion des réplications le β de cette flèche est-il significatif ? Utilisez l'histogramme : quelle part des estimations dépasse environ deux erreurs-types ?
+
+[Lire le corrigé 8.2](B-solutionnaire.qmd#sol-8-2).
+
+[]{#ex-8-3}
+
+**8.3** — Expliquez à un collègue, avec les résultats de ce chapitre, pourquoi « mon modèle n'est pas rejeté » et « mon modèle est vrai » ne sont pas synonymes.
+
+[Lire le corrigé 8.3](B-solutionnaire.qmd#sol-8-3).

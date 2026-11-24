@@ -1,0 +1,134 @@
+# Comparer des modèles {#sec-ch6}
+
+```{r}
+#| include: false
+source("_common.R")
+FD <- REF$fo_dep; FV <- REF$fo_vrai; FI <- REF$fo_inv
+D <- REF$re_dep; P <- REF$re_plus; V <- REF$re_vrai; EQ <- REF$re_eq
+dchi <- fm(FD, "chisq") - fm(FV, "chisq"); pd <- pchisq(dchi, 1, lower.tail = FALSE)
+```
+
+::: {.callout-tip appearance="simple"}
+## Du manuel à l'application
+[Ouvrir simPath sur l'onglet Comparer](https://shiny.dcstats.org/simPath/?onglet=construire&scen=formation).
+:::
+
+::: {.callout-note title="Objectifs du chapitre"}
+- Reconnaître deux modèles emboîtés et les comparer par le test de différence du χ².
+- Utiliser l'AIC et le BIC pour classer des modèles, emboîtés ou non.
+- Reconnaître des modèles équivalents et en tirer les conséquences pour l'interprétation causale.
+- Garder la trace de ses modifications avec l'historique et le bouton Annuler.
+:::
+
+::: {.callout-tip title="Idée centrale"}
+On ne juge pas un modèle seul, on le confronte à des concurrents plausibles. Mais certains concurrents s'ajustent **exactement** aussi bien : face à eux, les données sont muettes, et seule la théorie peut trancher.
+:::
+
+## Modèles emboîtés et test de différence du χ² {#sec-ch6-emboites}
+
+Deux modèles sont **emboîtés** quand l'un s'obtient de l'autre en retirant des flèches (ou, plus généralement, en fixant des paramètres) : le modèle restreint a plus de ddl. Si le modèle complet est juste, la différence de leurs χ² suit une loi du χ² dont les ddl sont la différence de leurs ddl. Un Δχ² significatif indique que les flèches retirées comptent : le modèle restreint est trop simple.
+
+Dans le scénario **Programme de prévention**, la chaîne (3 flèches, `r chi(FD)`) est emboîtée dans le modèle qui ajoute Heures → Attitude (4 flèches, `r chi(FV)`). Le test donne Δχ² = `r v(dchi, 2)` pour Δddl = 1, `r pe(pd)` : la flèche directe améliore significativement l'ajustement, même si la chaîne seule n'était pas rejetée. Les deux tests ne répondent pas à la même question : le χ² simple compare un modèle à l'ajustement parfait, le Δχ² compare deux modèles entre eux.
+
+::: {.callout-note title="Dans l'application"}
+Dans l'onglet **Comparer**, donnez un nom au modèle affiché, puis cliquez **Mémoriser le modèle actuel** (cinq modèles au plus; la liste se vide quand on change de scénario). Choisissez deux modèles dans **Modèle 1** et **Modèle 2** : l'application dit s'ils sont emboîtés et, si oui, fait le test de différence du χ²; elle affiche leurs deux diagrammes côte à côte. Si les données (graine, N ou variables mesurées) diffèrent, elle refuse la comparaison.
+:::
+
+![L'onglet **Comparer** : la chaîne et la chaîne augmentée d'une flèche directe.](../images/app/ch06_comparer.png){#fig-app-ch06-cmp width=100%}
+
+## AIC et BIC {#sec-ch6-aic}
+
+Les critères d'information pèsent l'ajustement contre la complexité. Ils s'appliquent aussi à des modèles **non emboîtés**, à condition qu'ils soient estimés sur les mêmes données. **Le plus petit est préféré.** Le BIC pénalise davantage les paramètres que l'AIC dès que N dépasse environ 8; il favorise donc des modèles plus simples.
+
+```{r}
+#| label: tbl-aic
+#| tbl-cap: "AIC et BIC des deux modèles du scénario Programme de prévention."
+mods <- list(`Chaîne` = FD, `Chaîne + Heures → Attitude` = FV)
+tab(data.frame(Modèle = names(mods), Paramètres = as.integer(sapply(mods, fm, "npar")), `χ²` = sapply(mods, fm, "chisq"),
+  ddl = as.integer(sapply(mods, fm, "df")), AIC = sapply(mods, fm, "aic"), BIC = sapply(mods, fm, "bic"), check.names = FALSE), digits = 1)
+```
+
+Ici, l'AIC préfère le modèle avec flèche directe, le BIC préfère la chaîne, de justesse. Un désaccord entre critères n'est pas un échec : il signale que le gain d'ajustement est modeste au regard de la complexité ajoutée. La décision repose alors sur la théorie et sur l'ampleur du coefficient. Notons qu'AIC et BIC **classent** des modèles; ils ne disent pas si le meilleur est bon.
+
+## Les modèles équivalents {#sec-ch6-equivalents}
+
+Deux modèles sont **équivalents** s'ils reproduisent exactement les mêmes corrélations pour **n'importe quelles données** : même χ², mêmes ddl, mêmes indices, toujours [@maccallum1993]. Aucune analyse statistique ne peut les départager.
+
+Les cas les plus simples :
+
+- **remplacer une corrélation entre deux exogènes par une flèche**, dans un sens ou dans l'autre. Dans le scénario Réussite scolaire, l'arc SSE ↔ Soutien, la flèche SSE → Soutien et la flèche Soutien → SSE donnent tous trois χ²(`r fm(D, "df")`) = `r v(fm(EQ$arc, "chisq"), 2)`;
+- **inverser la première flèche d'une chaîne**, quand elle part d'une variable exogène vers une variable sans autre cause. Dans le scénario Programme de prévention, Heures → Connaissances et Connaissances → Heures donnent le même χ²(`r fm(FD, "df")`) = `r v(fm(FD, "chisq"), 2)` — alors que le second modèle prétend que les connaissances déterminent le nombre d'heures suivies !
+- au chapitre 9, nous verrons qu'une flèche et une corrélation entre termes d'erreur peuvent aussi être équivalentes.
+
+L'existence de modèles équivalents a une conséquence majeure : **un bon ajustement ne confirme jamais le sens des flèches**. Celui-ci vient du plan de recherche — l'ordre temporel des mesures, la manipulation expérimentale d'une variable — ou d'arguments théoriques. Un rapport sérieux mentionne au moins un modèle équivalent plausible et explique pourquoi il a été écarté.
+
+## Garder la trace de ses choix {#sec-ch6-historique}
+
+Comparer des modèles, c'est aussi savoir comment on est passé de l'un à l'autre. Sous le diagramme, l'onglet **Historique** enregistre chaque changement (flèche ajoutée, retirée, inversée; variables décochées; nouvelles données) avec le χ², ses ddl, le Δχ² par rapport à la ligne précédente et le CFI. Le bouton **Annuler la dernière modification** revient en arrière, autant de fois que nécessaire. Le Δχ² n'est affiché que si les données n'ont pas changé.
+
+![L'historique après l'ajout de la flèche Heures → Attitude : le χ² baisse de `r v(dchi, 1)`.](../images/app/ch06_historique.png){#fig-app-ch06-hist width=100%}
+
+## Atelier guidé 6 — Chaîne ou chaîne plus un raccourci ? {#sec-atelier-6}
+
+### Le besoin
+
+Choisir, pour le rapport sur le programme de prévention, entre la chaîne complète et la chaîne avec effet direct Heures → Attitude, puis s'assurer que le sens des flèches est défendable.
+
+### Reconstituer le cas
+
+Scénario **Programme de prévention**. Dans **Comparer**, nommez le modèle « Chaîne » et mémorisez-le. Revenez à **Construire et évaluer**, ajoutez Heures → Attitude, puis mémorisez ce modèle sous le nom « Chaîne + direct ». Dans **Comparer**, sélectionnez les deux. La carte annonce que la chaîne est emboîtée dans le second modèle, avec Δχ² = `r v(dchi, 2)`, Δddl = 1, `r pe(pd)`. La mission correspondante est cochée.
+
+### Lire pour décider
+
+Le test emboîté et l'AIC favorisent la flèche directe; le BIC hésite. La flèche est petite (β = `r v(beta(FV, "Heures", "Attitude"))`) mais théoriquement plausible : un programme de prévention peut changer les attitudes par d'autres voies que les connaissances (exemples marquants, pression du groupe). On retient donc le modèle avec flèche directe, en signalant que le gain est modeste.
+
+### Conclusion et activité de transfert
+
+Le sens des flèches, lui, n'est pas en question ici : le nombre d'heures est fixé par l'employeur **avant** la mesure des connaissances. C'est cet argument de plan de recherche — et non l'ajustement — qui exclut le modèle équivalent Connaissances → Heures.
+
+Mémorisez maintenant un troisième modèle où la première flèche est inversée (Connaissances → Heures, à partir de la chaîne). Comparez-le à la chaîne. Que dit l'application ?
+
+::: {.callout-tip title="Réponse" collapse="true"}
+L'application annonce des **modèles équivalents** : même χ² (`r v(fm(FI, "chisq"), 2)`) et mêmes ddl (`r fm(FI, "df")`). Les coefficients sont aussi identiques en valeur (β = `r v(beta(FI, "Connaissances", "Heures"))` dans les deux sens). Les données ne peuvent pas trancher; l'ordre temporel, oui.
+:::
+
+::: {.callout-important title="À retenir"}
+- Modèles emboîtés : Δχ² avec Δddl; significatif, il défend le modèle le plus complet.
+- AIC et BIC classent des modèles estimés sur les mêmes données; le plus petit est préféré; le BIC favorise la simplicité.
+- Des modèles équivalents ont toujours le même ajustement : l'ajustement ne confirme jamais le sens des flèches.
+- Tenez un historique de vos modifications et rapportez-les.
+:::
+
+## Quiz {.unnumbered}
+
+1. Un modèle A a 4 ddl, un modèle B (A plus une flèche) en a 3. χ²(A) = 12,4, χ²(B) = 9,1. Le test emboîté est-il significatif ?
+2. Peut-on faire un test de différence du χ² entre deux modèles qui ont chacun une flèche que l'autre n'a pas ?
+3. Deux modèles ont χ²(3) = 7,72 tous les deux. Sont-ils nécessairement équivalents ?
+4. Pourquoi le BIC favorise-t-il des modèles plus simples que l'AIC ?
+
+::: {.callout-tip title="Réponses" collapse="true"}
+1. Δχ² = 3,3 pour 1 ddl, p ≈ 0,07 : non significatif au seuil de 0,05.
+2. Non : ils ne sont pas emboîtés. On les compare par l'AIC et le BIC.
+3. Pas nécessairement : ils peuvent coïncider sur ces données seulement. Des modèles équivalents donnent le même ajustement pour **toutes** les données; on le reconnaît par leur structure (ou en changeant de graine : l'égalité persiste).
+4. Parce que sa pénalité par paramètre, ln N, dépasse celle de l'AIC (2) dès que N > 7 environ.
+:::
+
+## Exercices {.unnumbered}
+
+[]{#ex-6-1}
+
+**6.1** — Scénario **Réussite scolaire** : mémorisez le modèle de départ, le modèle de départ + SSE → Réussite, puis ce dernier + Motivation → Réussite. Faites les deux tests emboîtés successifs et relevez les AIC et BIC. Quel modèle retenez-vous ?
+
+[Lire le corrigé 6.1](B-solutionnaire.qmd#sol-6-1).
+
+[]{#ex-6-2}
+
+**6.2** — Toujours dans Réussite scolaire, construisez deux modèles équivalents en remplaçant l'arc SSE ↔ Soutien par une flèche. Changez ensuite de graine : l'équivalence persiste-t-elle ? Que montrent les deux diagrammes de l'onglet **Comparer** ?
+
+[Lire le corrigé 6.2](B-solutionnaire.qmd#sol-6-2).
+
+[]{#ex-6-3}
+
+**6.3** — Une chercheuse compare M1 : X → M → Y et M2 : X → M, Y → M (M reçoit deux flèches). Ces modèles sont-ils emboîtés ? Équivalents ? Essayez une configuration analogue dans un scénario de simPath.
+
+[Lire le corrigé 6.3](B-solutionnaire.qmd#sol-6-3).

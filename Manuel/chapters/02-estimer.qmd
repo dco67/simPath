@@ -1,0 +1,149 @@
+# Estimer un modèle et lire ses coefficients {#sec-ch2}
+
+```{r}
+#| include: false
+source("_common.R")
+D <- REF$re_dep; P <- REF$re_plus
+cfP <- P$cf
+R <- cor(P$d)
+```
+
+::: {.callout-tip appearance="simple"}
+## Du manuel à l'application
+[Ouvrir simPath sur le scénario Réussite scolaire](https://shiny.dcstats.org/simPath/?onglet=construire&scen=reussite).
+:::
+
+::: {.callout-note title="Objectifs du chapitre"}
+- Comprendre comment un modèle récursif s'estime, équation par équation.
+- Lire un coefficient non standardisé (b) et standardisé (β), son erreur-type et sa valeur p.
+- Relier le R² d'une variable endogène à la variance de son terme d'erreur.
+- Expliquer pourquoi un même chemin change de valeur quand on modifie le reste du modèle.
+:::
+
+::: {.callout-tip title="Idée centrale"}
+Chaque coefficient est un effet **partiel** : l'effet d'une cause sur une variable, les **autres causes de cette variable dans le modèle** étant tenues constantes. Sa valeur dépend donc des flèches qui arrivent au même endroit.
+:::
+
+## Estimer, c'est faire une régression par équation {#sec-ch2-estimation}
+
+simPath estime les modèles par maximum de vraisemblance avec lavaan [@rosseel2012]. Pour un modèle récursif, le résultat est le même qu'une série de régressions ordinaires : on régresse chaque variable endogène sur les variables qui pointent vers elle [@kline2023]. Le modèle du mode d'emploi, avec la flèche SSE → Réussite ajoutée, revient à trois régressions :
+
+- Motivation sur SSE et Soutien;
+- Effort sur Motivation;
+- Réussite sur Effort et SSE.
+
+C'est pour cette raison que l'indépendance des termes d'erreur compte : elle garantit que chaque régression peut être menée séparément sans biais. En mode avancé, lorsque des erreurs sont corrélées, cette équivalence se perd et l'estimation devient véritablement simultanée (chapitre 9).
+
+## Coefficients non standardisés et standardisés {#sec-ch2-coefs}
+
+Dans l'onglet **Ajustement et coefficients**, le tableau **Coefficients** (à droite) donne, pour chaque flèche, cinq nombres.
+
+- **b**, le coefficient non standardisé : variation attendue de la variable d'arrivée pour une unité de la variable de départ. Dans simPath, les variables sont centrées réduites avant l'estimation; b s'exprime donc en écarts-types et reste proche de β.
+- **E.-T.**, l'erreur-type de b, qui mesure son imprécision d'échantillonnage.
+- **z** = b / E.-T., et **p**, la valeur p du test de l'hypothèse « ce coefficient vaut zéro dans la population ».
+- **β**, le coefficient **standardisé** : variation attendue, en écarts-types de la variable d'arrivée, pour un écart-type de la variable de départ, les autres causes de la variable d'arrivée étant tenues constantes.
+
+```{r}
+#| label: tbl-coefs
+#| tbl-cap: "Coefficients du modèle de départ augmenté de SSE → Réussite (N = 400, graine 2026), tels qu'affichés dans le tableau **Coefficients**."
+tab(data.frame(Chemin = paste(lib("reussite", cfP$de), "→", lib("reussite", cfP$vers)),
+               b = cfP$b, `E.-T.` = cfP$se, z = cfP$z, p = vp(cfP$p), `β` = cfP$beta, check.names = FALSE))
+```
+
+Le β permet de comparer des chemins entre eux à l'intérieur d'un même échantillon. Ici, l'effet de l'effort sur la réussite (β = `r v(beta(P, "Effort", "Reussite"))`) est environ deux fois plus fort que l'effet direct du statut socio-économique (β = `r v(beta(P, "SSE", "Reussite"))`). Le b, lui, est préférable pour comparer des échantillons ou des études, parce qu'il ne dépend pas des écarts-types propres à chaque échantillon.
+
+::: {.callout-note title="Dans l'application"}
+Le bouton **Coefficients affichés** de la barre latérale fait porter au diagramme soit les β (par défaut), soit les b. L'épaisseur d'une flèche suit la valeur absolue de son coefficient; une flèche bleue est positive, une flèche rouge est négative, et une flèche pointillée marquée « (ns) » n'est pas significative au seuil de 0,05.
+:::
+
+![Le tableau **Coefficients** du modèle de la @tbl-coefs, avec sa phrase de lecture.](../images/app/ch02_coefs.png){#fig-app-ch02-coefs width=60%}
+
+## R² et termes d'erreur {#sec-ch2-r2}
+
+Pour chaque variable endogène, le **R²** est la part de sa variance expliquée par les flèches qui y arrivent. Le reste, **1 − R²**, est la variance standardisée du **terme d'erreur** : tout ce qui influence la variable sans figurer dans le modèle. simPath inscrit cette valeur dans le cercle d'erreur.
+
+```{r}
+#| label: tbl-r2
+#| tbl-cap: "Part de variance expliquée et variance d'erreur des variables endogènes."
+en <- names(P$r2)
+tab(data.frame(Variable = lib("reussite", en), `R²` = unname(P$r2), `Variance d'erreur (1 − R²)` = unname(P$err_var[en]),
+               check.names = FALSE))
+```
+
+Une variance d'erreur élevée n'invalide pas le modèle : la réussite scolaire dépend de bien d'autres choses que de cinq variables. Elle rappelle seulement que le modèle n'est qu'une explication partielle. Inversement, un R² élevé ne prouve pas que les flèches sont causales.
+
+## Un même chemin peut changer de valeur {#sec-ch2-partiel}
+
+Dans le modèle de départ, l'effort était la seule cause de la réussite : β = `r v(beta(D, "Effort", "Reussite"))`, exactement la corrélation observée entre les deux (r = `r v(R["Effort", "Reussite"])`). Une fois SSE → Réussite ajoutée, ce même chemin vaut `r v(beta(P, "Effort", "Reussite"))`. Rien n'a changé dans les données : c'est la **définition** du coefficient qui a changé. Il mesure désormais l'effet de l'effort **à statut socio-économique égal**. Comme l'effort et le SSE sont légèrement corrélés (r = `r v(R["Effort", "SSE"])`), une petite part de ce que l'effort « expliquait » seul revient maintenant au SSE.
+
+Cette dépendance est la règle, non l'exception. Avant d'interpréter un chemin, il faut toujours lire quelles autres flèches arrivent à la même variable.
+
+## Atelier guidé 2 — Lire les coefficients du modèle corrigé {#sec-atelier-2}
+
+### Le besoin
+
+L'équipe du mode d'emploi veut une phrase par chemin pour son rapport, et savoir quelle part de la réussite son modèle explique.
+
+### Reconstituer le cas
+
+Dans **Construire et évaluer**, scénario **Réussite scolaire**, N = 400, graine 2026 : ajoutez la flèche **Statut socio-économique → Réussite** (clic sur SSE, puis sur Réussite). Vérifiez que le tableau **Coefficients** affiche les valeurs de la @tbl-coefs.
+
+### Lire pour rédiger
+
+- *Statut socio-économique → Motivation* (β = `r v(beta(P, "SSE", "Motivation"))`) : à soutien parental égal, les élèves d'un milieu plus favorisé d'un écart-type sont en moyenne plus motivés de `r v(beta(P, "SSE", "Motivation"))` écart-type.
+- *Soutien parental → Motivation* (β = `r v(beta(P, "Soutien", "Motivation"))`) : à SSE égal, le soutien parental est le prédicteur le plus fort de la motivation.
+- *Motivation → Effort* (β = `r v(beta(P, "Motivation", "Effort"))`) et *Effort → Réussite* (β = `r v(beta(P, "Effort", "Reussite"))`) : les deux maillons de la chaîne sont forts.
+- *Statut socio-économique → Réussite* (β = `r v(beta(P, "SSE", "Reussite"))`) : à effort égal, le milieu familial reste associé à la réussite.
+
+Tous les chemins sont significatifs (p < 0,001). Le modèle explique `r pct(P$r2[["Reussite"]])` de la variance de la réussite, `r pct(P$r2[["Motivation"]])` de celle de la motivation et `r pct(P$r2[["Effort"]])` de celle de l'effort.
+
+### Conclusion et activité de transfert
+
+Le verbe « s'accompagne de » (ou « est associé à ») est plus prudent que « cause » : le coefficient est un effet *sous l'hypothèse que le modèle est juste*. Le chapitre 7 montrera comment ce même chiffre peut être gonflé par une variable oubliée.
+
+Retirez maintenant la flèche Effort → Réussite (clic sur la flèche). Que devient le coefficient SSE → Réussite, et pourquoi ?
+
+::: {.callout-tip title="Réponse" collapse="true"}
+SSE devient la seule cause de la réussite : son β devient égal à la corrélation simple entre SSE et Réussite, r = `r v(R["SSE", "Reussite"])`, plus élevée que l'effet partiel de `r v(beta(P, "SSE", "Reussite"))`. Le coefficient ne tient plus l'effort constant. L'ajustement, en revanche, s'effondre : le modèle affirme maintenant que l'effort n'a aucun effet sur la réussite, ce que les données démentent. Annulez la modification avant de poursuivre.
+:::
+
+::: {.callout-important title="À retenir"}
+- Un modèle récursif s'estime comme une suite de régressions, une par variable endogène.
+- β compare les chemins dans un échantillon; b compare les échantillons entre eux.
+- R² + variance d'erreur = 1 (en standardisé). L'erreur regroupe tout ce que le modèle ignore.
+- Un coefficient est un effet partiel : sa valeur dépend des autres flèches qui arrivent à la même variable.
+:::
+
+## Quiz {.unnumbered}
+
+1. Dans un modèle où Réussite ne reçoit qu'une seule flèche, à quoi est égal son β ?
+2. Un chemin a β = 0,05, p = 0,03 avec N = 2 000. Est-il important ?
+3. Le terme d'erreur de Motivation vaut 0,71. Que représente ce nombre ?
+4. Pourquoi l'indépendance des erreurs permet-elle d'estimer chaque équation séparément ?
+
+::: {.callout-tip title="Réponses" collapse="true"}
+1. À la corrélation simple entre la cause et Réussite.
+2. Il est statistiquement distinct de zéro, mais très faible : la significativité dépend de N, l'ampleur se lit dans β.
+3. La part de la variance de la motivation (71 %) que le modèle n'explique pas : variance standardisée de son terme d'erreur, 1 − R².
+4. Parce qu'aucune cause non mesurée ne relie alors deux équations : chaque prédicteur reste indépendant de l'erreur de l'équation où il figure.
+:::
+
+## Exercices {.unnumbered}
+
+[]{#ex-2-1}
+
+**2.1** — Avec le modèle de la @tbl-coefs, basculez l'affichage sur **Non standardisés (b)**. Pourquoi les nombres changent-ils si peu ? Dans quelle situation b et β différeraient-ils nettement ?
+
+[Lire le corrigé 2.1](B-solutionnaire.qmd#sol-2-1).
+
+[]{#ex-2-2}
+
+**2.2** — Ramenez la taille d'échantillon à 50 (même graine). Relevez les β et les valeurs p de SSE → Motivation et de SSE → Réussite. Qu'est-ce qui change le plus : les β ou les valeurs p ? Pourquoi ?
+
+[Lire le corrigé 2.2](B-solutionnaire.qmd#sol-2-2).
+
+[]{#ex-2-3}
+
+**2.3** — Dans le scénario **Stress au travail**, modèle de départ, interprétez en une phrase chacun des deux chemins qui arrivent au stress. Que signifie le signe négatif ?
+
+[Lire le corrigé 2.3](B-solutionnaire.qmd#sol-2-3).

@@ -1,0 +1,147 @@
+# Termes d'erreur et erreurs corrélées {#sec-ch9}
+
+```{r}
+#| include: false
+source("_common.R")
+BD <- REF$be_dep; BC <- REF$be_cov; BF <- REF$be_fl; BF2 <- REF$be_fl2; BB <- REF$be_bow; K <- REF$be_dec
+mi <- BD$mi[BD$mi$mi >= 1, ]
+rc <- BC$err_cov$r[1]
+```
+
+::: {.callout-tip appearance="simple"}
+## Du manuel à l'application
+[Ouvrir simPath en mode avancé, scénario Sommeil et humeur](https://shiny.dcstats.org/simPath/?onglet=construire&scen=bienetre&avance=1).
+:::
+
+::: {.callout-note title="Objectifs du chapitre"}
+- Interpréter le terme d'erreur d'une variable endogène et sa variance.
+- Comprendre ce que représente une corrélation entre deux termes d'erreur.
+- Distinguer modèle partiellement récursif et modèle non récursif selon Kline, et reconnaître le *bow pattern*.
+- Constater qu'une flèche et une corrélation d'erreurs peuvent être équivalentes, avec des interprétations différentes.
+:::
+
+::: {.callout-tip title="Idée centrale"}
+Le terme d'erreur rassemble tout ce que le modèle ignore. Corréler deux erreurs, c'est dire que ces ignorances ont une **source commune** : une cause non mesurée de deux variables. C'est souvent légitime, parfois une échappatoire, et jamais gratuit en identification.
+:::
+
+## Ce que contient un terme d'erreur {#sec-ch9-erreur}
+
+Chaque variable endogène reçoit un terme d'erreur (ou perturbation), dessiné comme un petit cercle. Il représente l'ensemble des causes de cette variable qui ne figurent pas dans le modèle, plus l'erreur de mesure. Sa variance standardisée, inscrite dans le cercle, vaut 1 − R².
+
+Dans un modèle **récursif**, on suppose ces termes **indépendants** : les causes oubliées de la motivation n'ont rien à voir avec celles de la réussite, par exemple. Cette hypothèse est forte. Si un même facteur non mesuré agit sur deux variables endogènes, leurs erreurs sont corrélées, et un modèle qui l'ignore reproduira mal leur corrélation.
+
+## Le mode avancé de simPath {#sec-ch9-mode}
+
+::: {.callout-note title="Dans l'application"}
+Cochez **Mode avancé : corréler des erreurs** dans la barre latérale. Les cercles d'erreur deviennent violets et cliquables : cliquez un cercle, puis un autre, pour tracer un **arc violet** entre les deux erreurs, avec leur corrélation estimée. Un clic sur l'arc le retire. Le menu **Ajouter une flèche sans la souris** propose aussi **Erreur de … et erreur de …**. Les indices de modification incluent alors des lignes « Erreurs A ↔ B ». Décocher le mode avancé retire toutes les corrélations d'erreurs.
+:::
+
+Une corrélation d'erreurs consomme un degré de liberté, comme une flèche. simPath refuse une modification qui rendrait les ddl négatifs.
+
+## Partiellement récursif, non récursif {#sec-ch9-kline}
+
+Selon Kline [-@kline2023], un modèle sans boucle dont certaines erreurs sont corrélées est **partiellement récursif** lorsque les erreurs corrélées appartiennent à des variables **qui ne sont pas reliées par une flèche**. Ces modèles se traitent comme des modèles récursifs : ils sont identifiés. En revanche, une corrélation d'erreurs entre deux variables **reliées par une flèche** — le *bow pattern*, ainsi nommé parce que l'arc et la flèche dessinent un arc et sa corde — rend le modèle **non récursif** et, en l'absence de variable instrumentale, **non identifié** : la corrélation entre les deux variables est une seule information, et le modèle voudrait en tirer deux paramètres (la flèche et la corrélation d'erreurs). Voir la @fig-types au chapitre 1.
+
+Une autre conséquence technique : avec des erreurs corrélées, l'estimation par régressions séparées ne coïncide plus avec le maximum de vraisemblance. simPath laisse alors lavaan estimer le modèle simultanément; les réplications et le bootstrap des effets sont un peu plus lents.
+
+## Le scénario Sommeil et humeur {#sec-ch9-scenario}
+
+En période d'examens, des étudiants déclarent leur activité physique, la qualité de leur sommeil, leur humeur et leur capacité de concentration. Le modèle de départ dit : l'activité physique améliore le sommeil et l'humeur, qui favorisent tous deux la concentration. Il s'ajuste mal : `r ajust(BD)`. Le plus grand résidu relie **Qualité du sommeil** et **Humeur** (`r v(BD$rc["Sommeil", "Humeur"])`) : les deux variables sont plus liées que ne l'explique leur cause commune mesurée, l'activité physique.
+
+Les indices de modification proposent trois modifications, **avec exactement le même indice** (`r v(mi$mi[1], 1)`) : la flèche Sommeil → Humeur, la flèche Humeur → Sommeil, et la corrélation des erreurs de Sommeil et Humeur. Ce n'est pas un hasard : ces trois modèles sont **équivalents**.
+
+![Le scénario Sommeil et humeur en mode avancé, après la corrélation des erreurs de la qualité du sommeil et de l'humeur.](../images/app/ch09_avance.png){#fig-app-ch09-avance width=100%}
+
+## Trois modèles équivalents, trois histoires {#sec-ch9-equivalents}
+
+```{r}
+#| label: tbl-eq9
+#| tbl-cap: "Trois modifications du modèle de départ du scénario Sommeil et humeur (N = 400, graine 2026)."
+tab(data.frame(Modification = c("Erreurs Sommeil ↔ Humeur corrélées", "Flèche Sommeil → Humeur", "Flèche Humeur → Sommeil"),
+  `χ²` = c(fm(BC, "chisq"), fm(BF, "chisq"), fm(BF2, "chisq")), ddl = as.integer(c(fm(BC, "df"), fm(BF, "df"), fm(BF2, "df"))),
+  CFI = c(fm(BC, "cfi"), fm(BF, "cfi"), fm(BF2, "cfi")),
+  `β Activité → Humeur` = c(beta(BC, "Activite", "Humeur"), beta(BF, "Activite", "Humeur"), beta(BF2, "Activite", "Humeur")),
+  `β Activité → Sommeil` = c(beta(BC, "Activite", "Sommeil"), beta(BF, "Activite", "Sommeil"), beta(BF2, "Activite", "Sommeil")),
+  check.names = FALSE), digits = 3)
+```
+
+Les trois modèles s'ajustent exactement de la même façon, mais racontent des histoires différentes :
+
+- avec les **erreurs corrélées**, sommeil et humeur partagent une cause non mesurée (r = `r v(rc)` entre leurs erreurs), par exemple le stress des examens; l'activité physique agit sur l'humeur avec β = `r v(beta(BC, "Activite", "Humeur"))`;
+- avec la flèche **Sommeil → Humeur**, mieux dormir améliore l'humeur (β = `r v(beta(BF, "Sommeil", "Humeur"))`); l'effet direct de l'activité physique sur l'humeur tombe à `r v(beta(BF, "Activite", "Humeur"))`, car une partie de son effet passe désormais par le sommeil;
+- avec la flèche **Humeur → Sommeil**, c'est l'inverse.
+
+Les données ne peuvent pas trancher. Si une décision pratique en dépend — faut-il agir sur le sommeil pour améliorer l'humeur ? — il faut un autre plan : mesures répétées dans le temps, expérience (une intervention sur le sommeil), ou mesure de la cause commune soupçonnée.
+
+## Le *bow pattern* : quand on veut tout {#sec-ch9-bow}
+
+Que se passe-t-il si l'on met à la fois la flèche Sommeil → Humeur **et** la corrélation de leurs erreurs ? Le modèle a 0 ddl, mais il n'est pas un simple modèle saturé : il est **non identifié**. Une infinité de couples (flèche, corrélation d'erreurs) reproduisent la même corrélation entre sommeil et humeur. lavaan converge sur l'un d'eux, mais ne peut pas calculer d'erreurs-types : simPath affiche un encadré rouge *Modèle non identifié* et les valeurs p deviennent « — ».
+
+![L'ajustement du modèle avec flèche et corrélation d'erreurs entre Qualité du sommeil et Humeur : simPath signale l'absence d'identification.](../images/app/ch09_bow.png){#fig-app-ch09-bow width=45%}
+
+Pour estimer les deux paramètres, il faudrait une **variable instrumentale** : une variable qui agit sur le sommeil mais pas directement sur l'humeur (et qui n'est pas liée à leur cause commune). Ici, l'activité physique ne convient pas, puisqu'elle agit sur les deux.
+
+## Atelier guidé 9 — Une cause cachée {#sec-atelier-9}
+
+### Le besoin
+
+Expliquer pourquoi sommeil et humeur restent liés au-delà de l'activité physique, et décider comment le représenter.
+
+### Reconstituer le cas
+
+Choisissez le scénario **Sommeil et humeur : une cause cachée (mode avancé)** et cochez **Mode avancé**. Notez le résidu Sommeil–Humeur et les indices de modification. Cliquez le cercle d'erreur de **Qualité du sommeil**, puis celui d'**Humeur** : l'arc violet apparaît, avec r = `r v(rc)`. Le modèle devient `r ajust(BC)`; la mission 1 se coche.
+
+### Lire pour décider
+
+Cliquez la case Sommeil–Humeur des résidus. La décomposition montre que leur corrélation observée (`r v(K$r_obs, 3)`) est désormais entièrement **non causale** : une part passe par la cause commune mesurée (l'activité physique), le reste par la corrélation des erreurs, surlignée en orange dans le diagramme. Le modèle ne prétend pas que le sommeil agit sur l'humeur.
+
+### Conclusion et activité de transfert
+
+« Au-delà de l'activité physique, sommeil et humeur partagent une cause commune non mesurée (corrélation des erreurs = `r v(rc)`). Un modèle où le sommeil agirait sur l'humeur s'ajusterait exactement aussi bien; nos données ne permettent pas de choisir entre ces deux interprétations. Mesurer le stress des examens permettrait de tester la première. »
+
+Remplacez maintenant la corrélation d'erreurs par la flèche Sommeil → Humeur, mémorisez les deux versions dans **Comparer**, puis ajoutez à la fois la flèche et la corrélation. Que concluez-vous ?
+
+::: {.callout-tip title="Réponse" collapse="true"}
+L'onglet **Comparer** annonce des modèles équivalents : même χ² (`r v(fm(BC, "chisq"), 2)`) et mêmes ddl (`r fm(BC, "df")`); la mission 2 se coche. Avec les deux à la fois, le modèle est non identifié (*bow pattern*) : simPath l'indique en rouge, les erreurs-types sont incalculables et la mission 3 se coche. La leçon : une corrélation d'erreurs et une flèche entre les mêmes variables sont deux façons concurrentes d'expliquer **une seule** corrélation; on ne peut pas estimer les deux sans information supplémentaire.
+:::
+
+::: {.callout-important title="À retenir"}
+- Le terme d'erreur rassemble les causes non mesurées; sa variance standardisée vaut 1 − R².
+- Corréler deux erreurs = supposer une cause commune non mesurée de deux variables endogènes.
+- Partiellement récursif (Kline) : erreurs corrélées entre variables non reliées par une flèche — identifié. *Bow pattern* : flèche + erreurs corrélées entre les mêmes variables — non récursif, non identifié sans instrument.
+- Une flèche et une corrélation d'erreurs peuvent être équivalentes : même ajustement, interprétations causales différentes.
+:::
+
+## Quiz {.unnumbered}
+
+1. La variance d'erreur de Concentration vaut 0,61. Que vaut son R² ?
+2. Pourquoi les trois indices de modification Sommeil → Humeur, Humeur → Sommeil et Erreurs Sommeil ↔ Humeur sont-ils identiques ?
+3. Le modèle avec flèche et corrélation d'erreurs entre Sommeil et Humeur a 0 ddl. Est-ce un modèle saturé comme les autres ?
+4. Corréler les erreurs de deux variables qui ne s'ajustent pas bien est-il une bonne façon d'améliorer un modèle ?
+
+::: {.callout-tip title="Réponses" collapse="true"}
+1. 1 − 0,61 = 0,39.
+2. Parce que les trois modèles obtenus sont équivalents : ils libèrent chacun un paramètre qui reproduit exactement la même corrélation résiduelle.
+3. Non : un modèle saturé ordinaire est identifié (une solution unique). Celui-ci ne l'est pas : une infinité de solutions donnent le même ajustement.
+4. Seulement si l'on peut nommer la cause commune non mesurée qui la justifie. Sinon, c'est une manière facile de « réparer » n'importe quel modèle, qui ne se réplique pas.
+:::
+
+## Exercices {.unnumbered}
+
+[]{#ex-9-1}
+
+**9.1** — Scénario **Réussite scolaire**, mode avancé : à partir du modèle de départ, corrélez les erreurs de Motivation et de Réussite au lieu d'ajouter des flèches. L'ajustement s'améliore-t-il ? Ce modèle est-il partiellement récursif ou non récursif ? Comment l'interpréteriez-vous ?
+
+[Lire le corrigé 9.1](B-solutionnaire.qmd#sol-9-1).
+
+[]{#ex-9-2}
+
+**9.2** — Dans le scénario Sommeil et humeur, pourquoi ne peut-on pas corréler l'erreur d'Activité physique avec celle d'Humeur ? Et pourquoi la corrélation entre les erreurs de Qualité du sommeil et de Concentration rendrait-elle le modèle non identifié ?
+
+[Lire le corrigé 9.2](B-solutionnaire.qmd#sol-9-2).
+
+[]{#ex-9-3}
+
+**9.3** — Avec le modèle à erreurs corrélées du scénario Sommeil et humeur, lancez 200 réplications avec N = 400 dans **Répliquer l'étude**. Le modèle est-il rejeté plus souvent que le vrai modèle ? Que montre l'onglet **La vérité** ?
+
+[Lire le corrigé 9.3](B-solutionnaire.qmd#sol-9-3).

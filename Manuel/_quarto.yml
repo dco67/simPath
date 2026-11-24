@@ -1,0 +1,79 @@
+project:
+  type: book
+  output-dir: _book
+  execute-dir: project
+book:
+  title: "L’analyse des chemins"
+  subtitle: "Construire, évaluer et interpréter des modèles avec simPath"
+  author: "Daniel Coulombe"
+  date: "2026-11-24"
+  output-file: Manuel_simPath
+  site-url: https://dcstats.org/simPath/
+  cover-image: cover.png
+  downloads: [pdf, epub]
+  navbar:
+    right:
+      - text: "Ouvrir simPath"
+        href: https://shiny.dcstats.org/simPath/
+  chapters:
+    - index.qmd
+    - chapters/00-parcours.qmd
+    - chapters/01-diagrammes.qmd
+    - chapters/02-estimer.qmd
+    - chapters/03-ajustement.qmd
+    - chapters/04-diagnostic.qmd
+    - chapters/05-effets.qmd
+    - chapters/06-comparer.qmd
+    - chapters/07-omises.qmd
+    - chapters/08-repliquer.qmd
+    - chapters/09-erreurs.qmd
+    - chapters/10-rapport.qmd
+    - references.qmd
+  appendices:
+    - chapters/A-notation.qmd
+    - chapters/B-solutionnaire.qmd
+    - chapters/C-scenarios.qmd
+    - chapters/C2-etudes.qmd
+    - chapters/D-depannage.qmd
+    - chapters/E-glossaire.qmd
+lang: fr
+date-format: "D MMMM YYYY"
+bibliography: references.bib
+link-citations: true
+nocite: "@*"
+number-sections: true
+toc: true
+execute:
+  echo: false
+  warning: false
+  message: false
+  freeze: auto
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc-depth: 2
+    code-copy: false
+    html-math-method: mathml
+    link-external-newwindow: true
+  pdf:
+    documentclass: scrreprt
+    pdf-engine: lualatex
+    papersize: a4
+    fontsize: 11pt
+    geometry: margin=23mm
+    mainfont: DejaVu Serif
+    sansfont: DejaVu Sans
+    monofont: DejaVu Sans Mono
+    include-in-header: preamble.tex
+    include-before-body: cover.tex
+    colorlinks: true
+    callout-icon: false
+    toc-depth: 1
+    fig-pos: htbp
+    keep-tex: true
+    filters: [filtres/tableaux.lua]
+  epub:
+    toc-depth: 2
+    css: styles.css
+    cover-image: cover.png

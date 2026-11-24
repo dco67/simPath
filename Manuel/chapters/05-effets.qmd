@@ -1,0 +1,154 @@
+# Effets directs, indirects et totaux {#sec-ch5}
+
+```{r}
+#| include: false
+source("_common.R")
+FO <- REF$fo_vrai; FE <- REF$fo_eff; FD <- REF$fo_dep; TR <- REF$tr_vrai; TE <- REF$tr_eff
+ef <- function(E, c, e) E[E$cause == c & E$effet == e, ]
+ha <- ef(FE, "Heures", "Attitude"); hc <- ef(FE, "Heures", "Comportement")
+aq <- ef(TE, "Autonomie", "Quitter")
+RE <- REF$re_eff; sr <- ef(RE, "SSE", "Reussite")
+```
+
+::: {.callout-tip appearance="simple"}
+## Du manuel à l'application
+[Ouvrir simPath sur le scénario Programme de prévention](https://shiny.dcstats.org/simPath/?onglet=construire&scen=formation).
+:::
+
+::: {.callout-note title="Objectifs du chapitre"}
+- Calculer un effet indirect comme produit des coefficients le long d'un chemin.
+- Additionner effet direct et effets indirects pour obtenir l'effet total.
+- Juger un effet indirect avec un intervalle de confiance bootstrap.
+- Parler de médiation complète ou partielle sans oublier que ces mots décrivent un **modèle**.
+:::
+
+::: {.callout-tip title="Idée centrale"}
+Une cause peut agir directement, ou par l'intermédiaire d'autres variables. L'effet total est la somme de toutes ces voies. Comme un effet indirect est un **produit**, sa distribution d'échantillonnage est asymétrique : on le juge avec un intervalle bootstrap plutôt qu'avec un test z.
+:::
+
+## Trois effets pour une même paire {#sec-ch5-trois}
+
+Dans un modèle de chemins, l'influence d'une variable X sur une variable Y se décompose ainsi [@kline2023] :
+
+- l'**effet direct** est le coefficient de la flèche X → Y (zéro s'il n'y a pas de flèche);
+- un **effet indirect** suit un chemin causal passant par une ou plusieurs variables intermédiaires (les **médiateurs**); il vaut le **produit des coefficients** le long de ce chemin; s'il y a plusieurs chemins, on additionne les produits;
+- l'**effet total** est la somme de l'effet direct et des effets indirects.
+
+Dans le scénario **Programme de prévention**, des employés ont suivi un nombre variable d'heures d'un programme de prévention des accidents; on mesure ensuite leurs connaissances, leur attitude envers la sécurité et leur comportement observé. Avec le modèle Heures → Connaissances → Attitude → Comportement augmenté d'une flèche directe Heures → Attitude, les heures agissent sur l'attitude de deux façons :
+
+- directement : β = `r v(ha$direct, 3)`;
+- par les connaissances : `r v(beta(FO, "Heures", "Connaissances"), 3)` × `r v(beta(FO, "Connaissances", "Attitude"), 3)` = `r v(ha$indirect, 3)`.
+
+L'effet total est donc `r v(ha$direct, 3)` + `r v(ha$indirect, 3)` = `r v(ha$total, 3)`. L'essentiel de l'influence passe par les connaissances. Sur le comportement, les heures n'ont **aucune** flèche directe : tout l'effet (`r v(hc$total, 3)`) est indirect, par deux chemins (Heures → Connaissances → Attitude → Comportement et Heures → Attitude → Comportement).
+
+L'effet total est aussi ce qu'on estimerait par une régression simple de Y sur X **si** le modèle était juste et ne contenait aucune cause commune entre X et Y. C'est pourquoi il est le plus pertinent pour une décision pratique (« si l'on ajoute une heure de formation, de combien change le comportement ? »), alors que la décomposition éclaire le **mécanisme**.
+
+## Tester un effet indirect : le bootstrap {#sec-ch5-bootstrap}
+
+Le produit de deux coefficients n'a pas une distribution normale, surtout dans les petits échantillons : un test z ou un intervalle symétrique est inadéquat. La solution recommandée [@shrout2002; @preacher2008] est le **bootstrap** :
+
+1. on tire, avec remise, un échantillon de même taille parmi les observations;
+2. on réestime le modèle et on calcule l'effet indirect;
+3. on répète l'opération un grand nombre de fois (simPath : 1 000 par défaut);
+4. l'intervalle de confiance à 95 % est formé des percentiles 2,5 et 97,5 de ces effets.
+
+Si l'intervalle exclut zéro, l'effet indirect est considéré comme distinct de zéro. Pour Heures → Attitude, l'intervalle de l'effet indirect va de `r v(ha$ind_lo, 3)` à `r v(ha$ind_hi, 3)`.
+
+```{r}
+#| label: tbl-effets-fo
+#| tbl-cap: "Effets standardisés du modèle Programme de prévention (chaîne + Heures → Attitude), intervalles bootstrap percentile à 95 % (1 000 rééchantillonnages, graine 2026)."
+e <- FE[order(-abs(FE$total)), ]
+ic <- function(lo, hi, ok) ifelse(ok, sprintf("[%s ; %s]", v(lo, 3), v(hi, 3)), "—")
+tab(data.frame(Cause = lib("formation", e$cause), Effet = lib("formation", e$effet), Direct = e$direct,
+  Indirect = e$indirect, `IC 95 % indirect` = ic(e$ind_lo, e$ind_hi, e$indirect != 0), Total = e$total,
+  `IC 95 % total` = ic(e$tot_lo, e$tot_hi, TRUE), check.names = FALSE), digits = 3)
+```
+
+::: {.callout-note title="Dans l'application"}
+L'onglet **Effets indirects** calcule ce tableau pour le modèle affiché dans **Construire et évaluer**. Choisissez le nombre de **rééchantillonnages bootstrap**, cliquez **Calculer les effets**, puis **cliquez une ligne** : le diagramme surligne l'effet direct (vert foncé) et les chemins indirects (vert). La carte **Lecture** qualifie chaque effet indirect.
+:::
+
+![L'onglet **Effets indirects** pour le scénario Programme de prévention : la ligne Heures de formation → Attitude est sélectionnée.](../images/app/ch05_effets.png){#fig-app-ch05-eff width=100%}
+
+## Médiation complète ou partielle {#sec-ch5-mediation}
+
+Lorsqu'un effet indirect est distinct de zéro, on parle de **médiation**. Elle est dite **partielle** s'il existe aussi un effet direct, **complète** s'il n'y en a pas. Deux précautions s'imposent.
+
+D'abord, « complète » décrit le modèle choisi : si l'on n'a pas dessiné de flèche directe, l'effet direct vaut zéro **par construction**. Pour pouvoir parler de médiation complète, il faut vérifier que les données ne réclament pas cette flèche (résidus faibles, indice de modification non significatif). Dans le scénario Programme de prévention, la chaîne seule s'ajuste correctement (`r ajust(FD)`), mais l'indice de modification de Heures → Attitude (`r v(mi_top(FD)$mi, 1)`) est significatif : la médiation n'est que partielle.
+
+Ensuite, un « effet direct » regroupe **tous les mécanismes non mesurés**. Si l'on avait mesuré, par exemple, la peur des accidents suscitée par le programme, une partie de l'effet direct Heures → Attitude serait devenue indirecte. La part directe n'est donc pas une propriété de la nature : elle dépend des variables incluses (chapitre 7).
+
+Enfin, une médiation est un processus qui se déroule **dans le temps**. Des données transversales, recueillies au même moment, ne permettent qu'une approximation, parfois très biaisée, des effets longitudinaux [@maxwell2007].
+
+## Un effet indirect négatif {#sec-ch5-negatif}
+
+Un effet indirect prend le signe du produit de ses coefficients. Dans le scénario **Stress au travail**, l'autonomie réduit le stress (β = `r v(beta(TR, "Autonomie", "Stress"))`), le stress augmente l'épuisement (`r v(beta(TR, "Stress", "Epuisement"))`), et l'épuisement augmente l'intention de quitter (`r v(beta(TR, "Epuisement", "Quitter"))`). Le produit est négatif : `r v(aq$indirect, 3)`. Avec la flèche directe Autonomie → Quitter (`r v(aq$direct, 3)`), l'effet total vaut `r v(aq$total, 3)`. Les deux voies vont dans le même sens : plus d'autonomie, moins d'envie de partir.
+
+Quand un effet direct et un effet indirect sont de **signes opposés**, ils peuvent se compenser jusqu'à donner un effet total presque nul : on parle d'**effet de suppression**. L'absence de corrélation simple entre deux variables n'exclut donc pas des effets réels qui s'annulent.
+
+## Atelier guidé 5 — Le programme agit-il directement sur l'attitude ? {#sec-atelier-5}
+
+### Le besoin
+
+Le responsable du programme veut savoir si les heures de formation changent les attitudes **seulement** parce qu'elles augmentent les connaissances, ou aussi par une autre voie.
+
+### Reconstituer le cas
+
+Choisissez le scénario **Programme de prévention**. Le modèle de départ est la chaîne Heures → Connaissances → Attitude → Comportement. Notez son ajustement (`r chi(FD)`) et l'indice de modification de Heures → Attitude. Ajoutez cette flèche (clic sur Heures de formation, puis sur Attitude) : `r ajust(FO)`.
+
+Ouvrez l'onglet **Effets indirects**, gardez 1 000 rééchantillonnages et cliquez **Calculer les effets**. Cliquez la ligne **Heures de formation → Attitude**.
+
+### Lire pour décider
+
+L'effet indirect vaut `r v(ha$indirect, 3)` [`r v(ha$ind_lo, 3)` ; `r v(ha$ind_hi, 3)`] : il est nettement distinct de zéro. L'effet direct vaut `r v(ha$direct, 3)` (`r pe(pval(FO, "Heures", "Attitude"))`). La médiation est donc **partielle** : environ `r pct(ha$indirect / ha$total)` de l'effet total des heures sur l'attitude passe par les connaissances.
+
+### Conclusion et activité de transfert
+
+« Selon ce modèle, l'effet des heures de formation sur l'attitude passe surtout par les connaissances acquises (effet indirect = `r v(ha$indirect, 2)`, IC 95 % [`r v(ha$ind_lo, 2)` ; `r v(ha$ind_hi, 2)`]), mais un effet direct plus modeste subsiste (β = `r v(ha$direct, 2)`), qui pourrait refléter des mécanismes non mesurés. »
+
+Dans le même onglet, sélectionnez la ligne **Heures de formation → Comportement**. Combien de chemins indirects le diagramme surligne-t-il ? Retrouvez l'effet indirect total en additionnant les produits.
+
+::: {.callout-tip title="Réponse" collapse="true"}
+Deux chemins : Heures → Connaissances → Attitude → Comportement (`r v(beta(FO, "Heures", "Connaissances") * beta(FO, "Connaissances", "Attitude") * beta(FO, "Attitude", "Comportement"), 3)`) et Heures → Attitude → Comportement (`r v(beta(FO, "Heures", "Attitude") * beta(FO, "Attitude", "Comportement"), 3)`). Leur somme, `r v(hc$indirect, 3)`, est l'effet indirect affiché; comme il n'y a pas de flèche directe, c'est aussi l'effet total.
+:::
+
+::: {.callout-important title="À retenir"}
+- Effet indirect = produit des coefficients le long d'un chemin; effet total = direct + somme des indirects.
+- On juge un effet indirect par un intervalle bootstrap percentile, pas par un test z.
+- « Médiation complète » ou « partielle » qualifie le **modèle** : l'effet direct regroupe tout ce qui n'est pas mesuré.
+- Des effets de signes opposés peuvent se compenser : une corrélation nulle n'exclut pas des effets.
+:::
+
+## Quiz {.unnumbered}
+
+1. a = 0,6 et b = 0,5 sur le chemin X → M → Y, effet direct c' = 0,1. Effet indirect ? Effet total ?
+2. Pourquoi l'intervalle bootstrap d'un effet indirect est-il souvent asymétrique ?
+3. Un effet indirect de 0,03, IC 95 % [−0,01 ; 0,07] : que concluez-vous ?
+4. Peut-on conclure à une médiation complète simplement parce qu'on n'a pas dessiné de flèche directe ?
+
+::: {.callout-tip title="Réponses" collapse="true"}
+1. Indirect = 0,6 × 0,5 = 0,30; total = 0,30 + 0,10 = 0,40.
+2. Parce qu'un produit de deux coefficients estimés n'a pas une distribution normale; le bootstrap en reproduit la forme réelle.
+3. L'effet indirect n'est pas distinct de zéro dans cet échantillon; on ne peut conclure ni à sa présence ni à son absence.
+4. Non : sans flèche, l'effet direct vaut zéro par construction. Il faut que les données ne réclament pas cette flèche (résidus, indices de modification).
+:::
+
+## Exercices {.unnumbered}
+
+[]{#ex-5-1}
+
+**5.1** — Dans le scénario **Réussite scolaire**, modèle de départ + SSE → Réussite, calculez les effets. Quelle part de l'effet total du SSE sur la réussite est indirecte ? Que dit la carte **Lecture** de la relation entre SSE et Réussite ?
+
+[Lire le corrigé 5.1](B-solutionnaire.qmd#sol-5-1).
+
+[]{#ex-5-2}
+
+**5.2** — Scénario **Stress au travail** : ajoutez au modèle de départ Autonomie → Intention de quitter, puis calculez les effets. Retrouvez par le calcul l'effet indirect de l'autonomie sur l'intention de quitter et vérifiez son intervalle.
+
+[Lire le corrigé 5.2](B-solutionnaire.qmd#sol-5-2).
+
+[]{#ex-5-3}
+
+**5.3** — Refaites le calcul de l'atelier avec N = 80 (même graine). L'effet indirect Heures → Attitude reste-t-il distinct de zéro ? Et l'effet direct ? Que vous apprend cette comparaison sur la notion de « médiation complète » ?
+
+[Lire le corrigé 5.3](B-solutionnaire.qmd#sol-5-3).

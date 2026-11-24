@@ -1,0 +1,92 @@
+# Deux études publiées {#sec-etudes}
+
+```{r}
+#| include: false
+source("_common.R")
+pub <- function(cle) {
+  sc <- SC[[cle]]; d <- M$simuler_donnees(cle)
+  r <- M$ajuster_chemins(d, sc$depart, names(d)); r$cf <- M$coefs_fleches(r)
+  r$cf <- r$cf[match(paste(sc$depart$de, sc$depart$vers), paste(r$cf$de, r$cf$vers)), ]; r$d <- d; r
+}
+coef_tab <- function(cle, r) tab(data.frame(Chemin = paste(lib(cle, r$cf$de), "→", lib(cle, r$cf$vers)),
+  `β` = r$cf$beta, z = r$cf$z, p = vp(r$cf$p), check.names = FALSE), digits = 2)
+U <- pub("syndicat"); K <- pub("keith")
+sans <- function(cle, de, vers, actives = NULL) {
+  sc <- SC[[cle]]; e <- sc$depart; e <- e[!(e$de == de & e$vers == vers), ]
+  d <- M$simuler_donnees(cle); if (!is.null(actives)) { d <- d[, actives]; e <- e[e$de %in% actives & e$vers %in% actives, ] }
+  r <- M$ajuster_chemins(d, e, names(d)); r$cf <- M$coefs_fleches(r); r
+}
+avec <- function(cle, de, vers) { sc <- SC[[cle]]; e <- rbind(sc$depart, E(de, vers)); d <- M$simuler_donnees(cle)
+  r <- M$ajuster_chemins(d, e, names(d)); r$cf <- M$coefs_fleches(r); r }
+U_age <- avec("syndicat", "Age", "Sentiment"); U_def <- sans("syndicat", "Deference", "Sentiment")
+U_mq <- sans("syndicat", "Support", "Sentiment", actives = c("Age", "Years", "Deference", "Sentiment"))
+K_mot <- sans("keith", "Motivation", "Reussite"); K_fam <- sans("keith", "Famille", "Reussite")
+K_mq <- sans("keith", "Cours", "Reussite", actives = c("Famille", "Aptitude", "Motivation", "Reussite"))
+dchi <- function(a, b) abs(fm(a, "chisq") - fm(b, "chisq"))
+# effets sur le rendement (modèle de l'auteur)
+vK <- SC$keith$vars$nom
+BK <- M$matrice_B(SC$keith$depart, K$cf$beta, vK); TK <- M$effets_totaux(BK)
+eff <- data.frame(Cause = lib("keith", vK[1:4]), Direct = BK["Reussite", vK[1:4]],
+                  Indirect = TK["Reussite", vK[1:4]] - BK["Reussite", vK[1:4]], Total = TK["Reussite", vK[1:4]])
+```
+
+Deux scénarios de simPath ne sont pas simulés : ils reprennent des exemples classiques de manuels d'analyse des chemins. Les données y sont **reconstituées** à partir de la matrice publiée. L'application génère un échantillon dont la matrice de covariances est *exactement* celle du livre, avec le même N. Tous les résultats coïncident donc avec ceux des auteurs. L'enseignant qui suit l'un de ces manuels peut faire retrouver ses chiffres en quelques clics.
+
+::: {.callout-note title="Ce qui change pour une étude publiée"}
+- La taille d'échantillon et la graine ne se règlent plus : N est celui de l'étude.
+- Aucune vérité n'est connue. L'onglet **La vérité** compare votre modèle au **modèle de l'auteur**, estimé sur les données de l'étude, et **Répliquer l'étude** tire de nouveaux échantillons de ce modèle, comme s'il était juste.
+- Le modèle de départ est celui de l'auteur. Les missions portent sur ce qu'on peut en dire : flèches utiles ou superflues, médiateurs, modèles équivalents.
+- simPath met les variables à l'échelle avant l'estimation. Les **β**, les **z**, les valeurs **p** et le **χ²** sont ceux du livre; la colonne **b** est exprimée en écarts-types et diffère donc des coefficients non standardisés publiés.
+:::
+
+## Sentiment syndical (Schumacker et Lomax) {#sec-etude-syndicat}
+
+`r SC$syndicat$histoire`
+
+Source : `r SC$syndicat$publie$source`. L'étude originale est celle de McDonald et Clelland (1984).
+
+![Le modèle de l'auteur dans simPath.](../images/app/ch_pub_syndicat.png){#fig-app-pub-synd width=100%}
+
+Le modèle de l'auteur s'ajuste très bien : `r ajust(U)`. Il est suridentifié (`r as.integer(fm(U, "df"))` ddl) : il exclut notamment toute flèche directe de l'âge vers le sentiment syndical et de l'ancienneté vers la déférence ou le soutien.
+
+```{r}
+#| label: tbl-pub-synd
+#| tbl-cap: "Coefficients du modèle de l'auteur (N = 173), tels qu'affichés dans simPath."
+coef_tab("syndicat", U)
+```
+
+Trois constats servent de missions dans l'application :
+
+- **L'effet de l'âge est seulement indirect.** Ajouter la flèche Âge → Sentiment syndical fait baisser le χ² de `r v(dchi(U, U_age), 2)` seulement (1 ddl, non significatif) : l'âge agit par la déférence et le soutien au militantisme.
+- **Un petit β n'est pas un β nul.** La flèche Déférence → Sentiment syndical est la plus faible (β = `r v(beta(U, "Deference", "Sentiment"))`). La retirer fait pourtant monter le χ² de `r v(dchi(U, U_def), 1)` pour 1 ddl, une hausse significative.
+- **Le médiateur compte.** Sans le soutien au militantisme, la flèche Déférence → Sentiment syndical vaut β = `r v(M$coefs_fleches(U_mq)$beta[M$coefs_fleches(U_mq)$de == "Deference" & M$coefs_fleches(U_mq)$vers == "Sentiment"])` au lieu de `r v(beta(U, "Deference", "Sentiment"))` : elle absorbe l'effet qui passait par le médiateur.
+
+La corrélation entre âge et ancienneté peut enfin devenir une flèche Âge → Ancienneté sans changer l'ajustement : c'est la mission des modèles équivalents (chapitre 6).
+
+## Rendement scolaire (Keith) {#sec-etude-keith}
+
+`r SC$keith$histoire`
+
+Source : `r SC$keith$publie$source`. La matrice de corrélations, les moyennes et les écarts-types sont ceux de l'exemple (N = 1 000).
+
+Le modèle de l'auteur est **saturé** (0 ddl) : il reproduit exactement les corrélations, et son intérêt n'est pas l'ajustement mais la décomposition des effets.
+
+```{r}
+#| label: tbl-pub-keith
+#| tbl-cap: "Coefficients du modèle de l'auteur (N = 1 000), tels qu'affichés dans simPath."
+coef_tab("keith", K)
+```
+
+Dans un modèle récursif, chaque équation est une régression multiple. Les β des flèches vers le rendement sont les coefficients standardisés de la régression du rendement sur ses quatre causes; ceux vers les cours suivis, de la régression des cours suivis sur leurs trois causes, et ainsi de suite. C'est exactement ce que fait le script SPSS de l'exemple, une régression par variable endogène.
+
+```{r}
+#| label: tbl-pub-keith-eff
+#| tbl-cap: "Effets sur le rendement scolaire dans le modèle de l'auteur (β standardisés; onglet Effets indirects)."
+tab(eff, digits = 3)
+```
+
+La leçon centrale de l'exemple tient dans ce tableau. La motivation n'a presque pas d'effet direct sur le rendement (β = `r v(beta(K, "Motivation", "Reussite"), 3)`, `r pe(pval(K, "Motivation", "Reussite"))`), mais un effet indirect de `r v(eff$Indirect[3], 3)` : les élèves motivés choisissent des cours plus exigeants, et ces cours augmentent leur rendement. Retirer la flèche Motivation → Rendement ne change presque rien (Δχ² = `r v(dchi(K, K_mot), 2)`, 1 ddl).
+
+Si l'on décoche **Cours suivis**, la flèche Motivation → Rendement passe à β = `r v(M$coefs_fleches(K_mq)$beta[M$coefs_fleches(K_mq)$de == "Motivation" & M$coefs_fleches(K_mq)$vers == "Reussite"])` : sans le médiateur, l'effet indirect se fait passer pour un effet direct.
+
+Enfin, retirer la flèche Milieu familial → Rendement (β = `r v(beta(K, "Famille", "Reussite"))`) laisse un CFI de `r v(fm(K_fam, "cfi"), 3)` et un SRMR de `r v(fm(K_fam, "srmr"), 3)`, mais le χ² rejette le modèle (`r ajust(K_fam)`). Avec N = 1 000, même un petit effet direct se détecte : les indices d'ampleur et le test du χ² ne répondent pas à la même question (chapitre 3).

@@ -1,0 +1,29 @@
+# Dépannage {#sec-depannage}
+
+**Je ne retrouve pas les nombres du manuel.** Vérifiez le scénario, la taille d'échantillon (400 par défaut) et la graine (2026). Le bouton **Générer de nouvelles données** change l'échantillon : rechargez la page pour revenir aux réglages initiaux. Les réplications et le bootstrap dépendent aussi du tirage; de petites différences sont normales.
+
+**La taille d'échantillon et la graine ont disparu.** Vous êtes dans un scénario d'étude publiée : N est celui de l'étude, et les données reproduisent exactement la matrice du livre (@sec-etudes).
+
+**Un clic sur une boîte ne fait rien.** Le premier clic **sélectionne** la variable (elle se colore); le second, sur une autre variable, crée la flèche. Recliquer la même variable annule la sélection. Les boîtes grises « (non mesurée) » ne sont pas cliquables : recochez la variable dans **Variables mesurées dans l'étude**.
+
+**La flèche que je veux ajouter est refusée.** Elle créerait une boucle (par exemple A → B → C → A). simPath n'accepte que des modèles sans boucle. Retirez ou inversez une flèche de la boucle, ou repensez l'ordre causal.
+
+**Une flèche s'est inversée au lieu de s'ajouter.** Quand A → B existe, cliquer B puis A remplace la flèche par B → A. Utilisez **Annuler la dernière modification** pour revenir en arrière.
+
+**Les onglets de résultats affichent « Ajoutez au moins une flèche ».** Le modèle est vide : cliquez une variable, puis une autre, ou **Modèle de départ du scénario**.
+
+**L'ajustement est très mauvais alors que mes flèches sont fortes.** Vérifiez qu'aucune variable n'est isolée : une variable reliée à rien est supposée non corrélée à toutes les autres. Un message en jaune sous l'ajustement la signale.
+
+**Je ne vois pas la décomposition, les missions ou l'historique.** Ces résultats sont dans les onglets sous le diagramme : cliquez le titre de l'onglet voulu. Un clic sur une case du tableau des résidus ouvre directement l'onglet **Décomposition**.
+
+**Je ne peux pas cliquer sur les cercles d'erreur.** Cochez **Mode avancé : corréler des erreurs**. Seules les variables qui reçoivent une flèche ont un cercle.
+
+**« Modèle non identifié » s'affiche en rouge.** Deux variables sont reliées à la fois par une flèche et par une corrélation d'erreurs (*bow pattern*, chapitre 9). Retirez l'une ou l'autre.
+
+**Une corrélation d'erreurs est refusée.** Elle rendrait les degrés de liberté négatifs. Retirez d'abord une flèche ou une autre corrélation d'erreurs.
+
+**L'onglet Comparer refuse le test de différence.** Les deux modèles n'ont pas été estimés sur les mêmes données (graine, N ou variables mesurées différents), ou ils ne sont pas emboîtés. Mémorisez-les à nouveau avec les mêmes réglages.
+
+**Le calcul des effets ou des réplications est lent.** Avec des erreurs corrélées, chaque échantillon est réestimé par maximum de vraisemblance itératif. Réduisez le nombre de réplications (100) ou de rééchantillonnages bootstrap.
+
+**L'onglet La vérité est vide.** Cochez la case **Montrer le modèle qui a généré les données**.

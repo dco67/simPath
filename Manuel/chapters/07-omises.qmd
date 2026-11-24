@@ -1,0 +1,136 @@
+# Ce que le modèle ne voit pas : les variables omises {#sec-ch7}
+
+```{r}
+#| include: false
+source("_common.R")
+PD <- REF$pl_dep; PV <- REF$pl_vrai; P2 <- REF$pl_deux; PS <- REF$pl_sans_plage; PC <- REF$pl_chaine
+R <- REF$pl_r
+FV <- REF$fo_vrai; FM <- REF$fo_masque; FE <- REF$fo_eff
+ha <- FE[FE$cause == "Heures" & FE$effet == "Attitude", ]
+RS <- REF$re_sans_effort
+```
+
+::: {.callout-tip appearance="simple"}
+## Du manuel à l'application
+[Ouvrir simPath sur le scénario Glaces et noyades](https://shiny.dcstats.org/simPath/?onglet=construire&scen=plage).
+:::
+
+::: {.callout-note title="Objectifs du chapitre"}
+- Expliquer comment une **cause commune** omise crée un effet apparent là où il n'y en a pas.
+- Expliquer comment un **médiateur** omis transforme un effet indirect en effet « direct ».
+- Utiliser les variables décochées de simPath pour simuler une étude incomplète.
+- Comprendre pourquoi aucun indice d'ajustement ne peut révéler une variable qui n'a pas été mesurée.
+:::
+
+::: {.callout-tip title="Idée centrale"}
+Un modèle de chemins ne peut tenir compte que des variables mesurées. Une cause commune oubliée se déguise en effet causal; un médiateur oublié se déguise en effet direct. Et lorsque le modèle est saturé, rien dans les résultats ne trahit l'oubli.
+:::
+
+## La cause commune : le cas des glaces et des noyades {#sec-ch7-cause}
+
+Dans le scénario **Glaces et noyades : la cause commune**, les ventes de glaces et les sauvetages sont corrélés à `r v(R["Glaces", "Sauvetages"])`. Pourtant, dans le modèle qui a produit les données, les glaces n'ont **aucun** effet sur les sauvetages : la température fait vendre des glaces et remplit les plages, et ce sont les plages remplies qui multiplient les sauvetages. La corrélation est entièrement due à une **cause commune**; on la dit **fallacieuse**.
+
+Avec les quatre variables, l'erreur se voit. Le modèle de départ (Température → Glaces → Sauvetages) s'ajuste très mal : `r ajust(PD)`. Le modèle qui a produit les données — Température → Glaces, Température → Fréquentation des plages → Sauvetages, sans flèche entre glaces et sauvetages — s'ajuste parfaitement : `r ajust(PV)`.
+
+## Une étude qui n'aurait mesuré que deux variables {#sec-ch7-deux}
+
+Imaginons maintenant une étude qui n'aurait relevé que les ventes de glaces et les sauvetages. Le seul modèle possible relie directement les deux variables. Il est **saturé** (0 ddl) : il s'ajuste parfaitement, et le coefficient vaut β = `r v(beta(P2, "Glaces", "Sauvetages"))` (`r pe(pval(P2, "Glaces", "Sauvetages"))`). Tout semble démontrer un effet causal fort. Rien, dans les résultats, ne signale le problème : ni l'ajustement (parfait par construction), ni les résidus (nuls), ni les indices de modification (aucune flèche à ajouter).
+
+::: {.callout-note title="Dans l'application"}
+Dans la barre latérale, la liste **Variables mesurées dans l'étude** permet de **décocher** des variables. Une variable décochée devient une boîte grise pointillée marquée « (non mesurée) » : elle disparaît des données et de l'analyse, ainsi que ses flèches (qui reviennent si l'on recoche la variable). Il faut garder au moins deux variables mesurées.
+:::
+
+![Le scénario de la plage avec Température et Fréquentation des plages décochées : le modèle saturé Glaces → Sauvetages s'ajuste parfaitement.](../images/app/ch07_masque.png){#fig-app-ch07-masque width=100%}
+
+Le seul garde-fou est **théorique** : avant toute analyse, se demander quelles causes communes pourraient relier les variables, et les mesurer. C'est la raison d'être, en recherche non expérimentale, des listes de « variables de contrôle » — et la raison pour laquelle l'expérience randomisée, qui coupe toute cause commune entre le traitement et le résultat, reste la référence pour établir un effet causal [@pearl2009].
+
+## Le médiateur omis : un indirect déguisé en direct {#sec-ch7-mediateur}
+
+Décochons maintenant seulement **Fréquentation des plages**. Le vrai chemin Température → Plage → Sauvetages devient invisible. Le modèle Température → Glaces, Température → Sauvetages s'ajuste parfaitement (`r ajust(PS)`), avec une flèche « directe » Température → Sauvetages de β = `r v(beta(PS, "Temperature", "Sauvetages"))`. Cet effet n'est pas faux : la température agit bien sur les sauvetages. Mais il n'est direct que **parmi les variables mesurées**; il résume en réalité le passage par la fréquentation des plages.
+
+Le même phénomène apparaît dans le scénario Programme de prévention. Avec les connaissances mesurées, l'effet direct des heures sur l'attitude est modeste (β = `r v(beta(FV, "Heures", "Attitude"))`). Si l'on décoche **Connaissances**, la flèche Heures → Attitude porte tout l'effet : β = `r v(beta(FM, "Heures", "Attitude"))`, soit précisément l'**effet total** calculé au chapitre 5 (`r v(ha$total, 3)`).
+
+```{r}
+#| label: fig-omises
+#| fig-cap: "Le coefficient d'une même flèche selon les variables mesurées. Barres claires : estimation avec toutes les variables mesurées (proche de la vraie valeur, nulle pour les deux premières flèches). Barres orange : la même flèche quand une variable est décochée."
+#| fig-height: 3
+d <- data.frame(
+  fl = factor(rep(c("Glaces → Sauvetages", "Température → Sauvetages", "Heures → Attitude"), each = 2),
+              levels = c("Glaces → Sauvetages", "Température → Sauvetages", "Heures → Attitude")),
+  quoi = rep(c("Toutes les variables mesurées", "Une variable décochée"), 3),
+  val = c(0, beta(P2, "Glaces", "Sauvetages"), 0, beta(PS, "Temperature", "Sauvetages"),
+          beta(FV, "Heures", "Attitude"), beta(FM, "Heures", "Attitude")))
+ggplot(d, aes(val, fl, fill = quoi)) + geom_col(position = position_dodge(.7), width = .65) +
+  geom_text(aes(label = v(val)), position = position_dodge(.7), hjust = -.15, size = 3.4) +
+  scale_fill_manual(values = c(`Toutes les variables mesurées` = "#a6cbe3", `Une variable décochée` = unname(PAL["orange"]))) +
+  scale_x_continuous(labels = lab_fr(1), limits = c(0, .55)) + labs(x = "β de la flèche", y = NULL, fill = NULL) + theme_manuel(11)
+```
+
+## Variables omises et ajustement {#sec-ch7-ajustement}
+
+Une variable omise ne passe pas toujours inaperçue. Lorsqu'il reste des ddl, l'omission peut laisser des traces dans les résidus. Dans le scénario Réussite scolaire, décocher **Effort** et garder les autres flèches du modèle de départ laisse Réussite sans aucune cause : le modèle s'effondre (`r chi(RS)`, CFI = `r v(fm(RS, "cfi"), 3)`). Mais ce cas est favorable : l'oubli d'une cause commune entre deux variables reliées par une flèche, lui, ne laisse aucune trace, car la flèche absorbe toute la corrélation. C'est la configuration la plus fréquente, et la plus dangereuse.
+
+## Atelier guidé 7 — Les glaces causent-elles des noyades ? {#sec-atelier-7}
+
+### Le besoin
+
+Répondre au conseiller municipal, avec les données de la ville, et lui montrer pourquoi une étude limitée aux glaces et aux sauvetages l'aurait trompé.
+
+### Reconstituer le cas
+
+Scénario **Glaces et noyades : la cause commune**, N = 400, graine 2026. Partez du modèle de départ (`r chi(PD)`). Retirez la flèche Glaces → Sauvetages, puis ajoutez Température → Fréquentation des plages et Fréquentation des plages → Sauvetages. Le modèle obtient `r ajust(PV)`. Les missions 1 et 4 se cochent.
+
+### Lire pour décider
+
+Sans aucune flèche entre glaces et sauvetages, le modèle reproduit parfaitement la corrélation de `r v(R["Glaces", "Sauvetages"])` entre les deux : cliquez la case Glaces–Sauvetages du tableau des résidus (onglet **Résidus et pistes**) pour voir, dans la décomposition, qu'elle est entièrement **non causale** et passe par la température.
+
+### Conclusion et activité de transfert
+
+« Dans ces données, la corrélation entre ventes de glaces et sauvetages s'explique entièrement par la température, qui augmente à la fois les ventes et la fréquentation des plages. Un modèle sans effet des glaces s'ajuste parfaitement. »
+
+Décochez ensuite Température et Fréquentation des plages, et rétablissez la flèche Glaces → Sauvetages. Relevez son β et l'ajustement. Puis allez dans **Répliquer l'étude** et lancez 200 réplications : la moyenne des estimations s'approche-t-elle de la vraie valeur ?
+
+::: {.callout-tip title="Réponse" collapse="true"}
+β = `r v(beta(P2, "Glaces", "Sauvetages"))`, `r pe(pval(P2, "Glaces", "Sauvetages"))`, modèle saturé à l'ajustement parfait. Dans les réplications, la moyenne des estimations reste voisine de `r v(mean(REF$rep$plage400$beta), 2)`, alors que la vraie valeur est 0 : c'est un **biais**, pas un hasard d'échantillonnage. Augmenter N rétrécit l'histogramme autour de cette mauvaise valeur, sans le rapprocher de zéro (chapitre 8).
+:::
+
+::: {.callout-important title="À retenir"}
+- Une cause commune omise crée une corrélation fallacieuse, que le modèle attribue à une flèche.
+- Un médiateur omis transforme un effet indirect en effet « direct »; « direct » signifie toujours « parmi les variables mesurées ».
+- Un modèle saturé ne peut pas révéler une omission; un bon ajustement ne garantit pas qu'aucune variable importante ne manque.
+- Le remède est en amont : la théorie et le plan de recherche (mesurer les causes communes, randomiser quand c'est possible).
+:::
+
+## Quiz {.unnumbered}
+
+1. Pourquoi le modèle Glaces → Sauvetages, seul, s'ajuste-t-il parfaitement ?
+2. Quand on décoche Connaissances, le β de Heures → Attitude devient égal à l'effet total. Pourquoi ?
+3. Une variable non mesurée peut-elle laisser des traces dans les résidus ? À quelle condition ?
+4. Quelle différence y a-t-il entre décocher une variable et lui retirer toutes ses flèches ?
+
+::: {.callout-tip title="Réponses" collapse="true"}
+1. Il est saturé : une flèche pour une corrélation, 0 ddl. Il reproduit n'importe quelle corrélation.
+2. Parce que, sans médiateur, la seule voie entre Heures et Attitude est la flèche directe : elle absorbe l'effet direct et l'effet indirect.
+3. Oui, si le modèle garde des ddl et que l'omission produit des corrélations que les flèches présentes ne peuvent pas reproduire. Elle n'en laisse aucune quand une flèche relie déjà les deux variables concernées.
+4. Décocher retire la variable de l'étude (comme si elle n'avait pas été mesurée). Lui retirer ses flèches la garde dans le modèle, avec l'hypothèse qu'elle n'est corrélée à rien, ce qui dégrade l'ajustement si c'est faux.
+:::
+
+## Exercices {.unnumbered}
+
+[]{#ex-7-1}
+
+**7.1** — Scénario de la plage : décochez seulement Fréquentation des plages et trouvez un modèle qui s'ajuste bien (CFI ≥ 0,95, SRMR ≤ 0,08). Pourquoi la chaîne Température → Glaces → Sauvetages, elle, échoue-t-elle ?
+
+[Lire le corrigé 7.1](B-solutionnaire.qmd#sol-7-1).
+
+[]{#ex-7-2}
+
+**7.2** — Scénario **Stress au travail**, modèle qui s'ajuste bien (départ + Autonomie → Intention de quitter). Décochez Stress. Que deviennent les chemins de la charge de travail ? Quelles flèches faut-il ajouter pour que le modèle tienne, et comment les interpréter ?
+
+[Lire le corrigé 7.2](B-solutionnaire.qmd#sol-7-2).
+
+[]{#ex-7-3}
+
+**7.3** — Un article conclut : « Le temps passé sur les réseaux sociaux cause la baisse des résultats scolaires (β = 0,30, modèle parfaitement ajusté). » Proposez deux causes communes plausibles et un médiateur plausible. Lequel des deux types d'omission remet en cause la conclusion ?
+
+[Lire le corrigé 7.3](B-solutionnaire.qmd#sol-7-3).

@@ -1,0 +1,138 @@
+# De l'analyse au rapport {#sec-ch10}
+
+```{r}
+#| include: false
+source("_common.R")
+V <- REF$re_vrai; TD <- REF$tr_dep; TV <- REF$tr_vrai; TE <- REF$tr_eff
+mt <- mi_top(TD, 1)
+aq <- TE[TE$cause == "Autonomie" & TE$effet == "Quitter", ]
+cq <- TE[TE$cause == "Charge" & TE$effet == "Quitter", ]
+```
+
+::: {.callout-tip appearance="simple"}
+## Du manuel à l'application
+[Ouvrir simPath sur le scénario Stress au travail](https://shiny.dcstats.org/simPath/?onglet=construire&scen=travail).
+:::
+
+::: {.callout-note title="Objectifs du chapitre"}
+- Enchaîner les étapes d'une analyse des chemins dans un ordre défendable.
+- Savoir ce qu'un rapport doit contenir pour être lu, vérifié et répliqué.
+- Utiliser l'onglet **La vérité** pour évaluer sa démarche, sans oublier qu'il n'existe pas dans une vraie recherche.
+- Produire le rapport de simPath et le compléter.
+:::
+
+::: {.callout-tip title="Idée centrale"}
+Un rapport d'analyse des chemins doit permettre au lecteur de refaire le raisonnement : quel modèle était prévu, ce que les données en ont dit, ce qui a été modifié et pourquoi, et ce qui reste incertain.
+:::
+
+## Une démarche en huit étapes {#sec-ch10-demarche}
+
+1. **Spécifier** le modèle à partir de la théorie, **avant** de voir les résultats : quelles flèches, dans quel sens, et pourquoi les flèches absentes le sont (chapitre 1).
+2. **Compter** les ddl : le modèle est-il testable ? (chapitre 3).
+3. **Estimer** et lire les coefficients et les R² (chapitre 2).
+4. **Évaluer** l'ajustement global avec le χ² et les indices d'ampleur (chapitre 3).
+5. **Diagnostiquer** avec les résidus et la décomposition; ne modifier que ce qui a un sens théorique, une modification à la fois (chapitre 4).
+6. **Comparer** le modèle retenu à ses concurrents plausibles, et nommer au moins un modèle équivalent (chapitre 6).
+7. **Interpréter** les effets directs, indirects et totaux avec leurs intervalles (chapitre 5), en se demandant quelles causes communes ont pu être oubliées (chapitre 7).
+8. **Rapporter** le tout, y compris les modifications et les limites.
+
+Dans simPath, deux étapes supplémentaires sont possibles parce que les données sont simulées : **répliquer** l'étude pour juger la stabilité des conclusions (chapitre 8) et consulter **la vérité**.
+
+## Ce que doit contenir un rapport {#sec-ch10-contenu}
+
+Kline [-@kline2023] et la plupart des revues recommandent de rapporter au minimum :
+
+- le **modèle initial**, dessiné, avec sa justification théorique;
+- les **données** : taille d'échantillon, variables, traitement des valeurs manquantes; idéalement la matrice de corrélations, qui permet à n'importe qui de réestimer le modèle;
+- la **méthode d'estimation** (ici, maximum de vraisemblance) et le logiciel;
+- l'**ajustement** : χ² avec ddl et valeur p, CFI, RMSEA avec son intervalle de confiance, SRMR;
+- **toutes les modifications** apportées au modèle initial, dans l'ordre, avec leur justification, et en précisant qu'elles ont été guidées par les données;
+- les **coefficients** (b, erreur-type, β) et les **R²**;
+- les **effets indirects** d'intérêt avec leurs intervalles bootstrap;
+- les **modèles équivalents** ou concurrents considérés;
+- les **limites** : causalité supposée et non démontrée, variables omises possibles, données transversales, erreur de mesure.
+
+::: {.callout-note title="Dans l'application"}
+L'onglet **Rapport** assemble, pour le modèle affiché, huit sections qui suivent la démarche de ce chapitre : **Données** (statistiques descriptives et corrélations), **Modèle** (diagramme, variables exogènes et endogènes, type de modèle selon Kline, calcul des degrés de liberté), **Démarche** (le journal de vos modifications), **Ajustement** (indices, repères et verdict), **Coefficients** (b, erreur-type, *z*, *p*, β, R² et variances d'erreur), **Diagnostic** (les plus grands résidus et les indices de modification supérieurs à 3,84), **Effets** (si vous les avez calculés pour ce modèle) et **Modèles comparés**. Suivent les missions réussies et des réserves d'interprétation. Le bouton **Télécharger le rapport (HTML)** l'enregistre; il s'ouvre dans un navigateur et s'imprime. Ce rapport est une **base** : il ne connaît ni votre justification théorique ni les modèles équivalents que vous avez écartés, et des sections marquées « À compléter » vous le rappellent.
+:::
+
+![L'onglet **Rapport** pour le modèle final du scénario Réussite scolaire.](../images/app/ch10_rapport.png){#fig-app-ch10-rapport width=100%}
+
+## La vérité, et pourquoi elle n'existe pas ailleurs {#sec-ch10-verite}
+
+L'onglet **La vérité** montre, une fois la case cochée, le modèle qui a produit les données superposé au vôtre : flèches présentes dans les deux (vert), superflues (orange tireté), manquantes (rouge pointillé), avec un tableau comparant le vrai β et le β estimé.
+
+![L'onglet **La vérité** pour le modèle final du scénario Réussite scolaire : les six flèches sont justes; les β estimés s'écartent des vrais β du seul fait du hasard d'échantillonnage.](../images/app/ch10_verite.png){#fig-app-ch10-verite width=100%}
+
+C'est un outil d'**apprentissage** : il permet de vérifier si votre démarche — résidus, indices, théorie — vous a menés au bon endroit, et de voir les erreurs typiques (une flèche superflue coûte peu en ajustement; une flèche manquante biaise les autres). Dans une vraie recherche, cet onglet n'existe pas. Même un modèle identique au vrai modèle ne pourrait être distingué de ses modèles équivalents. C'est pourquoi le rapport parle de modèle **compatible** avec les données, jamais de modèle **démontré**.
+
+## Atelier guidé 10 — Une analyse complète : le stress au travail {#sec-atelier-10}
+
+### Le besoin
+
+Une direction des soins veut comprendre comment la charge de travail et l'autonomie mènent à l'intention de quitter, pour choisir où intervenir. Faites l'analyse complète, puis rédigez le paragraphe de résultats.
+
+### Spécifier et évaluer le modèle initial
+
+Choisissez le scénario **Stress au travail**. Le modèle initial est une chaîne théorique : charge et autonomie agissent sur le stress, qui mène à l'épuisement, qui mène à l'intention de quitter. Il obtient `r ajust(TD)`. Le verdict est mitigé : CFI et SRMR satisfaisants, RMSEA trop élevé, χ² significatif.
+
+### Diagnostiquer
+
+Les indices de modification placent nettement en tête **`r lib("travail", mt$rhs)` → `r lib("travail", mt$lhs)`** (baisse de `r v(mt$mi, 1)`, valeur attendue `r v(mt$sepc.all)`), loin devant les suivants. Cette flèche a un sens : l'autonomie peut retenir des employés indépendamment de leur stress, parce qu'elle procure un intérêt et une reconnaissance propres. On l'ajoute : `r ajust(TV)`. Plus aucun résidu ni indice notable.
+
+### Interpréter les effets
+
+Dans **Effets indirects**, l'autonomie réduit l'intention de quitter directement (`r v(aq$direct, 3)`) et indirectement, par le stress et l'épuisement (`r v(aq$indirect, 3)`, IC 95 % [`r v(aq$ind_lo, 3)` ; `r v(aq$ind_hi, 3)`]), pour un effet total de `r v(aq$total, 3)`. La charge de travail n'agit qu'indirectement (`r v(cq$total, 3)`, IC 95 % [`r v(cq$ind_lo, 3)` ; `r v(cq$ind_hi, 3)`]).
+
+### Rédiger
+
+> Le modèle initial, où la charge de travail et l'autonomie n'agissaient sur l'intention de quitter que par le stress et l'épuisement, s'ajustait de façon mitigée (`r chi(TD)`, CFI = `r v(fm(TD, "cfi"), 3)`, RMSEA = `r v(fm(TD, "rmsea"), 3)`, SRMR = `r v(fm(TD, "srmr"), 3)`). À la suite de l'indice de modification, et parce qu'un tel effet est théoriquement plausible, nous avons ajouté un effet direct de l'autonomie sur l'intention de quitter. Ce modèle s'ajuste bien (`r chi(TV)`, `r pe(fm(TV, "pvalue"))`, CFI = `r v(fm(TV, "cfi"), 3)`, RMSEA = `r v(fm(TV, "rmsea"), 3)`, SRMR = `r v(fm(TV, "srmr"), 3)`) et explique `r pct(TV$r2[["Quitter"]])` de la variance de l'intention de quitter. L'autonomie réduit l'intention de quitter directement (β = `r v(aq$direct)`) et indirectement par le stress et l'épuisement (effet indirect = `r v(aq$indirect)`, IC bootstrap à 95 % [`r v(aq$ind_lo)` ; `r v(aq$ind_hi)`]); la charge de travail n'agit qu'indirectement (`r v(cq$total)`). Cette modification ayant été guidée par les données, elle demande confirmation sur un autre échantillon. Les données étant transversales, l'ordre causal repose sur la théorie; des modèles équivalents, par exemple un modèle où la charge de travail réduirait l'autonomie au lieu d'en être simplement corrélée, ne peuvent être exclus statistiquement.
+
+### Activité de transfert
+
+Ouvrez l'onglet **La vérité** et cochez la case. Votre modèle final retrouve-t-il le modèle qui a généré les données ? Puis ouvrez l'onglet **Rapport** : quelles informations du paragraphe ci-dessus manquent au rapport automatique ?
+
+::: {.callout-tip title="Réponse" collapse="true"}
+Le modèle final coïncide avec le vrai modèle : les cinq flèches sont vertes, et la mission 4 du scénario est cochée. Les β estimés diffèrent un peu des vrais β (par exemple `r v(beta(TV, "Autonomie", "Quitter"))` au lieu de −0,20) du seul fait du hasard d'échantillonnage. Le rapport automatique ne contient ni le modèle initial, ni la justification de la flèche ajoutée, ni les effets indirects et leurs intervalles, ni la mention des modèles équivalents : il faut les ajouter.
+:::
+
+::: {.callout-important title="À retenir"}
+- Spécifier avant de regarder; modifier une flèche à la fois, et seulement si elle a un sens.
+- Rapporter le modèle initial, toutes les modifications, l'ajustement complet, les coefficients, les R², les effets indirects avec intervalles, les modèles équivalents et les limites.
+- Le rapport automatique est une base à compléter.
+- « Compatible avec les données » n'est pas « démontré » : la vérité de simPath n'existe pas dans une vraie recherche.
+:::
+
+## Quiz {.unnumbered}
+
+1. Pourquoi est-il recommandé de publier la matrice de corrélations ?
+2. Votre modèle final a été obtenu après trois modifications guidées par les indices. Comment le présenter ?
+3. L'onglet La vérité montre une flèche superflue avec un β estimé de 0,03 (ns). Était-elle grave ?
+4. Pourquoi le rapport automatique ne suffit-il pas ?
+
+::: {.callout-tip title="Réponses" collapse="true"}
+1. Parce qu'un modèle de chemins ne dépend que d'elle (et de N) : tout lecteur peut réestimer le modèle et des modèles concurrents.
+2. Comme un modèle exploratoire : présenter le modèle initial, chaque modification et sa justification, et appeler à une réplication.
+3. Peu : une flèche superflue consomme un ddl et ajoute un peu d'imprécision, sans biaiser les autres coefficients. Une flèche manquante est plus grave.
+4. Parce qu'il ignore la théorie, l'histoire des modifications, les effets indirects et les modèles équivalents, qui font l'essentiel de l'interprétation.
+:::
+
+## Exercices {.unnumbered}
+
+[]{#ex-10-1}
+
+**10.1** — Scénario **Glaces et noyades**, toutes variables mesurées : partez du modèle de départ et menez l'analyse complète jusqu'au paragraphe de résultats. Indiquez au moins un modèle équivalent.
+
+[Lire le corrigé 10.1](B-solutionnaire.qmd#sol-10-1).
+
+[]{#ex-10-2}
+
+**10.2** — Un rapport indique seulement : « Le modèle s'ajuste bien (CFI = 0,97). Tous les chemins sont significatifs. » Dressez la liste des informations manquantes.
+
+[Lire le corrigé 10.2](B-solutionnaire.qmd#sol-10-2).
+
+[]{#ex-10-3}
+
+**10.3** — Choisissez le scénario de votre choix et relevez ses quatre missions. Pour chacune, écrivez en une phrase le chapitre du manuel qu'elle illustre et la leçon qu'elle enseigne.
+
+[Lire le corrigé 10.3](B-solutionnaire.qmd#sol-10-3).

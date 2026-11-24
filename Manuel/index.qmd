@@ -1,0 +1,35 @@
+# Préface {.unnumbered}
+
+Ce livre accompagne [simPath](https://shiny.dcstats.org/simPath/), une application pour construire des modèles d'analyse des chemins en cliquant, les estimer et en interpréter les résultats. L'application permet de manipuler; le manuel explique ce que l'on modifie, ce que l'on observe et ce que l'on peut — ou ne peut pas — conclure. Les deux sont conçus pour être ouverts côte à côte.
+
+## Pourquoi l'analyse des chemins ? {.unnumbered}
+
+Une régression multiple répond à une question : quelles variables prédisent celle-ci ? L'analyse des chemins en pose une plus ambitieuse : **par quels chemins** un ensemble de variables est-il relié ? Le milieu familial agit-il sur la réussite directement, ou par la motivation et l'effort qu'il favorise ? Un programme de formation change-t-il les comportements, ou seulement les connaissances, qui changent ensuite les attitudes ? Le chercheur dessine ses hypothèses sous forme de flèches; le modèle en tire des prédictions sur les corrélations observées; les données les confirment ou les contredisent.
+
+Cette méthode, due au généticien Sewall Wright [@wright1934] puis popularisée en sociologie [@duncan1966], est aujourd'hui un cas particulier des modèles d'équations structurelles [@bollen1989; @kline2023]. Elle reste la meilleure porte d'entrée : toutes les variables sont observées, les calculs restent proches de la régression, et l'essentiel — spécifier, estimer, évaluer, comparer, interpréter avec prudence — est déjà là.
+
+## Pour un apprentissage autonome {.unnumbered}
+
+Aucun code n'est à saisir. Dans simPath, on dessine le modèle : un clic sur une variable, puis sur une autre, ajoute la flèche; un clic sur une flèche la retire. L'application estime le modèle en arrière-plan avec lavaan [@rosseel2012] et affiche les résultats avec une phrase de lecture.
+
+Les données sont **simulées** à partir d'un modèle connu. C'est le grand avantage pédagogique de l'application : après avoir choisi votre modèle, vous pouvez comparer votre réponse à celle qui a produit les données, et même refaire l'étude des centaines de fois pour voir ce qui relève du hasard. Dans une vraie recherche, cette réponse n'existe pas : le manuel insiste sur ce que l'on peut affirmer *sans* elle.
+
+Chaque chapitre suit le même plan : des objectifs, une idée centrale, l'exposé, des encadrés **Dans l'application**, un **atelier guidé** avec une activité de transfert dont la réponse est repliée, un encadré **À retenir**, un quiz et trois exercices corrigés dans l'annexe B. Le [mode d'emploi](chapters/00-parcours.qmd) propose une première analyse complète en une heure environ.
+
+Tous les nombres du livre sont calculés au moment de la compilation avec le moteur même de l'application, sur les données par défaut (N = 400, graine 2026). Si vous gardez ces réglages, vous retrouverez exactement les valeurs citées.
+
+## Périmètre de l'ouvrage {.unnumbered}
+
+Les variables sont **observées** : il n'y a ni variable latente ni erreur de mesure. Les modèles sont **récursifs** (sans boucle de rétroaction); en mode avancé, ils peuvent être **partiellement récursifs**, avec des termes d'erreur corrélés. Nous suivons la terminologie de Kline [-@kline2023], présentée au chapitre 1 et reprise au chapitre 9. Les variables latentes et les boucles réciproques relèvent d'autres ouvrages de la collection.
+
+Le lecteur devrait connaître la corrélation, la régression multiple et les principes du test d'hypothèse. Les notions de degrés de liberté du modèle, d'ajustement, d'effet indirect et d'identification sont introduites au moment où elles servent.
+
+## Accès à l'application et au manuel {.unnumbered}
+
+- Application : <https://shiny.dcstats.org/simPath/>.
+- Manuel HTML : <https://dcstats.org/simPath/>; les liens de téléchargement proposent aussi le PDF et l'EPUB.
+- Pour aller plus loin avec un logiciel d'analyse sur vos propres données, le manuel *L'analyse des pistes avec jamovi* (dcstats.org) reprend la même démarche. « Analyse des pistes » et « analyse des chemins » traduisent toutes deux *path analysis*.
+
+## Un modèle n'est pas une preuve {.unnumbered}
+
+Un modèle qui s'ajuste bien est compatible avec les données; il n'est pas démontré. D'autres modèles, parfois aux implications causales opposées, s'ajustent exactement aussi bien. Une flèche dit « si ce modèle est juste, voici l'effet »; elle ne dit pas que l'effet existe. Ces distinctions reviennent dans toutes les manipulations : elles sont au cœur d'un usage honnête de la méthode.

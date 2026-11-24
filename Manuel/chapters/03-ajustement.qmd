@@ -1,0 +1,170 @@
+# Le modèle reproduit-il les données ? {#sec-ch3}
+
+```{r}
+#| include: false
+source("_common.R")
+D <- REF$re_dep; P <- REF$re_plus; V <- REF$re_vrai; S <- REF$re_sat
+RN <- REF$re_n
+```
+
+::: {.callout-tip appearance="simple"}
+## Du manuel à l'application
+[Ouvrir simPath sur le scénario Réussite scolaire](https://shiny.dcstats.org/simPath/?onglet=construire&scen=reussite).
+:::
+
+::: {.callout-note title="Objectifs du chapitre"}
+- Compter les informations disponibles, les paramètres estimés et les degrés de liberté d'un modèle.
+- Interpréter le test du χ² et comprendre sa dépendance à la taille d'échantillon.
+- Lire le CFI, le RMSEA et le SRMR, et ce que mesure chacun.
+- Reconnaître un modèle saturé et ce qu'il ne permet pas de dire.
+:::
+
+::: {.callout-tip title="Idée centrale"}
+Un modèle de chemins prédit les corrélations entre les variables. Évaluer son ajustement, c'est comparer ces corrélations prédites aux corrélations observées. On ne peut faire cette comparaison que si le modèle a imposé des contraintes — des degrés de liberté.
+:::
+
+## Ce que le modèle prédit {#sec-ch3-predit}
+
+Une fois les coefficients estimés, le modèle « reproduit » une matrice de corrélations : celle qu'on observerait si le modèle était exactement juste et sans hasard d'échantillonnage. Par exemple, dans le modèle de départ, la corrélation prédite entre SSE et Réussite ne peut venir que de la longue chaîne SSE → Motivation → Effort → Réussite (et du détour par le soutien parental). Elle vaut `r v(REF$re_dec$r_rep, 3)`, alors que la corrélation observée est de `r v(REF$re_dec$r_obs, 3)`. Le chapitre 4 montre comment faire ce calcul à la main; retenons ici qu'un modèle peut se tromper sur certaines paires, et que l'ajustement résume ces erreurs.
+
+## Informations, paramètres et degrés de liberté {#sec-ch3-ddl}
+
+Les **informations** disponibles sont les variances et corrélations observées. Avec $p$ variables, il y en a $p(p+1)/2$. Comme les variances et corrélations des variables exogènes sont reprises telles quelles (elles ne testent rien), simPath les retire du compte : avec $k$ exogènes, il reste
+
+$$\text{informations} = \frac{p(p+1)}{2} - \frac{k(k+1)}{2}.$$
+
+Les **paramètres** estimés sont les coefficients des flèches, plus une variance d'erreur par variable endogène (et une variance par variable isolée). Les **degrés de liberté** (ddl) sont la différence :
+
+$$\text{ddl} = \text{informations} - \text{paramètres}.$$
+
+Pour le modèle de départ du scénario Réussite scolaire : $p = 5$, $k = 2$, donc $15 - 3 = 12$ informations; 4 flèches + 3 variances d'erreur = 7 paramètres; ddl = 5. Chaque flèche ajoutée consomme un degré de liberté. Avec les 10 flèches possibles, le modèle est **saturé** : ddl = 0.
+
+::: {.callout-note title="Dans l'application"}
+Dans l'onglet **Ajustement et coefficients**, le bloc **Ajustement global** (à gauche) affiche le χ² et ses ddl, la valeur p, le CFI, le RMSEA avec son intervalle de confiance à 90 %, le SRMR et le nombre de **paramètres estimés**. Une phrase de verdict, sur fond vert, jaune ou rouge, résume les trois indices CFI, RMSEA et SRMR.
+:::
+
+## Le test du χ² {#sec-ch3-chi2}
+
+Le χ² teste l'hypothèse nulle « le modèle reproduit **exactement** les corrélations de la population ». Une valeur p inférieure à 0,05 rejette cette hypothèse. Il se calcule comme $\chi^2 = N \times F$, où $F$ mesure l'écart entre les matrices observée et reproduite.
+
+Ce test a deux défauts bien connus [@kline2023]. D'abord, il teste une hypothèse d'ajustement **parfait**, qu'aucun modèle simplifié ne satisfait exactement. Ensuite, comme $F$ est multiplié par $N$, le même écart devient significatif dès que l'échantillon est assez grand. Le @tbl-chi2n le montre sur le modèle corrigé du mode d'emploi, réestimé sur trois échantillons (graine 2026).
+
+```{r}
+#| label: tbl-chi2n
+#| tbl-cap: "Le même modèle (départ + SSE → Réussite) estimé sur trois tailles d'échantillon."
+tab(data.frame(N = as.integer(c(100, 400, 2000)),
+  `χ²` = sapply(RN, fm, "chisq"), ddl = as.integer(sapply(RN, fm, "df")), p = vp(sapply(RN, fm, "pvalue")),
+  CFI = sapply(RN, fm, "cfi"), RMSEA = sapply(RN, fm, "rmsea"), SRMR = sapply(RN, fm, "srmr"), check.names = FALSE), digits = 3)
+```
+
+Avec 100 élèves, le modèle n'est pas rejeté; avec 2 000, il l'est nettement — alors que CFI et SRMR restent bons. Le χ² répond à la question « l'écart est-il dû au hasard ? », pas à la question « l'écart est-il important ? ».
+
+```{r}
+#| label: fig-chi2
+#| fig-cap: !expr 'paste0("Distribution du χ² à ", fm(P, "df"), " ddl attendue si le modèle était exactement juste. Le trait marque la valeur observée pour le modèle corrigé (", v(fm(P, "chisq"), 1), ") : la zone ombrée, à sa droite, est la valeur p (", v(fm(P, "pvalue"), 3), ").")'
+#| fig-height: 3
+x <- seq(0, 20, .05); df <- fm(P, "df"); c0 <- fm(P, "chisq")
+d <- data.frame(x = x, y = dchisq(x, df))
+ggplot(d, aes(x, y)) + geom_area(data = d[d$x >= c0, ], fill = PAL["orange"], alpha = .5) +
+  geom_line(colour = PAL["fonce"], linewidth = 1) + geom_vline(xintercept = c0, colour = PAL["orange"], linewidth = 1) +
+  scale_x_continuous(labels = lab_fr(0)) + scale_y_continuous(labels = lab_fr(2)) +
+  labs(x = "χ²", y = "Densité") + theme_manuel(11)
+```
+
+## Trois indices d'ampleur : CFI, RMSEA, SRMR {#sec-ch3-indices}
+
+Pour juger l'**ampleur** de l'écart, on lit trois indices complémentaires, avec les repères usuels de Hu et Bentler [-@hu1999] :
+
+- **CFI** (*comparative fit index*) : il compare le modèle au **modèle d'indépendance**, où aucune variable endogène n'est liée à une autre. Il vaut 1 si le modèle n'a aucun écart au-delà de ses ddl, et diminue à mesure que le modèle se rapproche de l'indépendance. Repère : **≥ 0,95**.
+- **RMSEA** (*root mean square error of approximation*) : l'écart par degré de liberté, corrigé de N. Il récompense la parcimonie. Repère : **≤ 0,06**; son intervalle de confiance à 90 % indique la précision de cette estimation, très large avec peu de ddl.
+- **SRMR** (*standardized root mean square residual*) : la moyenne quadratique des résidus de corrélation, c'est-à-dire l'écart typique entre corrélations observées et reproduites. Repère : **≤ 0,08**.
+
+simPath classe le modèle en *bon* (les trois repères atteints), *mitigé* (deux sur trois, avec CFI ≥ 0,90) ou *mauvais*. Ces repères sont des conventions, pas des lois : un RMSEA de 0,064 n'est pas « faux » et un RMSEA de 0,059 n'est pas « juste ». Ils servent à décrire, et le verdict se complète toujours par la lecture des résidus (chapitre 4).
+
+```{r}
+#| label: tbl-trois
+#| tbl-cap: "Trois modèles du scénario Réussite scolaire (N = 400, graine 2026)."
+mods <- list(`Départ (4 flèches)` = D, `Départ + SSE → Réussite` = P, `Modèle qui a généré les données` = V, `Saturé (10 flèches)` = S)
+tab(data.frame(Modèle = names(mods), Paramètres = as.integer(sapply(mods, fm, "npar")),
+  `χ²` = sapply(mods, fm, "chisq"), ddl = as.integer(sapply(mods, fm, "df")), p = vp(sapply(mods, function(r) if (fm(r, "df") > 0) fm(r, "pvalue") else NA)),
+  CFI = sapply(mods, fm, "cfi"), RMSEA = sapply(mods, fm, "rmsea"), SRMR = sapply(mods, fm, "srmr"), check.names = FALSE), digits = 3)
+```
+
+## Le modèle saturé {#sec-ch3-sature}
+
+Le modèle saturé contient toutes les flèches compatibles avec un ordre causal donné. Il a 0 ddl, reproduit parfaitement les corrélations observées (χ² = 0, CFI = 1, SRMR = 0) et ne peut donc **pas** être réfuté. Son « ajustement parfait » ne dit rien de sa justesse : n'importe quel ordre des variables donne un modèle saturé tout aussi parfait. Il reste utile pour une seule chose : lire les coefficients sans aucune contrainte, pour repérer les flèches proches de zéro qu'on pourrait retirer.
+
+::: {.callout-note title="Dans l'application"}
+Le bouton **Modèle saturé (toutes les flèches)** ajoute toutes les flèches dans l'ordre de présentation des variables du scénario. L'application affiche alors : *Modèle saturé (0 degré de liberté) : il reproduit exactement les corrélations observées. Son ajustement ne peut pas être testé; seuls les coefficients et les R² sont informatifs.*
+:::
+
+## Atelier guidé 3 — Du mauvais au bon ajustement {#sec-atelier-3}
+
+### Le besoin
+
+Comparer l'ajustement du modèle de départ et du modèle corrigé, et dire si la correction suffit.
+
+### Reconstituer le cas
+
+Dans le scénario **Réussite scolaire**, partez du **Modèle de départ du scénario**. Lisez le bloc **Ajustement global** : `r ajust(D)`. Les trois indices échouent ou frôlent leur repère; le verdict est rouge.
+
+![Le bloc **Ajustement global** du modèle de départ.](../images/app/ch03_ajustement_depart.png){#fig-app-ch03-dep width=45%}
+
+Ajoutez **Statut socio-économique → Réussite** : `r ajust(P)`. Le CFI et le SRMR passent leurs repères; le RMSEA, à `r v(fm(P, "rmsea"), 3)`, le frôle avec un intervalle de confiance très large (de `r v(fm(P, "rmsea.ci.lower"), 3)` à `r v(fm(P, "rmsea.ci.upper"), 3)`). Le verdict est jaune : *mitigé*.
+
+![Le même bloc après l'ajout de la flèche.](../images/app/ch03_ajustement.png){#fig-app-ch03-plus width=45%}
+
+### Lire pour décider
+
+Le gain est spectaculaire : le χ² passe de `r v(fm(D, "chisq"), 1)` à `r v(fm(P, "chisq"), 1)` pour un ddl de moins. Mais le χ² reste significatif (`r pe(fm(P, "pvalue"))`), et la valeur p seule inciterait à continuer d'ajouter des flèches. Faut-il le faire ? Deux arguments invitent à la retenue : les indices d'ampleur sont déjà satisfaisants ou presque, et chaque flèche ajoutée sur la seule foi des données risque de s'ajuster au hasard de cet échantillon (chapitre 4).
+
+### Conclusion et activité de transfert
+
+Le modèle corrigé est acceptable; il n'est pas pour autant démontré. Une décision honnête mentionne les trois éléments : l'indice qui frôle son repère, le χ² significatif et la justification théorique de toute flèche supplémentaire.
+
+Fixez maintenant la taille d'échantillon à 100 puis à 2 000 (même graine) avec ce même modèle. Comment évoluent le χ², sa valeur p et le SRMR ?
+
+::: {.callout-tip title="Réponse" collapse="true"}
+Voir le @tbl-chi2n. Avec N = 100, χ² = `r v(fm(RN[["100"]], "chisq"), 1)` (`r pe(fm(RN[["100"]], "pvalue"))`) : non rejeté. Avec N = 2 000, χ² = `r v(fm(RN[["2000"]], "chisq"), 1)` (`r pe(fm(RN[["2000"]], "pvalue"))`) : rejeté. Le SRMR reste du même ordre (`r v(fm(RN[["100"]], "srmr"), 3)` puis `r v(fm(RN[["2000"]], "srmr"), 3)`) : l'écart typique entre corrélations ne grandit pas, seule la capacité du test à le détecter augmente. Chaque taille d'échantillon tire aussi de nouvelles données; c'est pourquoi les indices bougent un peu.
+:::
+
+::: {.callout-important title="À retenir"}
+- ddl = informations − paramètres. Sans ddl, pas de test : le modèle saturé est toujours « parfait ».
+- Le χ² teste l'ajustement exact; il dépend fortement de N.
+- CFI (≥ 0,95), RMSEA (≤ 0,06) et SRMR (≤ 0,08) décrivent l'ampleur de l'écart; ce sont des repères, pas des seuils magiques.
+- Un bon ajustement est compatible avec le modèle; il ne le démontre pas.
+:::
+
+## Quiz {.unnumbered}
+
+1. Un modèle à 4 variables, dont une exogène, compte combien d'informations dans simPath ?
+2. Pourquoi le modèle saturé ne peut-il pas être rejeté ?
+3. χ²(4) = 26,8, p < 0,001, CFI = 0,988, SRMR = 0,023 avec N = 2 000 : que concluez-vous ?
+4. Quel indice récompense explicitement la parcimonie ?
+
+::: {.callout-tip title="Réponses" collapse="true"}
+1. 4 × 5 / 2 − 1 × 2 / 2 = 10 − 1 = 9.
+2. Parce qu'il a autant de paramètres que d'informations : il reproduit exactement n'importe quelle matrice de corrélations.
+3. L'écart n'est pas nul (le test, très puissant, le détecte), mais il est petit : l'ajustement est bon en ampleur. On examine les résidus avant de modifier quoi que ce soit.
+4. Le RMSEA, qui divise l'écart par les ddl.
+:::
+
+## Exercices {.unnumbered}
+
+[]{#ex-3-1}
+
+**3.1** — Calculez à la main les ddl du modèle de départ du scénario **Programme de prévention**, puis vérifiez dans l'application. Combien de flèches faudrait-il ajouter pour le saturer ?
+
+[Lire le corrigé 3.1](B-solutionnaire.qmd#sol-3-1).
+
+[]{#ex-3-2}
+
+**3.2** — Dans le scénario **Réussite scolaire**, cliquez **Effacer toutes les flèches**, puis ajoutez seulement Effort → Réussite. Combien de paramètres et de ddl obtenez-vous ? Pourquoi l'ajustement est-il si mauvais alors que la seule flèche présente est forte ?
+
+[Lire le corrigé 3.2](B-solutionnaire.qmd#sol-3-2).
+
+[]{#ex-3-3}
+
+**3.3** — Un article rapporte : « Notre modèle s'ajuste parfaitement aux données (χ² = 0, CFI = 1). » Quelle question posez-vous en premier ?
+
+[Lire le corrigé 3.3](B-solutionnaire.qmd#sol-3-3).

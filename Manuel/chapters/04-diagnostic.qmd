@@ -1,0 +1,161 @@
+# Diagnostiquer : résidus, règle de traçage, indices de modification {#sec-ch4}
+
+```{r}
+#| include: false
+source("_common.R")
+D <- REF$re_dep; P <- REF$re_plus; V <- REF$re_vrai
+k0 <- REF$re_dec; k1 <- REF$re_dec_plus
+R <- cor(D$d)
+b <- function(r, a, c) beta(r, a, c)
+t1 <- b(D, "SSE", "Motivation") * b(D, "Motivation", "Effort") * b(D, "Effort", "Reussite")
+t2 <- R["SSE", "Soutien"] * b(D, "Soutien", "Motivation") * b(D, "Motivation", "Effort") * b(D, "Effort", "Reussite")
+mP <- mi_top(P, 1)
+kM <- M$decomposer_correlation(P, "Motivation", "Reussite")
+```
+
+::: {.callout-tip appearance="simple"}
+## Du manuel à l'application
+[Ouvrir simPath sur le scénario Réussite scolaire](https://shiny.dcstats.org/simPath/?onglet=construire&scen=reussite).
+:::
+
+::: {.callout-note title="Objectifs du chapitre"}
+- Lire une matrice de résidus de corrélation et repérer les paires mal reproduites.
+- Décomposer une corrélation par la règle de traçage : effet direct, effets indirects, part non causale.
+- Utiliser les indices de modification comme des pistes, non comme des ordres.
+- Reconnaître le risque d'ajuster le modèle au hasard d'un échantillon.
+:::
+
+::: {.callout-tip title="Idée centrale"}
+L'ajustement global dit **si** le modèle échoue; les résidus disent **où**; la règle de traçage dit **pourquoi**; les indices de modification proposent **quoi** changer. Seule la théorie dit si le changement a un sens.
+:::
+
+## Les résidus de corrélation {#sec-ch4-residus}
+
+Pour chaque paire de variables, le **résidu** est la différence *corrélation observée − corrélation reproduite par le modèle*. Un résidu positif signale un lien que le modèle **sous-estime**; un résidu négatif, un lien qu'il **surestime**. Un résidu dont la valeur absolue dépasse environ 0,10 mérite attention [@kline2023].
+
+Dans le modèle de départ du scénario Réussite scolaire, trois résidus se détachent, tous sur la ligne de la réussite : avec SSE (`r v(D$rc["SSE", "Reussite"])`), avec Motivation (`r v(D$rc["Motivation", "Reussite"])`) et avec Soutien (`r v(D$rc["Soutien", "Reussite"])`). Tous positifs : le modèle sous-estime ce qui relie la réussite à ses causes lointaines. Les corrélations entre variables exogènes, ou entre une variable et ses causes directes, ont un résidu nul par construction.
+
+::: {.callout-note title="Dans l'application"}
+L'onglet **Résidus et pistes** présente les résidus dans un seul tableau. **Sous la diagonale**, le résidu brut (observée − reproduite), coloré du bleu (surestimation) à l'orange (sous-estimation), en gras au-delà de 0,10. **Au-dessus de la diagonale**, en italique, le résidu **standardisé** *z* : le résidu divisé par son erreur-type, en gras au-delà de 1,96. Un résidu brut modeste peut être significatif dans un grand échantillon, et un résidu brut important peut ne pas l'être dans un petit : lire les deux triangles ensemble évite de surinterpréter l'un ou l'autre. **Cliquez une case** (d'un triangle ou de l'autre) : l'onglet **Décomposition** s'ouvre sur cette paire.
+:::
+
+![L'onglet **Résidus et pistes** du modèle de départ : résidus bruts sous la diagonale, résidus standardisés (*z*) au-dessus, indices de modification à droite.](../images/app/ch04_residus_mi.png){#fig-app-ch04-res width=100%}
+
+## La règle de traçage {#sec-ch4-tracage}
+
+Comment le modèle « reproduit »-il une corrélation ? Par la **règle de traçage** de Wright [-@wright1934] : dans un modèle standardisé, la corrélation entre deux variables est la **somme des produits des coefficients le long de tous les chemins admissibles** qui les relient. Un chemin est admissible s'il respecte trois règles :
+
+1. on ne passe pas deux fois par la même variable;
+2. on ne remonte pas une flèche après en avoir descendu une (on peut remonter, puis descendre, jamais l'inverse);
+3. on emprunte au plus un arc à deux pointes.
+
+Appliquons-la à SSE et Réussite dans le modèle de départ. Deux chemins existent :
+
+- SSE → Motivation → Effort → Réussite : `r v(b(D, "SSE", "Motivation"), 3)` × `r v(b(D, "Motivation", "Effort"), 3)` × `r v(b(D, "Effort", "Reussite"), 3)` = `r v(t1, 3)`;
+- SSE ↔ Soutien → Motivation → Effort → Réussite : `r v(R["SSE", "Soutien"], 3)` × `r v(b(D, "Soutien", "Motivation"), 3)` × `r v(b(D, "Motivation", "Effort"), 3)` × `r v(b(D, "Effort", "Reussite"), 3)` = `r v(t2, 3)`.
+
+Leur somme, `r v(t1 + t2, 3)`, est la corrélation reproduite. L'observée vaut `r v(k0$r_obs, 3)` : le résidu est de `r v(k0$residu, 3)`. Le premier chemin est **causal** (il suit les flèches de la cause vers l'effet) : c'est un **effet indirect**. Le second passe par la corrélation entre SSE et Soutien : il est **non causal**. Ensemble, effets direct et indirects forment l'**effet total**; le reste de la corrélation reproduite provient de causes communes ou de corrélations entre exogènes.
+
+```{r}
+#| label: fig-decomp
+#| fig-cap: "Décomposition de la corrélation entre SSE et Réussite, avant et après l'ajout de la flèche SSE → Réussite. Le résidu (gris) est presque entièrement absorbé par le nouvel effet direct."
+#| fig-height: 2.8
+dd <- rbind(
+  data.frame(m = "Départ", part = c("Effet direct", "Effets indirects", "Part non causale", "Résidu"),
+             val = c(k0$direct, k0$indirect, k0$non_causal, k0$residu)),
+  data.frame(m = "Départ + SSE → Réussite", part = c("Effet direct", "Effets indirects", "Part non causale", "Résidu"),
+             val = c(k1$direct, k1$indirect, k1$non_causal, k1$residu)))
+dd$part <- factor(dd$part, levels = rev(c("Effet direct", "Effets indirects", "Part non causale", "Résidu")))
+dd$m <- factor(dd$m, levels = rev(unique(dd$m)))
+ggplot(dd, aes(val, m, fill = part)) + geom_col(width = .55) +
+  geom_vline(xintercept = k0$r_obs, linetype = 2) +
+  annotate("text", x = k0$r_obs, y = 2.45, label = paste("r observé =", v(k0$r_obs, 3)), hjust = 1.05, size = 3.4) +
+  scale_fill_manual(values = c(`Effet direct` = "#14532d", `Effets indirects` = unname(PAL["vert"]),
+                               `Part non causale` = "#e08214", `Résidu` = "grey70"), breaks = c("Effet direct", "Effets indirects", "Part non causale", "Résidu")) +
+  scale_x_continuous(labels = lab_fr(2)) + labs(x = "Part de la corrélation", y = NULL, fill = NULL) + theme_manuel(11)
+```
+
+::: {.callout-note title="Dans l'application"}
+L'onglet **Décomposition** affiche, sur toute la largeur, le diagramme de la paire choisie avec ses chemins en couleur — vert foncé pour l'effet direct, vert pour les effets indirects, orange pour les chemins non causaux — puis, côte à côte, une phrase de lecture et un tableau : corrélation observée, effet direct, effets indirects, part non causale, corrélation reproduite et résidu.
+:::
+
+![La décomposition de la paire SSE–Réussite dans le modèle de départ : un chemin indirect (vert) et un chemin non causal passant par la corrélation entre exogènes (orange).](../images/app/ch04_decomposition.png){#fig-app-ch04-dec width=85%}
+
+## Les indices de modification {#sec-ch4-im}
+
+Un **indice de modification** estime de combien le χ² baisserait si l'on ajoutait **une** flèche au modèle, toutes les autres restant en place. Il suit approximativement un χ² à 1 ddl : une baisse supérieure à 3,84 est significative au seuil de 0,05. La colonne **Valeur attendue** donne le β approximatif que prendrait la nouvelle flèche. simPath ne propose que les flèches qui gardent le modèle sans boucle.
+
+Les indices sont commodes, et dangereux. MacCallum et ses collègues [-@maccallum1992] ont montré qu'une suite de modifications guidées par les données « capitalise sur le hasard » : les flèches ajoutées s'ajustent aux particularités de l'échantillon et ne se répliquent pas. Trois règles limitent le risque :
+
+- n'ajouter une flèche que si elle a une justification théorique **indépendante** de l'indice;
+- ajouter les flèches une à une, en relisant les résidus à chaque étape (un seul ajout peut faire disparaître plusieurs résidus);
+- signaler dans le rapport toute modification guidée par les données, et la tenir pour une hypothèse à confirmer sur de nouvelles données.
+
+Remarquez aussi qu'un indice ne dit rien du **sens** de la flèche : dans certains modèles, A → B et B → A ont exactement le même indice (chapitres 6 et 9).
+
+## Atelier guidé 4 — Faut-il ajouter une deuxième flèche ? {#sec-atelier-4}
+
+### Le besoin
+
+Après l'ajout de SSE → Réussite (mode d'emploi), le modèle est acceptable mais le χ² reste significatif. Les indices proposent une nouvelle flèche. Faut-il la suivre ?
+
+### Reconstituer le cas
+
+Scénario **Réussite scolaire**, N = 400, graine 2026 : à partir du modèle de départ, ajoutez **Statut socio-économique → Réussite**. Dans **Pistes d'amélioration**, la première ligne est **`r lib("reussite", mP$rhs)` → `r lib("reussite", mP$lhs)`**, avec une baisse estimée de `r v(mP$mi, 1)` et une valeur attendue de `r v(mP$sepc.all)`. Dans **Résidus**, la plus grande case restante relie Motivation et Réussite (`r v(P$rc["Motivation", "Reussite"])`).
+
+### Décomposer avant de décider
+
+Cliquez cette case. La corrélation observée entre motivation et réussite (`r v(kM$r_obs, 3)`) est reproduite à `r v(kM$r_rep, 3)` : `r v(kM$indirect, 3)` d'effet indirect, par l'effort, et `r v(kM$non_causal, 3)` de part non causale (les causes communes SSE et Soutien). Le modèle suppose que la motivation n'agit sur la réussite **que** par les heures d'étude.
+
+Cette hypothèse est-elle plausible ? On peut en douter : une élève motivée écoute mieux en classe, s'organise mieux, persévère face à une difficulté, autant de mécanismes qui ne passent pas par le nombre d'heures d'étude. La flèche a donc une justification théorique, indépendante de l'indice.
+
+### Conclusion et activité de transfert
+
+Ajoutez **Motivation → Réussite**. Le modèle devient `r ajust(V)`; tous les indices atteignent leur repère et plus aucun indice de modification n'est notable. Dans le rapport, il faudra écrire que les deux flèches ajoutées l'ont été après examen des résidus et des indices, et que ce modèle final demande une confirmation sur un autre échantillon.
+
+Ajoutez ensuite la flèche suivante proposée par les indices. Que gagne-t-on ? Que risque-t-on ?
+
+::: {.callout-tip title="Réponse" collapse="true"}
+Le χ² baisse encore un peu, mais il était déjà non significatif et les indices d'ampleur étaient bons : le gain est négligeable, et la nouvelle flèche a toutes les chances d'avoir un β proche de zéro et non significatif. On risque de s'ajuster au hasard de l'échantillon et d'alourdir le modèle sans raison théorique. On annule la modification.
+:::
+
+::: {.callout-important title="À retenir"}
+- Résidu = corrélation observée − reproduite; au-delà de 0,10 en valeur absolue, il signale un lien mal représenté.
+- Règle de traçage : corrélation = somme des produits des coefficients sur les chemins admissibles (pas de retour en arrière après une descente, un seul arc, pas deux passages par la même variable).
+- Effets direct + indirects = effet total; le reste de la corrélation reproduite est non causal.
+- Un indice de modification est une piste statistique; seule une justification théorique en fait une modification.
+:::
+
+## Quiz {.unnumbered}
+
+1. Pourquoi le résidu entre SSE et Motivation est-il nul dans le modèle de départ ?
+2. Dans le modèle corrigé, le chemin SSE → Réussite ← Effort contribue-t-il à la corrélation reproduite entre SSE et Effort ?
+3. Un résidu de −0,12 : que fait le modèle ?
+4. Pourquoi ajouter toutes les flèches proposées par les indices est-il une mauvaise stratégie ?
+
+::: {.callout-tip title="Réponses" collapse="true"}
+1. Parce que SSE est une cause directe de Motivation : le coefficient est estimé précisément pour reproduire ce lien.
+2. Non : on descendrait vers Réussite puis on remonterait vers Effort, ce que la règle 2 interdit. Deux flèches qui se rejoignent sur une même variable (un « point de collision ») ne créent pas de corrélation entre leurs origines.
+3. Il surestime le lien entre ces deux variables : il prédit une corrélation plus forte que celle observée.
+4. Parce qu'on s'ajuste au hasard de l'échantillon (capitalisation sur le hasard), qu'on finit par le modèle saturé, et que les flèches ajoutées sans théorie ne se répliquent pas.
+:::
+
+## Exercices {.unnumbered}
+
+[]{#ex-4-1}
+
+**4.1** — Dans le modèle de départ du scénario Réussite scolaire, décomposez à la main la corrélation reproduite entre Soutien et Effort par la règle de traçage. Vérifiez votre calcul avec l'onglet **Décomposition**.
+
+[Lire le corrigé 4.1](B-solutionnaire.qmd#sol-4-1).
+
+[]{#ex-4-2}
+
+**4.2** — Dans le scénario **Stress au travail**, modèle de départ, quel est le plus grand résidu et quelle flèche les indices de modification proposent-ils ? Cette flèche a-t-elle un sens ? Ajoutez-la et décrivez l'effet sur l'ajustement.
+
+[Lire le corrigé 4.2](B-solutionnaire.qmd#sol-4-2).
+
+[]{#ex-4-3}
+
+**4.3** — Dans le scénario **Glaces et noyades**, modèle de départ, les indices de modification proposent Température → Sauvetages. Pourquoi cette flèche, bien que très efficace statistiquement, ne suffit-elle pas à donner un bon modèle ? Que montrent les résidus restants ?
+
+[Lire le corrigé 4.3](B-solutionnaire.qmd#sol-4-3).

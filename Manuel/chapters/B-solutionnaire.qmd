@@ -1,0 +1,236 @@
+# Solutionnaire {#sec-solutionnaire}
+
+```{r}
+#| include: false
+source("_common.R")
+S <- REF$sol; D <- REF$re_dep; P <- REF$re_plus; V <- REF$re_vrai
+R <- cor(D$d); RP <- REF$rep
+TD <- REF$tr_dep; TV <- REF$tr_vrai; TE <- REF$tr_eff
+FD <- REF$fo_dep; FV <- REF$fo_vrai
+ef <- function(E, c, e) E[E$cause == c & E$effet == e, ]
+rej <- function(x) mean(x$u$pvalue < .05, na.rm = TRUE)
+dchi <- function(a, b) { d <- fm(a, "chisq") - fm(b, "chisq"); k <- fm(a, "df") - fm(b, "df"); sprintf("Δχ²(%d) = %s, %s", as.integer(k), v(d, 2), pe(pchisq(d, k, lower.tail = FALSE))) }
+c80 <- M$coefs_fleches(S$fo80$fit); e80 <- ef(S$fo80$eff, "Heures", "Attitude")
+```
+
+Les corrigés montrent un raisonnement : ce qu'on observe, comment on le lit, et jusqu'où la conclusion peut aller. Les valeurs correspondent aux réglages par défaut de l'application (N = 400, graine 2026) sauf indication contraire. Les résultats de réplications dépendent du tirage; les vôtres peuvent différer de quelques points de pourcentage.
+
+## Chapitre 1 {.unnumbered}
+
+### 1.1 {.unnumbered #sol-1-1}
+
+Stress = β₁ Charge + β₂ Autonomie + e; Épuisement = β₃ Stress + e; Intention de quitter = β₄ Épuisement + e. Deux variables exogènes (Charge, Autonomie), trois endogènes. Les absences les plus discutables sont celles qui interdisent à la charge et à l'autonomie d'agir autrement que par le stress : Autonomie → Intention de quitter (l'intérêt du travail retient), Charge → Épuisement (la fatigue physique ne passe pas forcément par le stress ressenti), Stress → Intention de quitter. Le chapitre 4 montre que les données réclament la première.
+
+[Revenir à l'énoncé 1.1](01-diagrammes.qmd#ex-1-1).
+
+### 1.2 {.unnumbered #sol-1-2}
+
+La notification indique *Flèche inversée : Effort → Motivation.* Effort ne reçoit plus de flèche : il devient exogène, corrélé à SSE et Soutien par des arcs gris. Les équations deviennent : Motivation = β₁ SSE + β₂ Soutien + β₃ Effort + e; Réussite = β₄ Effort + e. Il n'y a plus que deux équations, puisqu'une variable endogène est devenue exogène. Annulez la modification pour retrouver le modèle de départ.
+
+[Revenir à l'énoncé 1.2](01-diagrammes.qmd#ex-1-2).
+
+### 1.3 {.unnumbered #sol-1-3}
+
+L'absence de flèche est une hypothèse : le modèle affirme que le soutien parental n'a **aucun effet direct** sur la réussite, une fois la motivation et l'effort pris en compte. Il n'affirme pas l'absence de lien : le soutien reste relié à la réussite par des chemins indirects. Cette hypothèse a des conséquences testables (une corrélation reproduite précise), et c'est elle qui fournit des degrés de liberté au modèle.
+
+[Revenir à l'énoncé 1.3](01-diagrammes.qmd#ex-1-3).
+
+## Chapitre 2 {.unnumbered}
+
+### 2.1 {.unnumbered #sol-2-1}
+
+Les variables sont centrées réduites avant l'estimation : une unité vaut un écart-type, et b est donc très proche de β. Les petites différences (par exemple `r v(P$cf$b[4], 3)` contre `r v(P$cf$beta[4], 3)` pour Effort → Réussite) viennent de ce que β utilise les variances **reproduites** par le modèle, légèrement différentes des variances observées quand le modèle ne s'ajuste pas parfaitement. Sur des données brutes (points d'examen, heures, dollars), b et β différeraient nettement : b serait exprimé dans les unités d'origine.
+
+[Revenir à l'énoncé 2.1](02-estimer.qmd#ex-2-1).
+
+### 2.2 {.unnumbered #sol-2-2}
+
+Avec N = 50, SSE → Motivation vaut β = `r v(beta(S$n50, "SSE", "Motivation"))` (p = `r v(pval(S$n50, "SSE", "Motivation"), 3)`) et SSE → Réussite β = `r v(beta(S$n50, "SSE", "Reussite"))` (p = `r v(pval(S$n50, "SSE", "Reussite"), 3)`). Les β bougent (de nouvelles données sont tirées, et 50 observations donnent des estimations instables), mais ce sont surtout les valeurs p qui changent : les erreurs-types sont environ trois fois plus grandes qu'avec N = 400. Un effet de 0,15 (la vraie valeur de SSE → Motivation) n'est pas détectable avec 50 élèves.
+
+[Revenir à l'énoncé 2.2](02-estimer.qmd#ex-2-2).
+
+### 2.3 {.unnumbered #sol-2-3}
+
+Charge → Stress (β = `r v(beta(TD, "Charge", "Stress"))`) : à autonomie égale, une charge plus élevée d'un écart-type s'accompagne d'un stress plus élevé d'environ un demi-écart-type. Autonomie → Stress (β = `r v(beta(TD, "Autonomie", "Stress"))`) : à charge égale, plus d'autonomie s'accompagne de **moins** de stress; le signe négatif indique une relation inverse. Les deux effets sont partiels : chacun tient l'autre constant, ce qui importe puisque charge et autonomie sont négativement corrélées.
+
+[Revenir à l'énoncé 2.3](02-estimer.qmd#ex-2-3).
+
+## Chapitre 3 {.unnumbered}
+
+### 3.1 {.unnumbered #sol-3-1}
+
+Quatre variables, une exogène (Heures) : 4 × 5 / 2 − 1 = 9 informations. Paramètres : 3 flèches + 3 variances d'erreur = 6. ddl = 3, ce que confirme l'application (`r chi(FD)`). Avec quatre variables dans un ordre fixé, il y a 6 flèches possibles : il faut en ajouter 3 pour saturer le modèle.
+
+[Revenir à l'énoncé 3.1](03-ajustement.qmd#ex-3-1).
+
+### 3.2 {.unnumbered #sol-3-2}
+
+Le modèle a `r fm(S$effort_seul, "npar")` paramètres et `r fm(S$effort_seul, "df")` ddl : `r ajust(S$effort_seul)`. Effort est exogène; seule Réussite a une équation. SSE, Soutien et Motivation, reliés à rien, sont supposés non corrélés entre eux et avec les deux autres variables. Or ils sont nettement corrélés (par exemple Soutien–Motivation r = `r v(R["Soutien", "Motivation"])`). La seule flèche est bonne; ce sont les dizaines d'absences qui sont fausses.
+
+[Revenir à l'énoncé 3.2](03-ajustement.qmd#ex-3-2).
+
+### 3.3 {.unnumbered #sol-3-3}
+
+« Combien de degrés de liberté ? » Un χ² nul et un CFI de 1 sont la signature d'un modèle **saturé** (0 ddl), qui s'ajuste parfaitement à n'importe quelles données. Cet ajustement ne teste rien : il faut juger le modèle sur sa théorie, ses coefficients et l'existence de modèles équivalents.
+
+[Revenir à l'énoncé 3.3](03-ajustement.qmd#ex-3-3).
+
+## Chapitre 4 {.unnumbered}
+
+### 4.1 {.unnumbered #sol-4-1}
+
+Deux chemins admissibles relient Soutien et Effort : Soutien → Motivation → Effort (`r v(beta(D, "Soutien", "Motivation"), 3)` × `r v(beta(D, "Motivation", "Effort"), 3)` = `r v(beta(D, "Soutien", "Motivation") * beta(D, "Motivation", "Effort"), 3)`, effet indirect) et Soutien ↔ SSE → Motivation → Effort (`r v(R["SSE", "Soutien"], 3)` × `r v(beta(D, "SSE", "Motivation"), 3)` × `r v(beta(D, "Motivation", "Effort"), 3)` = `r v(R["SSE", "Soutien"] * beta(D, "SSE", "Motivation") * beta(D, "Motivation", "Effort"), 3)`, part non causale). Corrélation reproduite : `r v(R["Soutien", "Effort"] - D$rc["Soutien", "Effort"], 3)`; observée : `r v(R["Soutien", "Effort"], 3)`; résidu : `r v(D$rc["Soutien", "Effort"], 3)`. Le modèle surestime légèrement ce lien, sans que ce soit préoccupant.
+
+[Revenir à l'énoncé 4.1](04-diagnostic.qmd#ex-4-1).
+
+### 4.2 {.unnumbered #sol-4-2}
+
+Le plus grand résidu relie Autonomie et Intention de quitter (`r v(TD$rc["Autonomie", "Quitter"])`) : le modèle sous-estime ce lien négatif (le signe négatif du résidu indique qu'il reproduit une corrélation moins négative que l'observée). L'indice de modification le plus élevé est Autonomie → Intention de quitter (`r v(mi_top(TD)$mi, 1)`, valeur attendue `r v(mi_top(TD)$sepc.all)`). La flèche a un sens : l'autonomie rend le poste attrayant indépendamment du stress. Après l'ajout, `r ajust(TV)` : tous les indices atteignent leur repère.
+
+[Revenir à l'énoncé 4.2](04-diagnostic.qmd#ex-4-2).
+
+### 4.3 {.unnumbered #sol-4-3}
+
+Avec Température → Sauvetages ajoutée, le modèle reste très mauvais : `r ajust(S$pl_plusT)`. La fréquentation des plages, reliée à rien, est supposée non corrélée aux trois autres variables, alors qu'elle l'est fortement : les résidus de sa ligne sont énormes (`r v(S$pl_plusT$rc["Plage", "Temperature"])` avec la température, `r v(S$pl_plusT$rc["Plage", "Sauvetages"])` avec les sauvetages). Les indices ne proposent que des flèches **entre** variables du modèle; il faut d'abord intégrer la variable oubliée par la théorie (Température → Plage → Sauvetages).
+
+[Revenir à l'énoncé 4.3](04-diagnostic.qmd#ex-4-3).
+
+## Chapitre 5 {.unnumbered}
+
+### 5.1 {.unnumbered #sol-5-1}
+
+```{r}
+#| include: false
+sr <- ef(REF$re_eff, "SSE", "Reussite")
+```
+
+SSE → Réussite : direct `r v(sr$direct, 3)`, indirect `r v(sr$indirect, 3)` [`r v(sr$ind_lo, 3)` ; `r v(sr$ind_hi, 3)`], total `r v(sr$total, 3)`. L'indirect représente environ `r pct(sr$indirect / sr$total)` de l'effet total. La carte **Lecture** parle de *médiation partielle (il existe aussi une flèche directe)* : l'effet indirect, par la motivation et l'effort, est distinct de zéro mais modeste; l'essentiel de l'effet du milieu familial passe par d'autres voies que le modèle ne détaille pas.
+
+[Revenir à l'énoncé 5.1](05-effets.qmd#ex-5-1).
+
+### 5.2 {.unnumbered #sol-5-2}
+
+```{r}
+#| include: false
+aq <- ef(TE, "Autonomie", "Quitter")
+```
+
+Effet indirect = `r v(beta(TV, "Autonomie", "Stress"), 3)` × `r v(beta(TV, "Stress", "Epuisement"), 3)` × `r v(beta(TV, "Epuisement", "Quitter"), 3)` = `r v(beta(TV, "Autonomie", "Stress") * beta(TV, "Stress", "Epuisement") * beta(TV, "Epuisement", "Quitter"), 3)`, ce qu'affiche le tableau (`r v(aq$indirect, 3)`). Son intervalle bootstrap, [`r v(aq$ind_lo, 3)` ; `r v(aq$ind_hi, 3)`], exclut zéro : l'effet indirect négatif est distinct de zéro. Avec l'effet direct (`r v(aq$direct, 3)`), l'effet total est `r v(aq$total, 3)`.
+
+[Revenir à l'énoncé 5.2](05-effets.qmd#ex-5-2).
+
+### 5.3 {.unnumbered #sol-5-3}
+
+Avec N = 80, l'effet indirect Heures → Attitude vaut `r v(e80$indirect, 3)` [`r v(e80$ind_lo, 3)` ; `r v(e80$ind_hi, 3)`] : il reste distinct de zéro. L'effet direct (β = `r v(c80$beta[c80$de == "Heures" & c80$vers == "Attitude"])`) n'est plus significatif (p = `r v(c80$p[c80$de == "Heures" & c80$vers == "Attitude"], 3)`). Un lecteur pressé conclurait à une « médiation complète ». Ce serait confondre absence de preuve et preuve d'absence : avec 80 personnes, un effet direct de 0,20 est mal détecté. « Complète » ou « partielle » dépend autant de la puissance que de la réalité.
+
+[Revenir à l'énoncé 5.3](05-effets.qmd#ex-5-3).
+
+## Chapitre 6 {.unnumbered}
+
+### 6.1 {.unnumbered #sol-6-1}
+
+Départ contre départ + SSE → Réussite : `r dchi(D, P)`. Puis contre le modèle avec Motivation → Réussite : `r dchi(P, V)`. Les deux ajouts sont significatifs. AIC : `r v(fm(D, "aic"), 1)`, `r v(fm(P, "aic"), 1)`, `r v(fm(V, "aic"), 1)`; BIC : `r v(fm(D, "bic"), 1)`, `r v(fm(P, "bic"), 1)`, `r v(fm(V, "bic"), 1)`. Les deux critères préfèrent le modèle à six flèches. On le retient, en précisant que les deux flèches ont été ajoutées après examen des données.
+
+[Revenir à l'énoncé 6.1](06-comparer.qmd#ex-6-1).
+
+### 6.2 {.unnumbered #sol-6-2}
+
+Avec la graine 2026, l'arc et la flèche SSE → Soutien donnent tous deux χ²(5) = `r v(fm(D, "chisq"), 2)`. Avec la graine 7, ils donnent tous deux χ²(5) = `r v(fm(S$eq7$arc, "chisq"), 2)` : l'équivalence persiste, car elle tient à la structure des modèles et non aux données. Dans **Comparer**, les deux diagrammes ne diffèrent que par l'arc remplacé par une flèche. Les coefficients des autres flèches sont identiques. Seul le sens attribué au lien entre SSE et Soutien change; les données n'en disent rien.
+
+[Revenir à l'énoncé 6.2](06-comparer.qmd#ex-6-2).
+
+### 6.3 {.unnumbered #sol-6-3}
+
+M1 (X → M → Y) et M2 (X → M ← Y) ne sont pas emboîtés : chacun a une flèche que l'autre n'a pas. Ils ne sont pas équivalents non plus. On peut l'essayer avec le scénario Programme de prévention en décochant Comportement : la chaîne Heures → Connaissances → Attitude obtient `r chi(S$chaine3)`, alors que la « collision » Heures → Connaissances ← Attitude est saturée (`r chi(S$collision3)`) : dans simPath, ses deux variables exogènes sont librement corrélées. Si l'on supposait au contraire X et Y indépendants, la collision imposerait r(X, Y) = 0, une prédiction très différente de celle de la chaîne, r(X, Y) = r(X, M) × r(M, Y).
+
+[Revenir à l'énoncé 6.3](06-comparer.qmd#ex-6-3).
+
+## Chapitre 7 {.unnumbered}
+
+### 7.1 {.unnumbered #sol-7-1}
+
+Le modèle Température → Glaces, Température → Sauvetages s'ajuste bien : `r ajust(REF$pl_sans_plage)`. La chaîne Température → Glaces → Sauvetages échoue (`r ajust(REF$pl_chaine)`) : elle impose que tout le lien entre température et sauvetages passe par les glaces, ce qui prédit une corrélation température–sauvetages bien trop faible. La flèche directe Température → Sauvetages résume en réalité le chemin par la fréquentation des plages, non mesurée.
+
+[Revenir à l'énoncé 7.1](07-omises.qmd#ex-7-1).
+
+### 7.2 {.unnumbered #sol-7-2}
+
+Sans le stress, la charge de travail n'a plus aucune flèche (Charge → Stress disparaît) et l'épuisement devient exogène : `r ajust(S$tr_sans_stress0)`. Il faut relier directement la charge et l'autonomie à l'épuisement. Avec Charge → Épuisement et Autonomie → Épuisement, le modèle tient (`r ajust(S$tr_sans_stress)`), avec β = `r v(beta(S$tr_sans_stress, "Charge", "Epuisement"))` et `r v(beta(S$tr_sans_stress, "Autonomie", "Epuisement"))`. Ces effets « directs » sont en réalité les effets indirects qui passaient par le stress (comparez avec les effets totaux du chapitre 5 : `r v(ef(TE, "Charge", "Epuisement")$total, 3)` et `r v(ef(TE, "Autonomie", "Epuisement")$total, 3)`).
+
+[Revenir à l'énoncé 7.2](07-omises.qmd#ex-7-2).
+
+### 7.3 {.unnumbered #sol-7-3}
+
+Causes communes plausibles : un milieu familial défavorisé (moins d'encadrement, plus d'écrans, moins de ressources scolaires), des difficultés d'humeur ou d'attention qui poussent vers les réseaux et nuisent aux études. Médiateur plausible : le temps de sommeil, réduit par les écrans, qui nuit à la concentration. Le médiateur omis ne remet pas en cause l'existence d'un effet; il en précise seulement le mécanisme. Les causes communes omises, elles, peuvent rendre l'effet entièrement fallacieux. Un modèle « parfaitement ajusté » (sans doute saturé) ne peut rien révéler à ce sujet.
+
+[Revenir à l'énoncé 7.3](07-omises.qmd#ex-7-3).
+
+## Chapitre 8 {.unnumbered}
+
+### 8.1 {.unnumbered #sol-8-1}
+
+```{r}
+#| include: false
+f4 <- RP$fo_dep400; f15 <- RP$fo_dep1500
+```
+
+Sur 500 réplications, la chaîne est rejetée dans `r pct(rej(f4))` des cas avec N = 400 et `r pct(rej(f15))` avec N = 1 500. Notre échantillon de référence (`r chi(FD)`, `r pe(fm(FD, "pvalue"))`) fait donc partie des rares tirages où elle passe le test : une étude isolée peut tomber du mauvais côté. Le β de Connaissances → Attitude vaut en moyenne `r v(mean(f4$beta[, 2]))` pour une vraie valeur de 0,45 : il est **biaisé**, parce que, sans flèche directe Heures → Attitude, il absorbe la partie de l'effet des heures qui ne passe pas par les connaissances (les deux variables étant fortement corrélées).
+
+[Revenir à l'énoncé 8.1](08-repliquer.qmd#ex-8-1).
+
+### 8.2 {.unnumbered #sol-8-2}
+
+```{r}
+#| include: false
+bH <- RP$fo_vrai100$beta[, 4]
+```
+
+Avec N = 100, la moyenne des β de Heures → Attitude est `r v(mean(bH))` (vraie valeur 0,20), avec un écart-type de `r v(sd(bH), 3)` d'une réplication à l'autre. Environ `r pct(mean(bH / sd(bH) > 1.96))` des estimations dépassent deux écarts-types : c'est, approximativement, la puissance de détecter cet effet. Une étude sur deux conclurait donc, à tort, à une médiation complète.
+
+[Revenir à l'énoncé 8.2](08-repliquer.qmd#ex-8-2).
+
+### 8.3 {.unnumbered #sol-8-3}
+
+Ne pas rejeter un modèle signifie que l'écart observé pourrait venir du hasard. Mais (1) avec un petit N, la puissance est faible : le modèle corrigé, faux, passe le test trois fois sur quatre avec 100 élèves; (2) un modèle saturé ne peut jamais être rejeté, même s'il est faux (glaces et sauvetages); (3) des modèles équivalents, aux implications causales différentes, s'ajustent exactement aussi bien; (4) même juste, un modèle est rejeté une fois sur vingt. Un modèle non rejeté est **compatible** avec les données, au même titre que d'autres.
+
+[Revenir à l'énoncé 8.3](08-repliquer.qmd#ex-8-3).
+
+## Chapitre 9 {.unnumbered}
+
+### 9.1 {.unnumbered #sol-9-1}
+
+Avec les erreurs de Motivation et de Réussite corrélées (r = `r v(S$re_cov$err_cov$r[1])`), l'ajustement s'améliore à peine : `r ajust(S$re_cov)`. La corrélation d'erreurs ne touche que la paire Motivation–Réussite; elle ne peut pas reproduire le grand résidu entre SSE et Réussite, qui demande un chemin partant de SSE. Le modèle est **partiellement récursif** : Motivation et Réussite ne sont pas reliées par une flèche directe (seulement par un chemin via l'effort). Interprétation : une cause commune non mesurée de la motivation et de la réussite, par exemple les aptitudes scolaires.
+
+[Revenir à l'énoncé 9.1](09-erreurs.qmd#ex-9-1).
+
+### 9.2 {.unnumbered #sol-9-2}
+
+L'activité physique est exogène : elle n'a pas de terme d'erreur, puisque le modèle n'explique pas ses variations. Ses liens avec les erreurs des autres variables sont supposés nuls par construction (c'est l'hypothèse qui permet d'interpréter ses flèches). Qualité du sommeil et Concentration sont reliées par une flèche : corréler leurs erreurs formerait un *bow pattern*, et le modèle devrait tirer de la même information à la fois l'effet du sommeil et la corrélation des erreurs.
+
+[Revenir à l'énoncé 9.2](09-erreurs.qmd#ex-9-2).
+
+### 9.3 {.unnumbered #sol-9-3}
+
+Le modèle à erreurs corrélées est rejeté dans `r pct(rej(RP$be_cov400))` des réplications, comme le vrai modèle : c'est le risque α. L'onglet **La vérité** montre pourquoi : les quatre flèches sont vertes et la ligne *Erreurs Qualité du sommeil ↔ Humeur* est « présente dans les deux », avec r = 0,45 dans le vrai modèle. Votre modèle est le vrai modèle — ce que, dans une recherche réelle, rien ne permettrait de distinguer du modèle équivalent avec une flèche Sommeil → Humeur.
+
+[Revenir à l'énoncé 9.3](09-erreurs.qmd#ex-9-3).
+
+## Chapitre 10 {.unnumbered}
+
+### 10.1 {.unnumbered #sol-10-1}
+
+Démarche : le modèle de départ échoue (`r ajust(REF$pl_dep)`); les résidus de la ligne Fréquentation des plages, tous très grands, signalent une variable oubliée; la théorie (la chaleur attire à la plage, la plage expose à la noyade) suggère Température → Plage → Sauvetages; la flèche Glaces → Sauvetages devient alors non significative et on la retire. Modèle final : `r ajust(REF$pl_vrai)`. Paragraphe : « La corrélation entre ventes de glaces et sauvetages (r = `r v(REF$pl_r["Glaces", "Sauvetages"])`) s'explique entièrement par la température, qui augmente les ventes de glaces et la fréquentation des plages, laquelle augmente les sauvetages. » Modèle équivalent : inverser Température → Glaces en Glaces → Température donne exactement le même ajustement (`r chi(S$pl_inv)`) — ce qui est absurde physiquement, et montre que seul le raisonnement causal exclut certains modèles.
+
+[Revenir à l'énoncé 10.1](10-rapport.qmd#ex-10-1).
+
+### 10.2 {.unnumbered #sol-10-2}
+
+Il manque : le diagramme et la justification du modèle; N; la méthode d'estimation; le χ² avec ddl et valeur p, le RMSEA avec son intervalle, le SRMR; les ddl (le modèle est-il testable ?); les modifications éventuelles; les coefficients avec erreurs-types et β; les R²; les effets indirects et leurs intervalles s'ils sont interprétés; les modèles concurrents ou équivalents; les limites (causalité, variables omises, transversalité). « Tous les chemins sont significatifs » ne dit rien de leur ampleur.
+
+[Revenir à l'énoncé 10.2](10-rapport.qmd#ex-10-2).
+
+### 10.3 {.unnumbered #sol-10-3}
+
+Exemple avec le scénario Réussite scolaire. Mission 1 (une seule flèche pour un bon ajustement) : chapitres 3 et 4, diagnostiquer par les résidus et les indices. Mission 2 (effet à la fois direct et indirect) : chapitre 5, médiation partielle. Mission 3 (modèles équivalents) : chapitre 6, l'ajustement ne fixe pas le sens des flèches. Mission 4 (retrouver le vrai modèle) : chapitre 10, un modèle bien ajusté reste une hypothèse. Les autres scénarios se traitent de la même façon; l'annexe C les décrit.
+
+[Revenir à l'énoncé 10.3](10-rapport.qmd#ex-10-3).

@@ -55,6 +55,9 @@ tab(data.frame(Chemin = paste(lib("reussite", cfP$de), "→", lib("reussite", cf
 **Coefficients affichés** choisit b ou β sur le diagramme. Le nombre affiché doit toujours être interprété dans l'échelle indiquée. Les versions antérieures de simPath estimaient sur données centrées-réduites : leur colonne b n'était pas dans les unités originales. Les rapports de ces versions ne doivent pas être mélangés aux rapports de la présente révision.
 :::
 
+![Le modèle corrigé (avec Statut socio-économique → Réussite) affiché en coefficients **non standardisés (b)** : chaque nombre est dans les unités d’origine des deux variables.](images/app/ch2_brut.png){#fig-app-ch2-brut fig-alt="Capture d’écran de simPath : Le modèle corrigé (avec Statut socio-économique → Réussite) affiché en coefficients non standardisés (b) : chaque nombre est dans les unités d’origine des deux variables"}
+
+
 ### Expérience déclic 1 — La même relation, trois écritures {#sec-declic-1}
 
 Avant de calculer, prévoyez ce qui changera si l'on exprime un prédicteur en dizaines d'unités : le graphe ? b ? β ? R² ? Le code ci-dessous reprend les mêmes observations et la même équation. Il constitue aussi un pont explicite avec la régression multiple que vous connaissez.
@@ -104,6 +107,9 @@ L'équipe du mode d'emploi veut une phrase par chemin pour son rapport, et savoi
 ### Reconstituer le cas
 
 Dans **Construire et évaluer**, scénario **Réussite scolaire**, N = 400, graine 2026 : ajoutez la flèche **Statut socio-économique → Réussite** (clic sur SSE, puis sur Réussite). Vérifiez que le tableau **Coefficients** affiche les valeurs de la @tbl-coefs.
+
+
+![L’onglet **Données** : corrélations observées et statistiques descriptives, c’est-à-dire ce que le modèle doit reproduire.](images/app/ch2_donnees.png){#fig-app-ch2-donnees fig-alt="Capture d’écran de simPath : L’onglet Données : corrélations observées et statistiques descriptives, c’est-à-dire ce que le modèle doit reproduire"}
 
 ### Lire pour rédiger
 

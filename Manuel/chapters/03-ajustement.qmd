@@ -43,6 +43,9 @@ Le modèle de départ Réussite scolaire compte p=5, k=2, a=4, m=3, i=c=0. Il po
 Dans l'onglet **Ajustement et coefficients**, le bloc **Ajustement global** (à gauche) affiche le χ² et ses ddl, la valeur p, le CFI, le RMSEA avec son intervalle de confiance à 90 %, le SRMR et le nombre de **paramètres estimés**. Une phrase de verdict, sur fond vert, jaune ou rouge, résume les trois indices CFI, RMSEA et SRMR.
 :::
 
+![Le bloc **Modifier le modèle** de la barre latérale.](images/app/ch3_boutons.png){#fig-app-ch3-boutons width="45%" fig-alt="Capture d’écran de simPath : Le bloc Modifier le modèle de la barre latérale"}
+
+
 ## Le test du χ² {#sec-ch3-chi2}
 
 Le χ² teste l'hypothèse nulle « le modèle reproduit **exactement** les corrélations de la population ». Une valeur p inférieure à 0,05 rejette cette hypothèse. Il se calcule comme $\chi^2 = N \times F$, où $F$ mesure l'écart entre les matrices observée et reproduite.
@@ -98,6 +101,9 @@ Le modèle saturé contient toutes les flèches compatibles avec un ordre causal
 ::: {.callout-note title="Dans l'application"}
 Le bouton **Modèle saturé (toutes les flèches)** ajoute toutes les flèches dans l'ordre de présentation des variables du scénario. L'application affiche alors : *Modèle saturé (0 degré de liberté) : il reproduit exactement les corrélations observées. Son ajustement ne peut pas être testé; seuls les coefficients et les R² sont informatifs.*
 :::
+
+![Le bloc **Ajustement global** du modèle saturé : χ² nul pour 0 ddl, CFI de 1, et un message qui rappelle que cet ajustement ne peut pas être testé.](images/app/ch3_sature_ajust.png){#fig-app-ch3-sature-ajust width="55%" fig-alt="Capture d’écran de simPath : Le bloc Ajustement global du modèle saturé : χ² nul pour 0 ddl, CFI de 1, et un message qui rappelle que cet ajustement ne peut pas être testé"}
+
 
 ### Expérience déclic 2 — Parfait dans les deux sens {#sec-declic-2}
 

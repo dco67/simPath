@@ -40,6 +40,9 @@ Imaginons maintenant une étude qui n'aurait relevé que les ventes de glaces et
 Dans la barre latérale, la liste **Variables mesurées dans l'étude** permet de **décocher** des variables. Une variable décochée devient une boîte grise pointillée marquée « (non mesurée) » : elle disparaît des données et de l'analyse, ainsi que ses flèches (qui reviennent si l'on recoche la variable). Il faut garder au moins deux variables mesurées.
 :::
 
+![Fréquentation des plages décochée : la boîte devient grise et pointillée, marquée « (non mesurée) », et disparaît de l’analyse.](images/app/ch7_non_mesuree.png){#fig-app-ch7-non-mesuree fig-alt="Capture d’écran de simPath : Fréquentation des plages décochée : la boîte devient grise et pointillée, marquée « (non mesurée) », et disparaît de l’analyse"}
+
+
 Le seul garde-fou est **théorique** : avant toute analyse, se demander quelles causes communes pourraient relier les variables, et les mesurer. C'est la raison d'être, en recherche non expérimentale, des listes de « variables de contrôle » — et la raison pour laquelle l'affectation aléatoire du traitement rompt en moyenne son association avec les causes prétraitement. Cela ne dispense pas d'examiner pertes au suivi, non-observance, interférence et mesure [@pearl2009].
 
 ## Le médiateur omis : un indirect déguisé en direct {#sec-ch7-mediateur}

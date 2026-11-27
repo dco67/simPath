@@ -68,6 +68,9 @@ tab(data.frame(Cause = lib("formation", e$cause), Effet = lib("formation", e$eff
 L'onglet **Effets indirects** calcule ce tableau pour le modèle affiché dans **Construire et évaluer**. Choisissez le nombre de **rééchantillonnages bootstrap**, cliquez **Calculer les effets**, puis **cliquez une ligne** : le diagramme surligne l'effet direct (vert foncé) et les chemins indirects (vert). La carte **Lecture** qualifie chaque effet indirect.
 :::
 
+![L’onglet **Effets indirects** pour la chaîne du scénario Programme de prévention, après **Calculer les effets** et un clic sur la ligne Heures de formation → Comportement : le diagramme surligne le seul chemin indirect, et la carte **Lecture** qualifie chaque effet.](images/app/ch5_effets.png){#fig-app-ch5-effets fig-alt="Capture d’écran de simPath : L’onglet Effets indirects pour la chaîne du scénario Programme de prévention, après Calculer les effets et un clic sur la ligne Heures de formation → Comportement : le diagramme surligne le seul chemin indirect, et la carte Lecture qualifie chaque effet"}
+
+
 ::: {.callout-important title="Le calcul appartient à un état précis"}
 Le bootstrap utilise le modèle, les données, l'estimateur, le traitement des manquants et sa propre graine au moment du lancement. Si l'un de ces éléments change, l'ancien résultat est périmé : recalculez-le avant de l'interpréter ou de l'exporter. Consultez le nombre de tirages tentés, réussis et échoués; un intervalle basé sur de nombreux échecs n'a pas la même garantie qu'un calcul valide dans tous les tirages.
 :::

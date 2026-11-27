@@ -402,6 +402,16 @@ div.csl-indent {
 <p>Dans l’onglet <strong>Répliquer l’étude</strong>, choisissez la <strong>taille de chaque échantillon</strong> et le <strong>nombre de réplications</strong> (100, 200 ou 500), puis cliquez <strong>Lancer les réplications</strong>. La première carte donne, pour votre modèle et pour le modèle générateur, le nombre de réplications tentées, valides et échouées, ainsi que le taux de rejet du test global et son incertitude Monte-Carlo. Les histogrammes montrent les β estimés, la <strong>cible de population du modèle candidat</strong> (trait rouge) et la moyenne des estimations (tirets). Cette cible n’est pas automatiquement le coefficient causal d’une flèche homonyme du générateur. Les tableaux complémentaires présentent les tests et la couverture des IC des paramètres et des indirects.</p>
 </div>
 </div>
+<div id="fig-app-ch8-repliquer" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : L’onglet Répliquer l’étude après 200 réplications (N = 400) du modèle de départ + Statut socio-économique → Réussite : taux de rejet du test global pour votre modèle et pour le générateur, puis distribution de chaque coefficient (trait rouge : valeur de population; tirets : moyenne des estimations)">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-ch8-repliquer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/ch8_repliquer.png" class="img-fluid figure-img" alt="Capture d’écran de simPath : L’onglet Répliquer l’étude après 200 réplications (N = 400) du modèle de départ + Statut socio-économique → Réussite : taux de rejet du test global pour votre modèle et pour le générateur, puis distribution de chaque coefficient (trait rouge : valeur de population; tirets : moyenne des estimations)">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-ch8-repliquer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.1: L’onglet <strong>Répliquer l’étude</strong> après 200 réplications (N = 400) du modèle de départ + Statut socio-économique → Réussite : taux de rejet du test global pour votre modèle et pour le générateur, puis distribution de chaque coefficient (trait rouge : valeur de population; tirets : moyenne des estimations).
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="sec-ch8-alpha" class="level2" data-number="8.2">
 <h2 data-number="8.2" class="anchored" data-anchor-id="sec-ch8-alpha"><span class="header-section-number">8.2</span> Un modèle juste est rejeté… 5 % du temps</h2>
@@ -418,7 +428,7 @@ div.csl-indent {
 <img src="08-repliquer_files/figure-html/fig-puissance-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:92.0%" alt="Trois courbes du taux de rejet global selon N, pour deux modèles auxquels manquent des chemins et pour le modèle générateur.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-puissance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.1: Proportion des réplications (300 par point) où le χ² rejette le modèle, selon la taille d’échantillon. Le modèle de départ (deux flèches manquantes) est presque toujours rejeté dès N = 150; le modèle corrigé (une petite flèche manquante) demande plusieurs centaines d’observations; le vrai modèle reste près de 5 %.
+Figure&nbsp;8.2: Proportion des réplications (300 par point) où le χ² rejette le modèle, selon la taille d’échantillon. Le modèle de départ (deux flèches manquantes) est presque toujours rejeté dès N = 150; le modèle corrigé (une petite flèche manquante) demande plusieurs centaines d’observations; le vrai modèle reste près de 5 %.
 </figcaption>
 </figure>
 </div>
@@ -442,7 +452,7 @@ Figure&nbsp;8.1: Proportion des réplications (300 par point) où le χ² rejett
 <img src="08-repliquer_files/figure-html/fig-biais-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:92.0%" alt="Deux histogrammes pour N égal à cent et à deux mille; le second est plus étroit mais reste décalé par rapport à l'effet direct de 0,40 du générateur.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biais-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.2: Distribution du β de la flèche Effort → Réussite dans le modèle corrigé (500 réplications). Avec plus d’observations, l’histogramme se resserre autour d’une mauvaise valeur : la vraie valeur (trait rouge) reste hors de portée.
+Figure&nbsp;8.3: Distribution du β de la flèche Effort → Réussite dans le modèle corrigé (500 réplications). Avec plus d’observations, l’histogramme se resserre autour d’une mauvaise valeur : la vraie valeur (trait rouge) reste hors de portée.
 </figcaption>
 </figure>
 </div>
@@ -514,7 +524,7 @@ Figure&nbsp;8.2: Distribution du β de la flèche Effort → Réussite dans le m
 </section>
 <section id="lire-pour-décider" class="level3" data-number="8.5.3">
 <h3 data-number="8.5.3" class="anchored" data-anchor-id="lire-pour-décider"><span class="header-section-number">8.5.3</span> Lire pour décider</h3>
-<p>Le taux de rejet passe de 21 % (N = 100) à 69 % (N = 400) puis 100 % (N = 2 000). La courbe situe l’effectif nécessaire pour environ 80 % de chances de rejeter les restrictions erronées dans cette population simulée (<a href="#fig-puissance" class="quarto-xref">Figure&nbsp;<span>8.1</span></a>). Il s’agit du test global, pas du test d’un chemin particulier. Les histogrammes montrent en parallèle que, même avec 2 000 élèves, la flèche Effort → Réussite resterait biaisée tant que la flèche manquante n’est pas ajoutée.</p>
+<p>Le taux de rejet passe de 21 % (N = 100) à 69 % (N = 400) puis 100 % (N = 2 000). La courbe situe l’effectif nécessaire pour environ 80 % de chances de rejeter les restrictions erronées dans cette population simulée (<a href="#fig-puissance" class="quarto-xref">Figure&nbsp;<span>8.2</span></a>). Il s’agit du test global, pas du test d’un chemin particulier. Les histogrammes montrent en parallèle que, même avec 2 000 élèves, la flèche Effort → Réussite resterait biaisée tant que la flèche manquante n’est pas ajoutée.</p>
 </section>
 <section id="conclusion-et-activité-de-transfert" class="level3" data-number="8.5.4">
 <h3 data-number="8.5.4" class="anchored" data-anchor-id="conclusion-et-activité-de-transfert"><span class="header-section-number">8.5.4</span> Conclusion et activité de transfert</h3>

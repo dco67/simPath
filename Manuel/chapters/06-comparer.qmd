@@ -34,6 +34,9 @@ Dans le scénario **Programme de prévention**, la chaîne (3 flèches, `r chi(F
 Dans l'onglet **Comparer**, donnez un nom au modèle affiché, puis cliquez **Mémoriser le modèle actuel** (cinq modèles au plus; la liste se vide quand on change de scénario). Choisissez deux modèles dans **Modèle 1** et **Modèle 2** : l'application dit s'ils sont emboîtés et, si oui, fait le test de différence du χ²; elle affiche leurs deux diagrammes côte à côte. Si les données (graine, N ou variables mesurées) diffèrent, elle refuse la comparaison.
 :::
 
+![L’onglet **Comparer** avec deux modèles mémorisés, « Chaîne » et « Chaîne + raccourci » : tableau des modèles, test de différence du χ² et diagrammes côte à côte.](images/app/ch6_comparer.png){#fig-app-ch6-comparer fig-alt="Capture d’écran de simPath : L’onglet Comparer avec deux modèles mémorisés, « Chaîne » et « Chaîne + raccourci » : tableau des modèles, test de différence du χ² et diagrammes côte à côte"}
+
+
 ## AIC et BIC {#sec-ch6-aic}
 
 Les critères d'information pèsent l'ajustement contre la complexité. Ils s'appliquent aussi à des modèles **non emboîtés**, à condition qu'ils portent sur les mêmes observations et variables avec des vraisemblances comparables. Les paramètres conditionnés comme exogènes, la gestion des données manquantes et la méthode d'estimation doivent être examinés. **Le plus petit est préféré.** Le BIC pénalise davantage les paramètres que l'AIC dès que N dépasse environ 8; il favorise donc des modèles plus simples.
@@ -63,6 +66,9 @@ L'existence de modèles équivalents a une conséquence majeure : **un bon ajust
 ## Garder la trace de ses choix {#sec-ch6-historique}
 
 Comparer des modèles, c'est aussi savoir comment on est passé de l'un à l'autre. Sous le diagramme, l'onglet **Historique** enregistre chaque changement (flèche ajoutée, retirée, inversée; variables décochées; nouvelles données) avec le χ², ses ddl, le Δχ² par rapport à la ligne précédente et le CFI. Le bouton **Annuler la dernière modification** revient en arrière, autant de fois que nécessaire. Le Δχ² n'est affiché que si les données n'ont pas changé.
+
+
+![L’onglet **Historique** : la ligne en gras est le modèle actuel; Δχ² compare chaque ligne à la précédente.](images/app/ch6_historique2.png){#fig-app-ch6-historique2 fig-alt="Capture d’écran de simPath : L’onglet Historique : la ligne en gras est le modèle actuel; Δχ² compare chaque ligne à la précédente"}
 
 ## Atelier guidé 6 — Chaîne ou chaîne plus un raccourci ? {#sec-atelier-6}
 

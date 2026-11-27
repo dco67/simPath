@@ -490,7 +490,22 @@ Ouvrez simPath. L'onglet \textbf{Introduction} résume la démarche;
 passez à \textbf{Construire et évaluer} et gardez l'origine
 \textbf{Scénarios pédagogiques}. Le scénario \textbf{Réussite scolaire}
 est déjà choisi, avec N = 400 et la graine 2026 : gardez ces réglages
-pour retrouver les nombres du manuel.
+pour retrouver les nombres du manuel (Figure~\ref{fig-app-p0-ecran}).
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Construire et évaluer au démarrage : la barre latérale (origine des données, scénario, N et graine, modification du modèle) à gauche; l'histoire du scénario et le diagramme à droite, puis les onglets de résultats}]{chapters/images/app/p0_ecran.png}}
+
+}
+
+\caption{\label{fig-app-p0-ecran}L'onglet \textbf{Construire et évaluer}
+au démarrage : la barre latérale (origine des données, scénario, N et
+graine, modification du modèle) à gauche; l'histoire du scénario et le
+diagramme à droite, puis les onglets de résultats.}
+
+\end{figure}%
 
 \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-note-color!10!white, colframe=quarto-callout-note-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title={Reproduire le tirage et les calculs}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
 
@@ -555,8 +570,24 @@ d'ajustement}\label{sec-parcours-verdict}
 L'onglet \textbf{Ajustement et coefficients}, ouvert par défaut, donne à
 gauche l'\textbf{Ajustement global}. Le modèle de l'équipe obtient χ²(5)
 = 51,0, p \textless{} 0,001 ; CFI = 0,894 ; RMSEA = 0,152 ; SRMR =
-0,070. L'application conclut : \emph{le modèle reproduit mal les
-corrélations observées}.
+0,070. Le verdict, sur fond rouge, indique que plusieurs indices
+n'atteignent pas leurs repères et invite à examiner les résidus avant de
+modifier le modèle (Figure~\ref{fig-app-p0-ajustement}).
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Ajustement et coefficients pour le modèle de départ : à gauche l'ajustement global et son verdict sur fond rouge; à droite les coefficients b et β avec leurs intervalles de confiance}]{chapters/images/app/p0_ajustement.png}}
+
+}
+
+\caption{\label{fig-app-p0-ajustement}L'onglet \textbf{Ajustement et
+coefficients} pour le modèle de départ : à gauche l'ajustement global et
+son verdict sur fond rouge; à droite les coefficients b et β avec leurs
+intervalles de confiance.}
+
+\end{figure}%
 
 Que veut dire « reproduire » ? Un modèle de chemins fait des
 \textbf{prédictions} sur les corrélations : si la réussite ne dépend que
@@ -577,7 +608,22 @@ Ouvrez l'onglet \textbf{Résidus et pistes}. Le tableau des résidus
 affiche, pour chaque paire, \emph{corrélation observée − corrélation
 reproduite} sous la diagonale, et la version standardisée de ce résidu
 (\emph{z}, en italique) au-dessus. Une case orange vif signale une
-corrélation que le modèle sous-estime.
+corrélation que le modèle sous-estime (Figure~\ref{fig-app-p0-residus}).
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Résidus et pistes du modèle de départ : résidus bruts sous la diagonale, résidus standardisés (*z*, en italique) au-dessus; la case SSE--Réussite est la plus foncée. À droite, les indices de modification}]{chapters/images/app/p0_residus.png}}
+
+}
+
+\caption{\label{fig-app-p0-residus}L'onglet \textbf{Résidus et pistes}
+du modèle de départ : résidus bruts sous la diagonale, résidus
+standardisés (\emph{z}, en italique) au-dessus; la case SSE--Réussite
+est la plus foncée. À droite, les indices de modification.}
+
+\end{figure}%
 
 Le plus grand résidu concerne \textbf{SSE et Réussite} : 0,25. Le modèle
 reproduit une corrélation de 0,09 là où les données en montrent 0,33. Le
@@ -601,7 +647,22 @@ réévaluer}
 \markright{Étape 4 --- Ajouter la flèche et réévaluer}
 
 Dans le diagramme, \textbf{cliquez sur la boîte Statut socio-économique,
-puis sur la boîte Réussite}. La flèche apparaît; tout se recalcule.
+puis sur la boîte Réussite}. La flèche apparaît; tout se recalcule
+(Figure~\ref{fig-app-p0-apres-ajout}).
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : Le diagramme après l'ajout de la flèche Statut socio-économique → Réussite : tous les coefficients et les R² sont recalculés}]{chapters/images/app/p0_apres_ajout.png}}
+
+}
+
+\caption{\label{fig-app-p0-apres-ajout}Le diagramme après l'ajout de la
+flèche Statut socio-économique → Réussite : tous les coefficients et les
+R² sont recalculés.}
+
+\end{figure}%
 
 L'ajustement devient χ²(4) = 10,5, p = 0,033 ; CFI = 0,985 ; RMSEA =
 0,064 ; SRMR = 0,026. Le χ² a chuté de 40,5 pour un seul degré de
@@ -610,12 +671,27 @@ bons, le RMSEA (0,064) dépasse légèrement le repère de 0,06. Le nouveau
 chemin vaut β = 0,26 et la part de variance expliquée de la réussite
 passe de 0,29 à 0,37.
 
-L'onglet \textbf{Missions} vient de cocher deux défis (son compteur
-l'indique dans le titre de l'onglet), et l'onglet \textbf{Historique}
-garde la trace du changement. Le bouton \textbf{Annuler la dernière
+L'onglet \textbf{Missions} vient de cocher le premier défi (son compteur
+passe à 1/4 dans le titre de l'onglet,
+Figure~\ref{fig-app-p0-missions}), et l'onglet \textbf{Historique} garde
+la trace du changement. Le bouton \textbf{Annuler la dernière
 modification} permet de revenir sur les changements du graphe. Le
 journal sert à expliquer la démarche, et non à choisir après coup le
 résultat le plus favorable.
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Missions après l'ajout : la première mission est réussie (compteur 1/4) et son enseignement s'affiche}]{chapters/images/app/p0_missions.png}}
+
+}
+
+\caption{\label{fig-app-p0-missions}L'onglet \textbf{Missions} après
+l'ajout : la première mission est réussie (compteur 1/4) et son
+enseignement s'affiche.}
+
+\end{figure}%
 
 \section*{Étape 5 --- Conclure sans dépasser les
 données}\label{sec-parcours-conclure}
@@ -755,6 +831,21 @@ disparaître les cercles.
 
 \end{tcolorbox}
 
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : Premier clic : la boîte Statut socio-économique est sélectionnée (cadre orange). Un clic sur une autre boîte trace la flèche; un second clic sur la même boîte annule la sélection}]{chapters/images/app/ch1_selection.png}}
+
+}
+
+\caption{\label{fig-app-ch1-selection}Premier clic : la boîte Statut
+socio-économique est sélectionnée (cadre orange). Un clic sur une autre
+boîte trace la flèche; un second clic sur la même boîte annule la
+sélection.}
+
+\end{figure}%
+
 \section{Une équation par variable endogène}\label{sec-ch1-equations}
 
 Un diagramme est la traduction graphique d'un système d'équations de
@@ -870,7 +961,22 @@ conclusion, il faut savoir lire le modèle qui la porte.
 
 Dans \textbf{Construire et évaluer}, choisissez le scénario
 \textbf{Glaces et noyades : la cause commune}. Le modèle de départ
-contient deux flèches : Température → Ventes de glaces → Sauvetages.
+contient deux flèches : Température → Ventes de glaces → Sauvetages
+(Figure~\ref{fig-app-ch1-glaces}).
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : Le modèle de départ du scénario Glaces et noyades : Température → Ventes de glaces → Sauvetages. Fréquentation des plages n'est reliée à rien}]{chapters/images/app/ch1_glaces.png}}
+
+}
+
+\caption{\label{fig-app-ch1-glaces}Le modèle de départ du scénario
+\textbf{Glaces et noyades} : Température → Ventes de glaces →
+Sauvetages. Fréquentation des plages n'est reliée à rien.}
+
+\end{figure}%
 
 Identifiez les rôles. \textbf{Température} est exogène. \textbf{Ventes
 de glaces} et \textbf{Sauvetages} sont endogènes et ont chacune un terme
@@ -906,10 +1012,24 @@ Température}. Que se passe-t-il, et pourquoi ?
 \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title={Réponse}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
 
 simPath refuse la flèche : Température → Glaces → Sauvetages →
-Température formerait une boucle. Au-delà de la règle technique, la
-flèche n'aurait pas de sens : le nombre de sauvetages ne modifie pas la
-météo. L'ordre causal (ici, temporel et physique) se décide avant
-l'analyse, pas par elle.
+Température formerait une boucle (Figure~\ref{fig-app-ch1-cycle-notif}).
+Au-delà de la règle technique, la flèche n'aurait pas de sens : le
+nombre de sauvetages ne modifie pas la météo. L'ordre causal (ici,
+temporel et physique) se décide avant l'analyse, pas par elle.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.55\linewidth,height=\textheight,keepaspectratio,alt={Capture d'écran de simPath : Le message affiché quand on tente d'ajouter Sauvetages → Température : la flèche créerait une boucle}]{chapters/images/app/ch1_cycle_notif.png}
+
+}
+
+\caption{\label{fig-app-ch1-cycle-notif}Le message affiché quand on
+tente d'ajouter Sauvetages → Température : la flèche créerait une
+boucle.}
+
+\end{figure}%
 
 \end{tcolorbox}
 
@@ -1176,6 +1296,21 @@ aux rapports de la présente révision.
 
 \end{tcolorbox}
 
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : Le modèle corrigé (avec Statut socio-économique → Réussite) affiché en coefficients non standardisés (b) : chaque nombre est dans les unités d'origine des deux variables}]{chapters/images/app/ch2_brut.png}}
+
+}
+
+\caption{\label{fig-app-ch2-brut}Le modèle corrigé (avec Statut
+socio-économique → Réussite) affiché en coefficients \textbf{non
+standardisés (b)} : chaque nombre est dans les unités d'origine des deux
+variables.}
+
+\end{figure}%
+
 \subsection{Expérience déclic 1 --- La même relation, trois
 écritures}\label{sec-declic-1}
 
@@ -1291,6 +1426,20 @@ scolaire}, N = 400, graine 2026 : ajoutez la flèche \textbf{Statut
 socio-économique → Réussite} (clic sur SSE, puis sur Réussite). Vérifiez
 que le tableau \textbf{Coefficients} affiche les valeurs de la
 Table~\ref{tbl-coefs}.
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Données : corrélations observées et statistiques descriptives, c'est-à-dire ce que le modèle doit reproduire}]{chapters/images/app/ch2_donnees.png}}
+
+}
+
+\caption{\label{fig-app-ch2-donnees}L'onglet \textbf{Données} :
+corrélations observées et statistiques descriptives, c'est-à-dire ce que
+le modèle doit reproduire.}
+
+\end{figure}%
 
 \subsection{Lire pour rédiger}\label{lire-pour-ruxe9diger}
 
@@ -1524,6 +1673,19 @@ SRMR.
 
 \end{tcolorbox}
 
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.45\linewidth,height=\textheight,keepaspectratio,alt={Capture d'écran de simPath : Le bloc Modifier le modèle de la barre latérale}]{chapters/images/app/ch3_boutons.png}
+
+}
+
+\caption{\label{fig-app-ch3-boutons}Le bloc \textbf{Modifier le modèle}
+de la barre latérale.}
+
+\end{figure}%
+
 \section{Le test du χ²}\label{sec-ch3-chi2}
 
 Le χ² teste l'hypothèse nulle « le modèle reproduit \textbf{exactement}
@@ -1696,6 +1858,20 @@ il reproduit exactement les corrélations observées. Son ajustement ne
 peut pas être testé; seuls les coefficients et les R² sont informatifs.}
 
 \end{tcolorbox}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.55\linewidth,height=\textheight,keepaspectratio,alt={Capture d'écran de simPath : Le bloc Ajustement global du modèle saturé : χ² nul pour 0 ddl, CFI de 1, et un message qui rappelle que cet ajustement ne peut pas être testé}]{chapters/images/app/ch3_sature_ajust.png}
+
+}
+
+\caption{\label{fig-app-ch3-sature-ajust}Le bloc \textbf{Ajustement
+global} du modèle saturé : χ² nul pour 0 ddl, CFI de 1, et un message
+qui rappelle que cet ajustement ne peut pas être testé.}
+
+\end{figure}%
 
 \subsection{Expérience déclic 2 --- Parfait dans les deux
 sens}\label{sec-declic-2}
@@ -1957,6 +2133,21 @@ triangles ensemble évite de surinterpréter l'un ou l'autre.
 
 \end{tcolorbox}
 
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Résidus et pistes du modèle de départ + Statut socio-économique → Réussite : il reste un écart notable entre Motivation et Réussite, et la première piste proposée est Motivation → Réussite}]{chapters/images/app/ch4_residus_pistes.png}}
+
+}
+
+\caption{\label{fig-app-ch4-residus-pistes}L'onglet \textbf{Résidus et
+pistes} du modèle de départ + Statut socio-économique → Réussite : il
+reste un écart notable entre Motivation et Réussite, et la première
+piste proposée est Motivation → Réussite.}
+
+\end{figure}%
+
 \section{La règle de traçage}\label{sec-ch4-tracage}
 
 Comment le modèle « reproduit »-il une corrélation ? Par la
@@ -2022,6 +2213,21 @@ tableau : corrélation observée, effet direct, effets indirects, part non
 causale, corrélation reproduite et résidu.
 
 \end{tcolorbox}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Décomposition pour la paire Statut socio-économique--Réussite : effet direct (vert foncé), effets indirects (vert), part non causale (orange), puis le tableau qui additionne ces parts}]{chapters/images/app/ch4_decomposition.png}}
+
+}
+
+\caption{\label{fig-app-ch4-decomposition}L'onglet
+\textbf{Décomposition} pour la paire Statut socio-économique--Réussite :
+effet direct (vert foncé), effets indirects (vert), part non causale
+(orange), puis le tableau qui additionne ces parts.}
+
+\end{figure}%
 
 \section{Les indices de modification}\label{sec-ch4-im}
 
@@ -2405,6 +2611,22 @@ direct (vert foncé) et les chemins indirects (vert). La carte
 
 \end{tcolorbox}
 
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Effets indirects pour la chaîne du scénario Programme de prévention, après Calculer les effets et un clic sur la ligne Heures de formation → Comportement : le diagramme surligne le seul chemin indirect, et la carte Lecture qualifie chaque effet}]{chapters/images/app/ch5_effets.png}}
+
+}
+
+\caption{\label{fig-app-ch5-effets}L'onglet \textbf{Effets indirects}
+pour la chaîne du scénario Programme de prévention, après
+\textbf{Calculer les effets} et un clic sur la ligne Heures de formation
+→ Comportement : le diagramme surligne le seul chemin indirect, et la
+carte \textbf{Lecture} qualifie chaque effet.}
+
+\end{figure}%
+
 \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-important-color!10!white, colframe=quarto-callout-important-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title={Le calcul appartient à un état précis}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
 
 Le bootstrap utilise le modèle, les données, l'estimateur, le traitement
@@ -2735,6 +2957,20 @@ variables mesurées) diffèrent, elle refuse la comparaison.
 
 \end{tcolorbox}
 
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Comparer avec deux modèles mémorisés, « Chaîne » et « Chaîne + raccourci » : tableau des modèles, test de différence du χ² et diagrammes côte à côte}]{chapters/images/app/ch6_comparer.png}}
+
+}
+
+\caption{\label{fig-app-ch6-comparer}L'onglet \textbf{Comparer} avec
+deux modèles mémorisés, « Chaîne » et « Chaîne + raccourci » : tableau
+des modèles, test de différence du χ² et diagrammes côte à côte.}
+
+\end{figure}%
+
 \section{AIC et BIC}\label{sec-ch6-aic}
 
 Les critères d'information pèsent l'ajustement contre la complexité. Ils
@@ -2822,6 +3058,20 @@ décochées; nouvelles données) avec le χ², ses ddl, le Δχ² par rapport à
 la ligne précédente et le CFI. Le bouton \textbf{Annuler la dernière
 modification} revient en arrière, autant de fois que nécessaire. Le Δχ²
 n'est affiché que si les données n'ont pas changé.
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Historique : la ligne en gras est le modèle actuel; Δχ² compare chaque ligne à la précédente}]{chapters/images/app/ch6_historique2.png}}
+
+}
+
+\caption{\label{fig-app-ch6-historique2}L'onglet \textbf{Historique} :
+la ligne en gras est le modèle actuel; Δχ² compare chaque ligne à la
+précédente.}
+
+\end{figure}%
 
 \section{Atelier guidé 6 --- Chaîne ou chaîne plus un raccourci
 ?}\label{sec-atelier-6}
@@ -3056,6 +3306,20 @@ reviennent si l'on recoche la variable). Il faut garder au moins deux
 variables mesurées.
 
 \end{tcolorbox}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : Fréquentation des plages décochée : la boîte devient grise et pointillée, marquée « (non mesurée) », et disparaît de l'analyse}]{chapters/images/app/ch7_non_mesuree.png}}
+
+}
+
+\caption{\label{fig-app-ch7-non-mesuree}Fréquentation des plages
+décochée : la boîte devient grise et pointillée, marquée « (non mesurée)
+», et disparaît de l'analyse.}
+
+\end{figure}%
 
 Le seul garde-fou est \textbf{théorique} : avant toute analyse, se
 demander quelles causes communes pourraient relier les variables, et les
@@ -3380,6 +3644,22 @@ générateur. Les tableaux complémentaires présentent les tests et la
 couverture des IC des paramètres et des indirects.
 
 \end{tcolorbox}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet Répliquer l'étude après 200 réplications (N = 400) du modèle de départ + Statut socio-économique → Réussite : taux de rejet du test global pour votre modèle et pour le générateur, puis distribution de chaque coefficient (trait rouge : valeur de population; tirets : moyenne des estimations)}]{chapters/images/app/ch8_repliquer.png}}
+
+}
+
+\caption{\label{fig-app-ch8-repliquer}L'onglet \textbf{Répliquer
+l'étude} après 200 réplications (N = 400) du modèle de départ + Statut
+socio-économique → Réussite : taux de rejet du test global pour votre
+modèle et pour le générateur, puis distribution de chaque coefficient
+(trait rouge : valeur de population; tirets : moyenne des estimations).}
+
+\end{figure}%
 
 \section{Un modèle juste est rejeté\ldots{} 5 \% du
 temps}\label{sec-ch8-alpha}
@@ -3773,6 +4053,21 @@ modification incluent alors des lignes « Erreurs A ↔ B ». Décocher le
 mode avancé retire toutes les corrélations d'erreurs.
 
 \end{tcolorbox}
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : Mode avancé dans le scénario Sommeil et humeur : les cercles d'erreur sont violets et cliquables; un arc violet relie les erreurs de Qualité du sommeil et d'Humeur, avec leur corrélation estimée}]{chapters/images/app/ch9_erreurs_correlees.png}}
+
+}
+
+\caption{\label{fig-app-ch9-erreurs-correlees}Mode avancé dans le
+scénario Sommeil et humeur : les cercles d'erreur sont violets et
+cliquables; un arc violet relie les erreurs de Qualité du sommeil et
+d'Humeur, avec leur corrélation estimée.}
+
+\end{figure}%
 
 Une corrélation d'erreurs consomme un degré de liberté, comme une
 flèche. simPath refuse une modification qui rendrait les ddl négatifs.
@@ -4202,6 +4497,20 @@ rappellent.
 
 \end{tcolorbox}
 
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : Le haut de l'onglet Rapport : boutons de téléchargement, Journal des décisions, puis le début du rapport assemblé pour le modèle affiché}]{chapters/images/app/ch10_rapport.png}}
+
+}
+
+\caption{\label{fig-app-ch10-rapport}Le haut de l'onglet
+\textbf{Rapport} : boutons de téléchargement, \textbf{Journal des
+décisions}, puis le début du rapport assemblé pour le modèle affiché.}
+
+\end{figure}%
+
 \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-note-color!10!white, colframe=quarto-callout-note-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title={Rapport, données et dossier reproductible}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
 
 \textbf{Télécharger le rapport (HTML)} produit une présentation des
@@ -4222,6 +4531,21 @@ L'onglet \textbf{La vérité} montre, une fois la case cochée, le modèle
 qui a produit les données superposé au vôtre : flèches présentes dans
 les deux (vert), superflues (orange tireté), manquantes (rouge
 pointillé), avec un tableau comparant le vrai β et le β estimé.
+
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Capture d'écran de simPath : L'onglet La vérité, case cochée, pour le scénario Réussite scolaire avec la seule flèche Statut socio-économique → Réussite ajoutée : la flèche Motivation → Réussite du générateur manque (rouge pointillé)}]{chapters/images/app/ch10_verite.png}}
+
+}
+
+\caption{\label{fig-app-ch10-verite}L'onglet \textbf{La vérité}, case
+cochée, pour le scénario Réussite scolaire avec la seule flèche Statut
+socio-économique → Réussite ajoutée : la flèche Motivation → Réussite du
+générateur manque (rouge pointillé).}
+
+\end{figure}%
 
 C'est un outil d'\textbf{apprentissage} : il permet de vérifier si votre
 démarche --- résidus, indices, théorie --- vous a menés au bon endroit,
@@ -4653,6 +4977,20 @@ connu, comme La vérité et les missions des scénarios, n'apportent pas de
 réponse sur vos données. Les données du projet accompagnent ce module;
 elles sont synthétiques, mais l'étudiant ne consulte pas le générateur
 pendant l'exercice.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.45\linewidth,height=\textheight,keepaspectratio,alt={Capture d'écran de simPath : Le panneau Mes données (CSV) de la barre latérale : fichier, séparateur, symbole décimal, puis Importer les données}]{chapters/images/app/ch12_import.png}
+
+}
+
+\caption{\label{fig-app-ch12-import}Le panneau \textbf{Mes données
+(CSV)} de la barre latérale : fichier, séparateur, symbole décimal, puis
+\textbf{Importer les données}.}
+
+\end{figure}%
 
 Une ligne représente une unité d'observation et une colonne une
 variable. Ne placez pas un identifiant numérique parmi les prédicteurs.
@@ -5948,8 +6286,8 @@ Variable & Moyenne & Écart-type \\
 \bottomrule\noalign{}
 \endlastfoot
 Température & 22,00 & 6,00 \\
-Fréquentation des plages & 1 500,00 & 600,00 \\
-Ventes de glaces & 800,00 & 250,00 \\
+Fréquentation des plages & 15,00 & 6,00 \\
+Ventes de glaces & 8,00 & 2,50 \\
 Sauvetages & 4,00 & 2,00 \\
 \end{longtable}
 }

@@ -36,6 +36,9 @@ Dans un modèle **récursif**, ces termes sont supposés **non corrélés entre 
 Cochez **Mode avancé : corréler des erreurs** dans la barre latérale. Les cercles d'erreur deviennent violets et cliquables : cliquez un cercle, puis un autre, pour tracer un **arc violet** entre les deux erreurs, avec leur corrélation estimée. Un clic sur l'arc le retire. Le menu **Ajouter une flèche sans la souris** propose aussi **Erreur de … et erreur de …**. Les indices de modification incluent alors des lignes « Erreurs A ↔ B ». Décocher le mode avancé retire toutes les corrélations d'erreurs.
 :::
 
+![Mode avancé dans le scénario Sommeil et humeur : les cercles d’erreur sont violets et cliquables; un arc violet relie les erreurs de Qualité du sommeil et d’Humeur, avec leur corrélation estimée.](images/app/ch9_erreurs_correlees.png){#fig-app-ch9-erreurs-correlees fig-alt="Capture d’écran de simPath : Mode avancé dans le scénario Sommeil et humeur : les cercles d’erreur sont violets et cliquables; un arc violet relie les erreurs de Qualité du sommeil et d’Humeur, avec leur corrélation estimée"}
+
+
 Une corrélation d'erreurs consomme un degré de liberté, comme une flèche. simPath refuse une modification qui rendrait les ddl négatifs.
 
 ## Partiellement récursif, non récursif {#sec-ch9-kline}

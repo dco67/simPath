@@ -25,7 +25,10 @@ Notre tâche : dire si les données soutiennent cette explication et, sinon, ce 
 
 ## Étape 1 — Ouvrir le scénario {#sec-parcours-ouvrir}
 
-Ouvrez simPath. L'onglet **Introduction** résume la démarche; passez à **Construire et évaluer** et gardez l'origine **Scénarios pédagogiques**. Le scénario **Réussite scolaire** est déjà choisi, avec N = 400 et la graine 2026 : gardez ces réglages pour retrouver les nombres du manuel.
+Ouvrez simPath. L'onglet **Introduction** résume la démarche; passez à **Construire et évaluer** et gardez l'origine **Scénarios pédagogiques**. Le scénario **Réussite scolaire** est déjà choisi, avec N = 400 et la graine 2026 : gardez ces réglages pour retrouver les nombres du manuel (@fig-app-p0-ecran).
+
+
+![L’onglet **Construire et évaluer** au démarrage : la barre latérale (origine des données, scénario, N et graine, modification du modèle) à gauche; l’histoire du scénario et le diagramme à droite, puis les onglets de résultats.](images/app/p0_ecran.png){#fig-app-p0-ecran fig-alt="Capture d’écran de simPath : L’onglet Construire et évaluer au démarrage : la barre latérale (origine des données, scénario, N et graine, modification du modèle) à gauche; l’histoire du scénario et le diagramme à droite, puis les onglets de résultats"}
 
 ::: {.callout-note title="Reproduire le tirage et les calculs"}
 Après modification de N ou de la graine, **Appliquer N et graine** génère les données correspondant exactement à ces réglages. **Tirer un nouvel échantillon** choisit au contraire une nouvelle graine, qui est affichée et enregistrée. Le bootstrap et les réplications ont chacun une graine distincte. Un bandeau signale les réglages non appliqués; un résultat devenu périmé doit être recalculé avant d'être cité.
@@ -51,13 +54,19 @@ diagramme_simple(SC$reussite$depart, SC$reussite$vars$nom,
 
 ## Étape 2 — Le verdict d'ajustement {#sec-parcours-verdict}
 
-L'onglet **Ajustement et coefficients**, ouvert par défaut, donne à gauche l'**Ajustement global**. Le modèle de l'équipe obtient `r ajust(D)`. L'application conclut : *le modèle reproduit mal les corrélations observées*.
+L'onglet **Ajustement et coefficients**, ouvert par défaut, donne à gauche l'**Ajustement global**. Le modèle de l'équipe obtient `r ajust(D)`. Le verdict, sur fond rouge, indique que plusieurs indices n'atteignent pas leurs repères et invite à examiner les résidus avant de modifier le modèle (@fig-app-p0-ajustement).
+
+
+![L’onglet **Ajustement et coefficients** pour le modèle de départ : à gauche l’ajustement global et son verdict sur fond rouge; à droite les coefficients b et β avec leurs intervalles de confiance.](images/app/p0_ajustement.png){#fig-app-p0-ajustement fig-alt="Capture d’écran de simPath : L’onglet Ajustement et coefficients pour le modèle de départ : à gauche l’ajustement global et son verdict sur fond rouge; à droite les coefficients b et β avec leurs intervalles de confiance"}
 
 Que veut dire « reproduire » ? Un modèle de chemins fait des **prédictions** sur les corrélations : si la réussite ne dépend que de l'effort, alors la corrélation entre SSE et réussite doit être faible, puisqu'elle ne passe que par une longue chaîne de coefficients modestes. Le χ² évalue l'écart entre les moments observés et ceux que le modèle reproduit. Sous les hypothèses du test, un écart au moins aussi grand serait peu probable si les restrictions étaient exactes dans la population (chapitre 3).
 
 ## Étape 3 — Où le modèle échoue-t-il ? {#sec-parcours-residus}
 
-Ouvrez l'onglet **Résidus et pistes**. Le tableau des résidus affiche, pour chaque paire, *corrélation observée − corrélation reproduite* sous la diagonale, et la version standardisée de ce résidu (*z*, en italique) au-dessus. Une case orange vif signale une corrélation que le modèle sous-estime.
+Ouvrez l'onglet **Résidus et pistes**. Le tableau des résidus affiche, pour chaque paire, *corrélation observée − corrélation reproduite* sous la diagonale, et la version standardisée de ce résidu (*z*, en italique) au-dessus. Une case orange vif signale une corrélation que le modèle sous-estime (@fig-app-p0-residus).
+
+
+![L’onglet **Résidus et pistes** du modèle de départ : résidus bruts sous la diagonale, résidus standardisés (*z*, en italique) au-dessus; la case SSE–Réussite est la plus foncée. À droite, les indices de modification.](images/app/p0_residus.png){#fig-app-p0-residus fig-alt="Capture d’écran de simPath : L’onglet Résidus et pistes du modèle de départ : résidus bruts sous la diagonale, résidus standardisés (*z*, en italique) au-dessus; la case SSE–Réussite est la plus foncée. À droite, les indices de modification"}
 
 Le plus grand résidu concerne **SSE et Réussite** : `r v(rc["SSE", "Reussite"])`. Le modèle reproduit une corrélation de `r v(REF$re_dec$r_rep)` là où les données en montrent `r v(REF$re_dec$r_obs)`. Le milieu familial est donc beaucoup plus lié à la réussite que ne le permet la seule chaîne motivation → effort. Juste à côté, le tableau **Pistes d'amélioration** propose les flèches qui feraient le plus baisser le χ² : en tête, **`r lib("reussite", m1$rhs)` → `r lib("reussite", m1$lhs)`** (baisse estimée de `r v(m1$mi, 1)`), puis `r lib("reussite", m2$rhs)` → `r lib("reussite", m2$lhs)` (`r v(m2$mi, 1)`).
 
@@ -65,11 +74,17 @@ Ces deux sources pointent dans la même direction. Mais une flèche ne s'ajoute 
 
 ## Étape 4 — Ajouter la flèche et réévaluer {#sec-parcours-ajout}
 
-Dans le diagramme, **cliquez sur la boîte Statut socio-économique, puis sur la boîte Réussite**. La flèche apparaît; tout se recalcule.
+Dans le diagramme, **cliquez sur la boîte Statut socio-économique, puis sur la boîte Réussite**. La flèche apparaît; tout se recalcule (@fig-app-p0-apres-ajout).
+
+
+![Le diagramme après l’ajout de la flèche Statut socio-économique → Réussite : tous les coefficients et les R² sont recalculés.](images/app/p0_apres_ajout.png){#fig-app-p0-apres-ajout fig-alt="Capture d’écran de simPath : Le diagramme après l’ajout de la flèche Statut socio-économique → Réussite : tous les coefficients et les R² sont recalculés"}
 
 L'ajustement devient `r ajust(P)`. Le χ² a chuté de `r v(fm(D, "chisq") - fm(P, "chisq"), 1)` pour un seul degré de liberté; le verdict passe à *ajustement mitigé* : CFI et SRMR sont bons, le RMSEA (`r v(fm(P, "rmsea"), 3)`) dépasse légèrement le repère de 0,06. Le nouveau chemin vaut β = `r v(beta(P, "SSE", "Reussite"))` et la part de variance expliquée de la réussite passe de `r v(D$r2[["Reussite"]])` à `r v(P$r2[["Reussite"]])`.
 
-L'onglet **Missions** vient de cocher deux défis (son compteur l'indique dans le titre de l'onglet), et l'onglet **Historique** garde la trace du changement. Le bouton **Annuler la dernière modification** permet de revenir sur les changements du graphe. Le journal sert à expliquer la démarche, et non à choisir après coup le résultat le plus favorable.
+L'onglet **Missions** vient de cocher le premier défi (son compteur passe à 1/4 dans le titre de l'onglet, @fig-app-p0-missions), et l'onglet **Historique** garde la trace du changement. Le bouton **Annuler la dernière modification** permet de revenir sur les changements du graphe. Le journal sert à expliquer la démarche, et non à choisir après coup le résultat le plus favorable.
+
+
+![L’onglet **Missions** après l’ajout : la première mission est réussie (compteur 1/4) et son enseignement s’affiche.](images/app/p0_missions.png){#fig-app-p0-missions fig-alt="Capture d’écran de simPath : L’onglet Missions après l’ajout : la première mission est réussie (compteur 1/4) et son enseignement s’affiche"}
 
 ## Étape 5 — Conclure sans dépasser les données {#sec-parcours-conclure}
 

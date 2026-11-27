@@ -56,6 +56,9 @@ Kline [-@kline2023] et la plupart des revues recommandent de rapporter au minimu
 L'onglet **Rapport** assemble, pour le modèle affiché, huit sections qui suivent la démarche de ce chapitre : **Données** (statistiques descriptives et corrélations), **Modèle** (diagramme, variables exogènes et endogènes, type de modèle selon Kline, calcul des degrés de liberté), **Démarche** (le journal de vos modifications), **Ajustement** (indices, repères et verdict), **Coefficients** (b, erreur-type, *z*, *p*, β, R² et variances d'erreur), **Diagnostic** (les plus grands résidus et les indices de modification supérieurs à 3,84), **Effets** (si vous les avez calculés pour ce modèle) et **Modèles comparés**. Suivent les missions réussies et des réserves d'interprétation. Le bouton **Télécharger le rapport (HTML)** l'enregistre; il s'ouvre dans un navigateur et s'imprime. Ce rapport est une **base** : il ne connaît ni votre justification théorique ni les modèles équivalents que vous avez écartés, et des sections marquées « À compléter » vous le rappellent.
 :::
 
+![Le haut de l’onglet **Rapport** : boutons de téléchargement, **Journal des décisions**, puis le début du rapport assemblé pour le modèle affiché.](images/app/ch10_rapport.png){#fig-app-ch10-rapport fig-alt="Capture d’écran de simPath : Le haut de l’onglet Rapport : boutons de téléchargement, Journal des décisions, puis le début du rapport assemblé pour le modèle affiché"}
+
+
 ::: {.callout-note title="Rapport, données et dossier reproductible"}
 **Télécharger le rapport (HTML)** produit une présentation des résultats courants. **Télécharger le dossier reproductible (ZIP)** ajoute les éléments de reprise et le script. Le **Journal des décisions** permet d'écrire les justifications que l'historique automatique des actions ne connaît pas. Un résultat de bootstrap ou de réplication périmé doit être recalculé; il ne fait pas partie des résultats courants du rapport. **Restaurer le dossier** recharge les données et réglages, puis permet leur réanalyse.
 :::
@@ -63,6 +66,9 @@ L'onglet **Rapport** assemble, pour le modèle affiché, huit sections qui suive
 ## La vérité, et pourquoi elle n'existe pas ailleurs {#sec-ch10-verite}
 
 L'onglet **La vérité** montre, une fois la case cochée, le modèle qui a produit les données superposé au vôtre : flèches présentes dans les deux (vert), superflues (orange tireté), manquantes (rouge pointillé), avec un tableau comparant le vrai β et le β estimé.
+
+
+![L’onglet **La vérité**, case cochée, pour le scénario Réussite scolaire avec la seule flèche Statut socio-économique → Réussite ajoutée : la flèche Motivation → Réussite du générateur manque (rouge pointillé).](images/app/ch10_verite.png){#fig-app-ch10-verite fig-alt="Capture d’écran de simPath : L’onglet La vérité, case cochée, pour le scénario Réussite scolaire avec la seule flèche Statut socio-économique → Réussite ajoutée : la flèche Motivation → Réussite du générateur manque (rouge pointillé)"}
 
 C'est un outil d'**apprentissage** : il permet de vérifier si votre démarche — résidus, indices, théorie — vous a menés au bon endroit, et de voir les erreurs typiques (une flèche superflue peut consommer de la précision; une flèche omise peut déplacer d'autres coefficients). Dans une vraie recherche, cet onglet n'existe pas. Même un modèle identique au vrai modèle ne pourrait être distingué de ses modèles équivalents. C'est pourquoi le rapport parle de modèle **compatible** avec les données, jamais de modèle **démontré**.
 

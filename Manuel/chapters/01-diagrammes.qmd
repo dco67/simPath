@@ -37,6 +37,8 @@ Une variable qui ne reçoit **aucune flèche** est dite **exogène** : ses cause
 Dans **Construire et évaluer**, cliquez une variable (elle se colore), puis une autre : la flèche va de la première vers la seconde. Cliquer à nouveau la même paire dans le même ordre retire la flèche; dans l'ordre inverse, la flèche est **inversée**. Un clic sur une flèche la retire aussi. Pour travailler sans souris, ouvrez **Ajouter une flèche sans la souris** dans la barre latérale. La case **Afficher les termes d'erreur** fait apparaître ou disparaître les cercles.
 :::
 
+![Premier clic : la boîte Statut socio-économique est sélectionnée (cadre orange). Un clic sur une autre boîte trace la flèche; un second clic sur la même boîte annule la sélection.](images/app/ch1_selection.png){#fig-app-ch1-selection fig-alt="Capture d’écran de simPath : Premier clic : la boîte Statut socio-économique est sélectionnée (cadre orange). Un clic sur une autre boîte trace la flèche; un second clic sur la même boîte annule la sélection"}
+
 ## Une équation par variable endogène {#sec-ch1-equations}
 
 Un diagramme est la traduction graphique d'un système d'équations de régression : **une équation par variable endogène**, avec pour prédicteurs les variables d'où partent les flèches qu'elle reçoit. Le modèle de départ du scénario **Réussite scolaire** (voir le modèle de départ du mode d'emploi) s'écrit ainsi :
@@ -70,7 +72,6 @@ Nous suivons la terminologie de Kline [-@kline2023]. Elle décrit des configurat
 - Un modèle **partiellement récursif** n'a pas de boucle, mais certains termes d'erreur sont **corrélés**, uniquement entre variables endogènes qui ne sont **pas** reliées par une flèche. Cette configuration demande néanmoins de vérifier l'identification du modèle complet. Le mode avancé permet des covariances de perturbations; le chapitre 9 montre comment en examiner les conséquences.
 - Un modèle **non récursif** contient soit une **boucle de rétroaction** (A → B et B → A, ou un cycle plus long), soit une corrélation d'erreurs entre deux variables **déjà reliées par une flèche** (configuration dite *bow pattern*). Ces configurations demandent un examen de l'identification; certaines peuvent être identifiées grâce à des informations supplémentaires, notamment des instruments. simPath refuse les cycles dirigés et contrôle séparément la validité de l'estimation.
 
-
 Bollen [-@bollen1989] range déjà parmi les modèles non récursifs tout modèle aux erreurs corrélées; la terminologie varie d'un auteur à l'autre. L'important est de préciser deux choses : y a-t-il des boucles, et les erreurs sont-elles supposées non corrélées ?
 
 ::: {.callout-note title="Dans l'application"}
@@ -85,7 +86,9 @@ Dans un exemple fictif simplifié, une équipe a relevé, lors de situations de 
 
 ### Reconstituer le cas
 
-Dans **Construire et évaluer**, choisissez le scénario **Glaces et noyades : la cause commune**. Le modèle de départ contient deux flèches : Température → Ventes de glaces → Sauvetages.
+Dans **Construire et évaluer**, choisissez le scénario **Glaces et noyades : la cause commune**. Le modèle de départ contient deux flèches : Température → Ventes de glaces → Sauvetages (@fig-app-ch1-glaces).
+
+![Le modèle de départ du scénario **Glaces et noyades** : Température → Ventes de glaces → Sauvetages. Fréquentation des plages n’est reliée à rien.](images/app/ch1_glaces.png){#fig-app-ch1-glaces fig-alt="Capture d’écran de simPath : Le modèle de départ du scénario Glaces et noyades : Température → Ventes de glaces → Sauvetages. Fréquentation des plages n’est reliée à rien"}
 
 Identifiez les rôles. **Température** est exogène. **Ventes de glaces** et **Sauvetages** sont endogènes et ont chacune un terme d'erreur. **Fréquentation des plages** n'est reliée à rien : le modèle suppose qu'elle n'est corrélée à aucune autre variable. Le système d'équations est :
 
@@ -104,7 +107,9 @@ Avant tout calcul, la lecture du diagramme suffit à rendre la conclusion du con
 Essayez maintenant d'ajouter une flèche **Sauvetages → Température**. Que se passe-t-il, et pourquoi ?
 
 ::: {.callout-tip title="Réponse" collapse="true"}
-simPath refuse la flèche : Température → Glaces → Sauvetages → Température formerait une boucle. Au-delà de la règle technique, la flèche n'aurait pas de sens : le nombre de sauvetages ne modifie pas la météo. L'ordre causal (ici, temporel et physique) se décide avant l'analyse, pas par elle.
+simPath refuse la flèche : Température → Glaces → Sauvetages → Température formerait une boucle (@fig-app-ch1-cycle-notif). Au-delà de la règle technique, la flèche n'aurait pas de sens : le nombre de sauvetages ne modifie pas la météo. L'ordre causal (ici, temporel et physique) se décide avant l'analyse, pas par elle.
+
+![Le message affiché quand on tente d’ajouter Sauvetages → Température : la flèche créerait une boucle.](images/app/ch1_cycle_notif.png){#fig-app-ch1-cycle-notif width="55%" fig-alt="Capture d’écran de simPath : Le message affiché quand on tente d’ajouter Sauvetages → Température : la flèche créerait une boucle"}
 :::
 
 ::: {.callout-important title="À retenir"}

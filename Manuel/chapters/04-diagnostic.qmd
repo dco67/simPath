@@ -39,6 +39,9 @@ Dans le modèle de départ du scénario Réussite scolaire, trois résidus se d�
 L'onglet **Résidus et pistes** présente les résidus dans un seul tableau. **Sous la diagonale**, le résidu brut (observée − reproduite), coloré du bleu (surestimation) à l'orange (sous-estimation), en gras au-delà de 0,10. **Au-dessus de la diagonale**, en italique, le résidu **standardisé** *z* : le résidu divisé par son erreur-type, en gras au-delà de 1,96. Un résidu brut modeste peut être significatif dans un grand échantillon, et un résidu brut important peut ne pas l'être dans un petit : lire les deux triangles ensemble évite de surinterpréter l'un ou l'autre. **Cliquez une case** (d'un triangle ou de l'autre) : l'onglet **Décomposition** s'ouvre sur cette paire.
 :::
 
+![L’onglet **Résidus et pistes** du modèle de départ + Statut socio-économique → Réussite : il reste un écart notable entre Motivation et Réussite, et la première piste proposée est Motivation → Réussite.](images/app/ch4_residus_pistes.png){#fig-app-ch4-residus-pistes fig-alt="Capture d’écran de simPath : L’onglet Résidus et pistes du modèle de départ + Statut socio-économique → Réussite : il reste un écart notable entre Motivation et Réussite, et la première piste proposée est Motivation → Réussite"}
+
+
 ## La règle de traçage {#sec-ch4-tracage}
 
 Comment le modèle « reproduit »-il une corrélation ? Par la **règle de traçage** de Wright [-@wright1934] : dans un modèle standardisé, la corrélation entre deux variables est la **somme des produits des coefficients le long de tous les chemins admissibles** qui les relient. Un chemin est admissible s'il respecte trois règles :
@@ -77,6 +80,9 @@ ggplot(dd, aes(val, m, fill = part)) + geom_col(width = .55) +
 ::: {.callout-note title="Dans l'application"}
 L'onglet **Décomposition** affiche, sur toute la largeur, le diagramme de la paire choisie avec ses chemins en couleur — vert foncé pour l'effet direct, vert pour les effets indirects, orange pour les chemins non causaux — puis, côte à côte, une phrase de lecture et un tableau : corrélation observée, effet direct, effets indirects, part non causale, corrélation reproduite et résidu.
 :::
+
+![L’onglet **Décomposition** pour la paire Statut socio-économique–Réussite : effet direct (vert foncé), effets indirects (vert), part non causale (orange), puis le tableau qui additionne ces parts.](images/app/ch4_decomposition.png){#fig-app-ch4-decomposition fig-alt="Capture d’écran de simPath : L’onglet Décomposition pour la paire Statut socio-économique–Réussite : effet direct (vert foncé), effets indirects (vert), part non causale (orange), puis le tableau qui additionne ces parts"}
+
 
 ## Les indices de modification {#sec-ch4-im}
 

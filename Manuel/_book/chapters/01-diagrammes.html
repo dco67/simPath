@@ -409,6 +409,16 @@ div.csl-indent {
 <p>Dans <strong>Construire et évaluer</strong>, cliquez une variable (elle se colore), puis une autre : la flèche va de la première vers la seconde. Cliquer à nouveau la même paire dans le même ordre retire la flèche; dans l’ordre inverse, la flèche est <strong>inversée</strong>. Un clic sur une flèche la retire aussi. Pour travailler sans souris, ouvrez <strong>Ajouter une flèche sans la souris</strong> dans la barre latérale. La case <strong>Afficher les termes d’erreur</strong> fait apparaître ou disparaître les cercles.</p>
 </div>
 </div>
+<div id="fig-app-ch1-selection" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : Premier clic : la boîte Statut socio-économique est sélectionnée (cadre orange). Un clic sur une autre boîte trace la flèche; un second clic sur la même boîte annule la sélection">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-ch1-selection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/ch1_selection.png" class="img-fluid figure-img" alt="Capture d’écran de simPath : Premier clic : la boîte Statut socio-économique est sélectionnée (cadre orange). Un clic sur une autre boîte trace la flèche; un second clic sur la même boîte annule la sélection">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-ch1-selection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.1: Premier clic : la boîte Statut socio-économique est sélectionnée (cadre orange). Un clic sur une autre boîte trace la flèche; un second clic sur la même boîte annule la sélection.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="sec-ch1-equations" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="sec-ch1-equations"><span class="header-section-number">1.2</span> Une équation par variable endogène</h2>
@@ -471,7 +481,17 @@ div.csl-indent {
 </section>
 <section id="reconstituer-le-cas" class="level3" data-number="1.5.2">
 <h3 data-number="1.5.2" class="anchored" data-anchor-id="reconstituer-le-cas"><span class="header-section-number">1.5.2</span> Reconstituer le cas</h3>
-<p>Dans <strong>Construire et évaluer</strong>, choisissez le scénario <strong>Glaces et noyades : la cause commune</strong>. Le modèle de départ contient deux flèches : Température → Ventes de glaces → Sauvetages.</p>
+<p>Dans <strong>Construire et évaluer</strong>, choisissez le scénario <strong>Glaces et noyades : la cause commune</strong>. Le modèle de départ contient deux flèches : Température → Ventes de glaces → Sauvetages (<a href="#fig-app-ch1-glaces" class="quarto-xref">Figure&nbsp;<span>1.2</span></a>).</p>
+<div id="fig-app-ch1-glaces" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : Le modèle de départ du scénario Glaces et noyades : Température → Ventes de glaces → Sauvetages. Fréquentation des plages n’est reliée à rien">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-ch1-glaces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/ch1_glaces.png" class="img-fluid figure-img" alt="Capture d’écran de simPath : Le modèle de départ du scénario Glaces et noyades : Température → Ventes de glaces → Sauvetages. Fréquentation des plages n’est reliée à rien">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-ch1-glaces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.2: Le modèle de départ du scénario <strong>Glaces et noyades</strong> : Température → Ventes de glaces → Sauvetages. Fréquentation des plages n’est reliée à rien.
+</figcaption>
+</figure>
+</div>
 <p>Identifiez les rôles. <strong>Température</strong> est exogène. <strong>Ventes de glaces</strong> et <strong>Sauvetages</strong> sont endogènes et ont chacune un terme d’erreur. <strong>Fréquentation des plages</strong> n’est reliée à rien : le modèle suppose qu’elle n’est corrélée à aucune autre variable. Le système d’équations est :</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Glaces</mtext><mo>=</mo><msub><mi>β</mi><mn>1</mn></msub><mspace width="0.167em"></mspace><mtext mathvariant="normal">Température</mtext><mo>+</mo><msub><mi>e</mi><mi>G</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">Sauvetages</mtext><mo>=</mo><msub><mi>β</mi><mn>2</mn></msub><mspace width="0.167em"></mspace><mtext mathvariant="normal">Glaces</mtext><mo>+</mo><msub><mi>e</mi><mi>S</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \text{Glaces} = \beta_1\,\text{Température} + e_G, \qquad \text{Sauvetages} = \beta_2\,\text{Glaces} + e_S .
@@ -497,7 +517,17 @@ div.csl-indent {
 </div>
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>simPath refuse la flèche : Température → Glaces → Sauvetages → Température formerait une boucle. Au-delà de la règle technique, la flèche n’aurait pas de sens : le nombre de sauvetages ne modifie pas la météo. L’ordre causal (ici, temporel et physique) se décide avant l’analyse, pas par elle.</p>
+<p>simPath refuse la flèche : Température → Glaces → Sauvetages → Température formerait une boucle (<a href="#fig-app-ch1-cycle-notif" class="quarto-xref">Figure&nbsp;<span>1.3</span></a>). Au-delà de la règle technique, la flèche n’aurait pas de sens : le nombre de sauvetages ne modifie pas la météo. L’ordre causal (ici, temporel et physique) se décide avant l’analyse, pas par elle.</p>
+<div id="fig-app-ch1-cycle-notif" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : Le message affiché quand on tente d’ajouter Sauvetages → Température : la flèche créerait une boucle">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-ch1-cycle-notif-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/ch1_cycle_notif.png" class="img-fluid figure-img" style="width:55.0%" alt="Capture d’écran de simPath : Le message affiché quand on tente d’ajouter Sauvetages → Température : la flèche créerait une boucle">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-ch1-cycle-notif-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.3: Le message affiché quand on tente d’ajouter Sauvetages → Température : la flèche créerait une boucle.
+</figcaption>
+</figure>
+</div>
 </div>
 </div>
 </div>

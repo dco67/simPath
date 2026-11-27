@@ -63,7 +63,10 @@ SCENARIOS <- list(
       libelle = c("Température", "Fréquentation des plages", "Ventes de glaces",
                   "Sauvetages"),
       x = c(110, 480, 480, 880), y = c(230, 360, 100, 360),
-      moy = c(22, 1500, 800, 4), et = c(6, 600, 250, 2),
+      # Plage en centaines de visiteurs, Glaces en centaines de dollars :
+      # des variances d'ordres de grandeur voisins évitent l'échec de lavaan
+      # (« Could not compute standard errors ») sur certaines versions.
+      moy = c(22, 15, 8, 4), et = c(6, 6, 2.5, 2),
       stringsAsFactors = FALSE),
     cor_exo = list(),
     vrai = data.frame(

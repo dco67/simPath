@@ -407,6 +407,16 @@ div.csl-indent {
 <p>Dans la barre latérale, la liste <strong>Variables mesurées dans l’étude</strong> permet de <strong>décocher</strong> des variables. Une variable décochée devient une boîte grise pointillée marquée « (non mesurée) » : elle disparaît des données et de l’analyse, ainsi que ses flèches (qui reviennent si l’on recoche la variable). Il faut garder au moins deux variables mesurées.</p>
 </div>
 </div>
+<div id="fig-app-ch7-non-mesuree" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : Fréquentation des plages décochée : la boîte devient grise et pointillée, marquée « (non mesurée) », et disparaît de l’analyse">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-ch7-non-mesuree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/ch7_non_mesuree.png" class="img-fluid figure-img" alt="Capture d’écran de simPath : Fréquentation des plages décochée : la boîte devient grise et pointillée, marquée « (non mesurée) », et disparaît de l’analyse">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-ch7-non-mesuree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.1: Fréquentation des plages décochée : la boîte devient grise et pointillée, marquée « (non mesurée) », et disparaît de l’analyse.
+</figcaption>
+</figure>
+</div>
 <p>Le seul garde-fou est <strong>théorique</strong> : avant toute analyse, se demander quelles causes communes pourraient relier les variables, et les mesurer. C’est la raison d’être, en recherche non expérimentale, des listes de « variables de contrôle » — et la raison pour laquelle l’affectation aléatoire du traitement rompt en moyenne son association avec les causes prétraitement. Cela ne dispense pas d’examiner pertes au suivi, non-observance, interférence et mesure <span class="citation" data-cites="pearl2009">(<a href="../references.html#ref-pearl2009" role="doc-biblioref">Pearl 2009</a>)</span>.</p>
 </section>
 <section id="sec-ch7-mediateur" class="level2" data-number="7.3">
@@ -415,13 +425,13 @@ div.csl-indent {
 <p>Le même phénomène apparaît dans le scénario Programme de prévention. Avec les connaissances mesurées, l’effet direct des heures sur l’attitude est modeste (β = 0,12). Si l’on décoche <strong>Connaissances</strong>, la flèche Heures → Attitude porte tout l’effet : β = 0,42, soit précisément l’<strong>effet total</strong> calculé au chapitre 5 (0,419).</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-omises" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Trois paires de barres comparent les coefficients avec toutes les variables et après omission d'une variable; l'omission change la relation représentée." data-fig-align="center">
+<div id="fig-omises" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Trois paires de barres comparent les coefficients avec toutes les variables et après omission d'une variable; l'omission change la relation représentée.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-omises-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="07-omises_files/figure-html/fig-omises-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:92.0%" alt="Trois paires de barres comparent les coefficients avec toutes les variables et après omission d'une variable; l'omission change la relation représentée.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-omises-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.1: Le coefficient d’une même flèche selon les variables mesurées. Barres claires : estimation avec toutes les variables mesurées (proche de la vraie valeur, nulle pour les deux premières flèches). Barres orange : la même flèche quand une variable est décochée.
+Figure&nbsp;7.2: Le coefficient d’une même flèche selon les variables mesurées. Barres claires : estimation avec toutes les variables mesurées (proche de la vraie valeur, nulle pour les deux premières flèches). Barres orange : la même flèche quand une variable est décochée.
 </figcaption>
 </figure>
 </div>
@@ -436,13 +446,13 @@ Figure&nbsp;7.1: Le coefficient d’une même flèche selon les variables mesur�
 <p>Dans une population fictive, X et Y sont indépendants; tous deux influencent Z. Le graphe X→Z←Y contient un <strong>collider</strong>. Il ne crée pas d’association marginale entre X et Y. Mais comparer les personnes à Z égal, ou sélectionner celles dont Z est élevé, peut rendre X et Y associés. Un candidat ayant moins de X doit alors souvent avoir plus de Y pour atteindre le même Z : ce n’est pas un effet de X sur Y.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-collider" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Deux flèches, de X vers Z et de Y vers Z; aucun lien entre X et Y." data-fig-align="center">
+<div id="fig-collider" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Deux flèches, de X vers Z et de Y vers Z; aucun lien entre X et Y.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-collider-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="07-omises_files/figure-html/fig-collider-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:92.0%" alt="Deux flèches, de X vers Z et de Y vers Z; aucun lien entre X et Y.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-collider-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.2: X et Y sont des causes indépendantes de Z dans cette expérience. Conditionner sur Z change l’association que l’on étudie.
+Figure&nbsp;7.3: X et Y sont des causes indépendantes de Z dans cette expérience. Conditionner sur Z change l’association que l’on étudie.
 </figcaption>
 </figure>
 </div>

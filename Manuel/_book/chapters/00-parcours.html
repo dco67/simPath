@@ -367,7 +367,17 @@ div.csl-indent {
 </section>
 <section id="sec-parcours-ouvrir" class="level2">
 <h2 class="anchored" data-anchor-id="sec-parcours-ouvrir">Étape 1 — Ouvrir le scénario</h2>
-<p>Ouvrez simPath. L’onglet <strong>Introduction</strong> résume la démarche; passez à <strong>Construire et évaluer</strong> et gardez l’origine <strong>Scénarios pédagogiques</strong>. Le scénario <strong>Réussite scolaire</strong> est déjà choisi, avec N = 400 et la graine 2026 : gardez ces réglages pour retrouver les nombres du manuel.</p>
+<p>Ouvrez simPath. L’onglet <strong>Introduction</strong> résume la démarche; passez à <strong>Construire et évaluer</strong> et gardez l’origine <strong>Scénarios pédagogiques</strong>. Le scénario <strong>Réussite scolaire</strong> est déjà choisi, avec N = 400 et la graine 2026 : gardez ces réglages pour retrouver les nombres du manuel (<a href="#fig-app-p0-ecran" class="quarto-xref">Figure&nbsp;<span>1</span></a>).</p>
+<div id="fig-app-p0-ecran" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : L’onglet Construire et évaluer au démarrage : la barre latérale (origine des données, scénario, N et graine, modification du modèle) à gauche; l’histoire du scénario et le diagramme à droite, puis les onglets de résultats">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-p0-ecran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/p0_ecran.png" class="img-fluid figure-img" alt="Capture d’écran de simPath : L’onglet Construire et évaluer au démarrage : la barre latérale (origine des données, scénario, N et graine, modification du modèle) à gauche; l’histoire du scénario et le diagramme à droite, puis les onglets de résultats">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-p0-ecran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: L’onglet <strong>Construire et évaluer</strong> au démarrage : la barre latérale (origine des données, scénario, N et graine, modification du modèle) à gauche; l’histoire du scénario et le diagramme à droite, puis les onglets de résultats.
+</figcaption>
+</figure>
+</div>
 <div class="callout callout-style-default callout-note callout-titled" title="Reproduire le tirage et les calculs">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -398,13 +408,13 @@ div.csl-indent {
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-modele-depart" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="SSE et Soutien prédisent Motivation, qui prédit Effort, qui prédit Réussite; SSE et Soutien covarient.">
+<div id="fig-modele-depart" class="quarto-float quarto-figure quarto-figure-center anchored" alt="SSE et Soutien prédisent Motivation, qui prédit Effort, qui prédit Réussite; SSE et Soutien covarient." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-modele-depart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="00-parcours_files/figure-html/fig-modele-depart-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:92.0%" alt="SSE et Soutien prédisent Motivation, qui prédit Effort, qui prédit Réussite; SSE et Soutien covarient.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modele-depart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Le modèle de départ : chaque variable endogène possède son équation. L’arc entre SSE et Soutien représente une covariance libre.
+Figure&nbsp;2: Le modèle de départ : chaque variable endogène possède son équation. L’arc entre SSE et Soutien représente une covariance libre.
 </figcaption>
 </figure>
 </div>
@@ -413,20 +423,60 @@ Figure&nbsp;1: Le modèle de départ : chaque variable endogène possède son é
 </section>
 <section id="sec-parcours-verdict" class="level2">
 <h2 class="anchored" data-anchor-id="sec-parcours-verdict">Étape 2 — Le verdict d’ajustement</h2>
-<p>L’onglet <strong>Ajustement et coefficients</strong>, ouvert par défaut, donne à gauche l’<strong>Ajustement global</strong>. Le modèle de l’équipe obtient χ²(5) = 51,0, p &lt; 0,001 ; CFI = 0,894 ; RMSEA = 0,152 ; SRMR = 0,070. L’application conclut : <em>le modèle reproduit mal les corrélations observées</em>.</p>
+<p>L’onglet <strong>Ajustement et coefficients</strong>, ouvert par défaut, donne à gauche l’<strong>Ajustement global</strong>. Le modèle de l’équipe obtient χ²(5) = 51,0, p &lt; 0,001 ; CFI = 0,894 ; RMSEA = 0,152 ; SRMR = 0,070. Le verdict, sur fond rouge, indique que plusieurs indices n’atteignent pas leurs repères et invite à examiner les résidus avant de modifier le modèle (<a href="#fig-app-p0-ajustement" class="quarto-xref">Figure&nbsp;<span>3</span></a>).</p>
+<div id="fig-app-p0-ajustement" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : L’onglet Ajustement et coefficients pour le modèle de départ : à gauche l’ajustement global et son verdict sur fond rouge; à droite les coefficients b et β avec leurs intervalles de confiance">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-p0-ajustement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/p0_ajustement.png" class="img-fluid figure-img" alt="Capture d’écran de simPath : L’onglet Ajustement et coefficients pour le modèle de départ : à gauche l’ajustement global et son verdict sur fond rouge; à droite les coefficients b et β avec leurs intervalles de confiance">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-p0-ajustement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: L’onglet <strong>Ajustement et coefficients</strong> pour le modèle de départ : à gauche l’ajustement global et son verdict sur fond rouge; à droite les coefficients b et β avec leurs intervalles de confiance.
+</figcaption>
+</figure>
+</div>
 <p>Que veut dire « reproduire » ? Un modèle de chemins fait des <strong>prédictions</strong> sur les corrélations : si la réussite ne dépend que de l’effort, alors la corrélation entre SSE et réussite doit être faible, puisqu’elle ne passe que par une longue chaîne de coefficients modestes. Le χ² évalue l’écart entre les moments observés et ceux que le modèle reproduit. Sous les hypothèses du test, un écart au moins aussi grand serait peu probable si les restrictions étaient exactes dans la population (chapitre 3).</p>
 </section>
 <section id="sec-parcours-residus" class="level2">
 <h2 class="anchored" data-anchor-id="sec-parcours-residus">Étape 3 — Où le modèle échoue-t-il ?</h2>
-<p>Ouvrez l’onglet <strong>Résidus et pistes</strong>. Le tableau des résidus affiche, pour chaque paire, <em>corrélation observée − corrélation reproduite</em> sous la diagonale, et la version standardisée de ce résidu (<em>z</em>, en italique) au-dessus. Une case orange vif signale une corrélation que le modèle sous-estime.</p>
+<p>Ouvrez l’onglet <strong>Résidus et pistes</strong>. Le tableau des résidus affiche, pour chaque paire, <em>corrélation observée − corrélation reproduite</em> sous la diagonale, et la version standardisée de ce résidu (<em>z</em>, en italique) au-dessus. Une case orange vif signale une corrélation que le modèle sous-estime (<a href="#fig-app-p0-residus" class="quarto-xref">Figure&nbsp;<span>4</span></a>).</p>
+<div id="fig-app-p0-residus" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : L’onglet Résidus et pistes du modèle de départ : résidus bruts sous la diagonale, résidus standardisés (*z*, en italique) au-dessus; la case SSE–Réussite est la plus foncée. À droite, les indices de modification">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-p0-residus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/p0_residus.png" class="img-fluid figure-img" alt="Capture d’écran de simPath : L’onglet Résidus et pistes du modèle de départ : résidus bruts sous la diagonale, résidus standardisés (*z*, en italique) au-dessus; la case SSE–Réussite est la plus foncée. À droite, les indices de modification">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-p0-residus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: L’onglet <strong>Résidus et pistes</strong> du modèle de départ : résidus bruts sous la diagonale, résidus standardisés (<em>z</em>, en italique) au-dessus; la case SSE–Réussite est la plus foncée. À droite, les indices de modification.
+</figcaption>
+</figure>
+</div>
 <p>Le plus grand résidu concerne <strong>SSE et Réussite</strong> : 0,25. Le modèle reproduit une corrélation de 0,09 là où les données en montrent 0,33. Le milieu familial est donc beaucoup plus lié à la réussite que ne le permet la seule chaîne motivation → effort. Juste à côté, le tableau <strong>Pistes d’amélioration</strong> propose les flèches qui feraient le plus baisser le χ² : en tête, <strong>Statut socio-économique → Réussite</strong> (baisse estimée de 38,8), puis Motivation → Réussite (18,7).</p>
 <p>Ces deux sources pointent dans la même direction. Mais une flèche ne s’ajoute pas parce qu’un indice la réclame : il faut qu’elle ait un sens. Ici, c’est le cas : un milieu aisé procure des ressources (livres, tutorat, conditions d’étude) qui peuvent favoriser la réussite autrement que par la motivation.</p>
 </section>
 <section id="sec-parcours-ajout" class="level2">
 <h2 class="anchored" data-anchor-id="sec-parcours-ajout">Étape 4 — Ajouter la flèche et réévaluer</h2>
-<p>Dans le diagramme, <strong>cliquez sur la boîte Statut socio-économique, puis sur la boîte Réussite</strong>. La flèche apparaît; tout se recalcule.</p>
+<p>Dans le diagramme, <strong>cliquez sur la boîte Statut socio-économique, puis sur la boîte Réussite</strong>. La flèche apparaît; tout se recalcule (<a href="#fig-app-p0-apres-ajout" class="quarto-xref">Figure&nbsp;<span>5</span></a>).</p>
+<div id="fig-app-p0-apres-ajout" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : Le diagramme après l’ajout de la flèche Statut socio-économique → Réussite : tous les coefficients et les R² sont recalculés">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-p0-apres-ajout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/p0_apres_ajout.png" class="img-fluid figure-img" alt="Capture d’écran de simPath : Le diagramme après l’ajout de la flèche Statut socio-économique → Réussite : tous les coefficients et les R² sont recalculés">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-p0-apres-ajout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Le diagramme après l’ajout de la flèche Statut socio-économique → Réussite : tous les coefficients et les R² sont recalculés.
+</figcaption>
+</figure>
+</div>
 <p>L’ajustement devient χ²(4) = 10,5, p = 0,033 ; CFI = 0,985 ; RMSEA = 0,064 ; SRMR = 0,026. Le χ² a chuté de 40,5 pour un seul degré de liberté; le verdict passe à <em>ajustement mitigé</em> : CFI et SRMR sont bons, le RMSEA (0,064) dépasse légèrement le repère de 0,06. Le nouveau chemin vaut β = 0,26 et la part de variance expliquée de la réussite passe de 0,29 à 0,37.</p>
-<p>L’onglet <strong>Missions</strong> vient de cocher deux défis (son compteur l’indique dans le titre de l’onglet), et l’onglet <strong>Historique</strong> garde la trace du changement. Le bouton <strong>Annuler la dernière modification</strong> permet de revenir sur les changements du graphe. Le journal sert à expliquer la démarche, et non à choisir après coup le résultat le plus favorable.</p>
+<p>L’onglet <strong>Missions</strong> vient de cocher le premier défi (son compteur passe à 1/4 dans le titre de l’onglet, <a href="#fig-app-p0-missions" class="quarto-xref">Figure&nbsp;<span>6</span></a>), et l’onglet <strong>Historique</strong> garde la trace du changement. Le bouton <strong>Annuler la dernière modification</strong> permet de revenir sur les changements du graphe. Le journal sert à expliquer la démarche, et non à choisir après coup le résultat le plus favorable.</p>
+<div id="fig-app-p0-missions" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capture d’écran de simPath : L’onglet Missions après l’ajout : la première mission est réussie (compteur 1/4) et son enseignement s’affiche">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-app-p0-missions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/app/p0_missions.png" class="img-fluid figure-img" alt="Capture d’écran de simPath : L’onglet Missions après l’ajout : la première mission est réussie (compteur 1/4) et son enseignement s’affiche">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-app-p0-missions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: L’onglet <strong>Missions</strong> après l’ajout : la première mission est réussie (compteur 1/4) et son enseignement s’affiche.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="sec-parcours-conclure" class="level2">
 <h2 class="anchored" data-anchor-id="sec-parcours-conclure">Étape 5 — Conclure sans dépasser les données</h2>

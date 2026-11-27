@@ -10,6 +10,9 @@ Un journal d'analyse qui relie chaque décision aux données et au protocole : c
 
 Dans simPath, choisissez **Mes données (CSV)**, réglez séparateur et symbole décimal, puis **Importer les données**. Le graphe doit être construit pour ces variables. Les onglets fondés sur un générateur connu, comme La vérité et les missions des scénarios, n'apportent pas de réponse sur vos données. Les données du projet accompagnent ce module; elles sont synthétiques, mais l'étudiant ne consulte pas le générateur pendant l'exercice.
 
+
+![Le panneau **Mes données (CSV)** de la barre latérale : fichier, séparateur, symbole décimal, puis **Importer les données**.](images/app/ch12_import.png){#fig-app-ch12-import width="45%" fig-alt="Capture d’écran de simPath : Le panneau Mes données (CSV) de la barre latérale : fichier, séparateur, symbole décimal, puis Importer les données"}
+
 Une ligne représente une unité d'observation et une colonne une variable. Ne placez pas un identifiant numérique parmi les prédicteurs. Conservez un dictionnaire : définition, unités, sens de l'échelle, codes de valeurs manquantes, transformations et moment de mesure. Une corrélation négative peut être normale ou révéler un score inversé mal codé; le logiciel ne peut pas le décider à votre place.
 
 Vérifiez les dimensions, les types, les plages, les valeurs manquantes, les doublons et les distributions. Une variable codée 1–5 peut être une catégorie ordonnée, pas une mesure continue. Les modèles décrits ici traitent des variables observées continues; ni ML ni MLR ne transforment automatiquement un résultat binaire ou un comptage en variable continue appropriée.

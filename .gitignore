@@ -54,3 +54,14 @@ Manuel/_reference.rds
 Manuel/_reference-smoke.rds
 Manuel/Manuel_simPath.tex
 Manuel/index.tex
+/Manuel/*.log
+/Manuel/*.aux
+/Manuel/*.toc
+/Manuel/*.out
+/Manuel/*.fls
+/Manuel/*.fdb_latexmk
+
+# Fichiers temporaires de R
+.Rhistory
+.RData
+.Rproj.user/

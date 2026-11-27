@@ -2,11 +2,13 @@ project:
   type: book
   output-dir: _book
   execute-dir: project
+  resources:
+    - cover.png
 book:
   title: "L’analyse des chemins"
-  subtitle: "Construire, évaluer et interpréter des modèles avec simPath"
+  subtitle: "Comprendre, mettre à l’épreuve et défendre une analyse avec simPath"
   author: "Daniel Coulombe"
-  date: "2026-11-24"
+  date: "2026-11-27"
   output-file: Manuel_simPath
   site-url: https://dcstats.org/simPath/
   cover-image: cover.png
@@ -28,6 +30,9 @@ book:
     - chapters/08-repliquer.qmd
     - chapters/09-erreurs.qmd
     - chapters/10-rapport.qmd
+    - chapters/11-question-protocole.qmd
+    - chapters/12-donnees-decisions.qmd
+    - chapters/13-etude-reproductible.qmd
     - references.qmd
   appendices:
     - chapters/A-notation.qmd
@@ -47,18 +52,18 @@ execute:
   echo: false
   warning: false
   message: false
-  freeze: auto
+  freeze: false
 format:
   html:
     theme: cosmo
     css: styles.css
     toc-depth: 2
-    code-copy: false
+    code-copy: true
     html-math-method: mathml
     link-external-newwindow: true
   pdf:
     documentclass: scrreprt
-    pdf-engine: lualatex
+    pdf-engine: xelatex
     papersize: a4
     fontsize: 11pt
     geometry: margin=23mm
@@ -66,14 +71,23 @@ format:
     sansfont: DejaVu Sans
     monofont: DejaVu Sans Mono
     include-in-header: preamble.tex
-    include-before-body: cover.tex
+    include-before-body:
+      text: |
+        \begin{titlepage}
+        \thispagestyle{empty}
+        \centering
+        \vspace*{-10mm}
+        \includegraphics[width=\textwidth,height=0.93\textheight,keepaspectratio]{cover.png}
+        \end{titlepage}
     colorlinks: true
     callout-icon: false
     toc-depth: 1
-    fig-pos: htbp
+    fig-pos: H
     keep-tex: true
     filters: [filtres/tableaux.lua]
   epub:
+    toc: true
     toc-depth: 2
     css: styles.css
+    html-math-method: mathml
     cover-image: cover.png

@@ -1,0 +1,20 @@
+PASS CSV : conservation exacte des nombres et de l'empreinte 
+PASS CSV : manquants conservés, sans suppression silencieuse 
+PASS CSV : refus des variables de texte 
+PASS CSV : refus d'une variable constante 
+PASS CSV : normalisation des noms documentée 
+PASS CSV : refus de collisions de noms 
+PASS Estimation de référence avant export 
+PASS ZIP : données exactes et empreinte restaurées 
+PASS ZIP : modèle et décisions restaurés 
+PASS ZIP : script, moteur, résultats et versions inclus 
+PASS Rejeu : exécution indépendante réussie 
+PASS Rejeu : coefficients reproduits 
+PASS Projet : refus d'un schéma inconnu 
+PASS Projet : détection d'une modification des données 
+PASS Projet : refus d'une boucle 
+PASS ZIP : graines distinctes du bootstrap et des réplications conservées 
+PASS Rejeu : bootstrap et réplications exécutés indépendamment 
+PASS Rejeu : effets et intervalles reproduits 
+PASS Rejeu : synthèses de réplications reproduites 
+Tests de recherche et de reproductibilité terminés.

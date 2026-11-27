@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Daniel Coulombe">
+
+<title>L’analyse des chemins</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./chapters/00-parcours.html" rel="next">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-832e3d7b6b94ddcc90a000f8fabe51a9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">L’analyse des chemins</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://shiny.dcstats.org/simPath/"> 
+<span class="menu-text">Ouvrir simPath</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="./Manuel_simPath.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="./Manuel_simPath.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Préface</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Préface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/00-parcours.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mode d’emploi : une première analyse</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/01-diagrammes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Lire et dessiner un diagramme de chemins</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/02-estimer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Estimer un modèle et lire ses coefficients</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/03-ajustement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Le modèle reproduit-il les données ?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/04-diagnostic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Diagnostiquer : résidus, règle de traçage, indices de modification</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/05-effets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Effets directs, indirects et totaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/06-comparer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Comparer des modèles</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/07-omises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Ce que le modèle ne voit pas : les variables omises</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/08-repliquer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Répliquer l’étude : hasard, puissance et biais</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/09-erreurs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Termes d’erreur et erreurs corrélées</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/10-rapport.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">De l’analyse au rapport</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/11-question-protocole.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">De la question au protocole</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/12-donnees-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Des données aux décisions d’analyse</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/13-etude-reproductible.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Mener et défendre une étude reproductible</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Références</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/A-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation et aide-mémoire</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/B-solutionnaire.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Solutionnaire</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/C-scenarios.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Les scénarios de simPath</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/C2-etudes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Deux études publiées</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/D-depannage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Dépannage</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/E-glossaire.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glossaire</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul class="collapse">
+  <li><a href="#préface" id="toc-préface" class="nav-link active" data-scroll-target="#préface">Préface</a>
+  <ul class="collapse">
+  <li><a href="#de-la-régression-à-un-système-dhypothèses" id="toc-de-la-régression-à-un-système-dhypothèses" class="nav-link" data-scroll-target="#de-la-régression-à-un-système-dhypothèses">De la régression à un système d’hypothèses</a></li>
+  <li><a href="#trois-étapes-dapprentissage" id="toc-trois-étapes-dapprentissage" class="nav-link" data-scroll-target="#trois-étapes-dapprentissage">Trois étapes d’apprentissage</a></li>
+  <li><a href="#le-périmètre-et-ses-limites" id="toc-le-périmètre-et-ses-limites" class="nav-link" data-scroll-target="#le-périmètre-et-ses-limites">Le périmètre et ses limites</a></li>
+  <li><a href="#utiliser-lapplication-et-les-calculs-du-manuel" id="toc-utiliser-lapplication-et-les-calculs-du-manuel" class="nav-link" data-scroll-target="#utiliser-lapplication-et-les-calculs-du-manuel">Utiliser l’application et les calculs du manuel</a></li>
+  <li><a href="#un-modèle-nest-pas-une-preuve" id="toc-un-modèle-nest-pas-une-preuve" class="nav-link" data-scroll-target="#un-modèle-nest-pas-une-preuve">Un modèle n’est pas une preuve</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">L’analyse des chemins</h1>
+<p class="subtitle lead">Comprendre, mettre à l’épreuve et défendre une analyse avec simPath</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur·rice</div>
+    <div class="quarto-title-meta-contents">
+             <p>Daniel Coulombe </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date de publication</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">27 novembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<section id="préface" class="level1 unnumbered">
+<h1 class="unnumbered">Préface</h1><p><img src="cover.png" title="L’analyse des chemins" class="quarto-cover-image nolightbox img-fluid"></p>
+<p>Ce livre accompagne <a href="https://shiny.dcstats.org/simPath/">simPath</a>, une application pour comprendre l’analyse des chemins en construisant, estimant et confrontant des modèles. Il s’adresse aux étudiants qui connaissent déjà la corrélation, la régression multiple et les principes de l’inférence. Notre objectif est qu’ils sachent <strong>défendre une analyse</strong>, de la question de recherche à ses limites, et pas seulement obtenir un résultat à l’écran.</p>
+<section id="de-la-régression-à-un-système-dhypothèses" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="de-la-régression-à-un-système-dhypothèses">De la régression à un système d’hypothèses</h2>
+<p>Une régression multiple décrit une variable conditionnellement à des prédicteurs. L’analyse des chemins organise plusieurs équations et explicite les restrictions entre leurs variables. Le modèle fournit alors des prédictions sur un ensemble de covariances. Il permet de décomposer des relations en voies directes et indirectes; cette décomposition ne suffit pas, à elle seule, à établir des mécanismes causaux <span class="citation" data-cites="wright1934 bollen1989 kline2023">(<a href="references.html#ref-wright1934" role="doc-biblioref">Wright 1934</a>; <a href="references.html#ref-bollen1989" role="doc-biblioref">Bollen 1989</a>; <a href="references.html#ref-kline2023" role="doc-biblioref">Kline 2023</a>)</span>.</p>
+<p>Le cours commence par ce que le lecteur connaît — des pentes, des erreurs-types, des R² — puis montre ce que le système ajoute : contraintes, identification, ajustement global, concurrence entre explications et incertitude sur les effets indirects. Les scénarios synthétiques rendent certaines erreurs visibles parce que leur générateur est connu. Le transfert à une recherche réelle consiste précisément à raisonner lorsque cette vérité n’est plus accessible.</p>
+</section>
+<section id="trois-étapes-dapprentissage" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="trois-étapes-dapprentissage">Trois étapes d’apprentissage</h2>
+<ol type="1">
+<li><strong>Comprendre</strong> : diagrammes, équations, coefficients et ajustement (chapitres 1–3).</li>
+<li><strong>Mettre à l’épreuve</strong> : diagnostics, effets, modèles concurrents, omissions, réplications et erreurs corrélées (chapitres 4–9).</li>
+<li><strong>Transférer</strong> : rapport (chapitre 10), puis trois modules pratiques sur le protocole, les données et l’étude reproductible.</li>
+</ol>
+<p>Les dix chapitres du noyau conservent objectifs, idée centrale, atelier, quiz et exercices corrigés. Six <strong>expériences déclics</strong> relient une prédiction avant calcul à un résultat et à une explication : unités, saturation, annulation des voies, collider, puissance, exploration/validation. Des scripts R autonomes les accompagnent; le parcours de base dans simPath n’exige pas de coder. Lire et exécuter le script devient utile au stade de la reproduction d’une étude.</p>
+<p>Le dossier intégrateur propose deux cohortes indépendantes, un dictionnaire, un protocole, un journal, un script et une grille de correction. Les informations du générateur et le corrigé sont séparés dans le dossier enseignant. L’évaluation porte sur le raisonnement, la qualité statistique, l’incertitude, la transparence et la rédaction.</p>
+</section>
+<section id="le-périmètre-et-ses-limites" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="le-périmètre-et-ses-limites">Le périmètre et ses limites</h2>
+<p>Les variables sont <strong>observées et continues</strong> dans le parcours principal. L’erreur de mesure n’est pas modélisée séparément; les mesures ne sont pas pour autant supposées parfaites dans le monde réel. Les graphes de l’application sont sans cycle dirigé; le mode avancé permet des covariances résiduelles. La terminologie récursif/partiellement récursif suit Kline, avec une vérification distincte de l’identification.</p>
+<p>L’import CSV permet de travailler sur ses données avec les options documentées ML/MLR et cas complets/FIML. Les données ordinales, la dépendance entre personnes, les modèles multiniveaux, les cycles et les variables latentes exigent d’autres spécifications et validations. Le transfert à lavaan/lavaangui ou à un autre logiciel adapté est alors une décision méthodologique, pas un échec de simPath.</p>
+<p>Un kit ne peut garantir une publication : il peut apprendre à produire un travail dont les hypothèses, calculs et limites sont examinables. Les modules pratiques s’appuient sur les repères JARS pour SEM et AGReMA pour la médiation <span class="citation" data-cites="apa_jars_sem agrema2021">(<a href="references.html#ref-apa_jars_sem" role="doc-biblioref">American Psychological Association 2024</a>; <a href="references.html#ref-agrema2021" role="doc-biblioref"><span class="nocase">Lee et al.</span> 2021</a>)</span>.</p>
+</section>
+<section id="utiliser-lapplication-et-les-calculs-du-manuel" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="utiliser-lapplication-et-les-calculs-du-manuel">Utiliser l’application et les calculs du manuel</h2>
+<p>Ouvrez le manuel et l’application côte à côte. Les exemples des scénarios utilisent N = 400 et la graine des données 2026, sauf mention contraire. Après avoir modifié N ou la graine, cliquez <strong>Appliquer N et graine</strong>; <strong>Tirer un nouvel échantillon</strong> choisit une nouvelle graine, affichée et enregistrée. Le bootstrap et les réplications ont leurs graines propres. Un résultat devient périmé si ses données, son modèle ou ses options changent : il faut alors le recalculer.</p>
+<p>Les tableaux et figures de cette édition sont recalculés avec le moteur fourni. Le cache est lié au moteur, au code de calcul, aux versions et au profil. Les anciennes captures de l’interface ont été retirées des chapitres; les figures représentent des modèles et des calculs, sans promettre une mise en page d’interface immuable.</p>
+<div class="cell" data-layout-align="center">
+<p>Calculs de référence : R 4.5.1; lavaan 0.7.3; profil full. Les proportions issues de simulations ont une incertitude Monte-Carlo.</p>
+</div>
+<p>Application : <a href="https://shiny.dcstats.org/simPath/" class="uri">https://shiny.dcstats.org/simPath/</a>. Manuel en ligne : <a href="https://dcstats.org/simPath/" class="uri">https://dcstats.org/simPath/</a>. Les fichiers sources et le kit permettent une utilisation locale. Vérifiez que le serveur utilise la même révision que le manuel avant de comparer les sorties.</p>
+</section>
+<section id="un-modèle-nest-pas-une-preuve" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="un-modèle-nest-pas-une-preuve">Un modèle n’est pas une preuve</h2>
+<p>Un modèle bien ajusté est compatible avec certaines caractéristiques des données; il n’est pas démontré. Un autre modèle peut représenter les mêmes observations avec une autre interprétation. L’étudiant doit apprendre à dire ce que les données établissent, ce qui dépend du modèle et ce qui demanderait d’autres mesures ou un autre plan. C’est cette compétence qui rend la méthode utile en recherche.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-apa_jars_sem" class="csl-entry" role="listitem">
+American Psychological Association. 2024. <em>Reporting Standards for Studies Using Structural Equation Modeling</em>. <a href="https://apastyle.apa.org/jars/quant-table-7.pdf">https://apastyle.apa.org/jars/quant-table-7.pdf</a>.
+</div>
+<div id="ref-bollen1989" class="csl-entry" role="listitem">
+Bollen, Kenneth A. 1989. <em>Structural Equations with Latent Variables</em>. Wiley. <a href="https://doi.org/10.1002/9781118619179">https://doi.org/10.1002/9781118619179</a>.
+</div>
+<div id="ref-duncan1966" class="csl-entry" role="listitem">
+Duncan, Otis Dudley. 1966. <span>«&nbsp;Path Analysis: Sociological Examples&nbsp;»</span>. <em>American Journal of Sociology</em> 72 (1): 1‑16. <a href="https://doi.org/10.1086/224256">https://doi.org/10.1086/224256</a>.
+</div>
+<div id="ref-hu1999" class="csl-entry" role="listitem">
+Hu, Li-tze, et Peter M. Bentler. 1999. <span>«&nbsp;Cutoff Criteria for Fit Indexes in Covariance Structure Analysis: Conventional Criteria Versus New Alternatives&nbsp;»</span>. <em>Structural Equation Modeling</em> 6 (1): 1‑55. <a href="https://doi.org/10.1080/10705519909540118">https://doi.org/10.1080/10705519909540118</a>.
+</div>
+<div id="ref-kline2023" class="csl-entry" role="listitem">
+Kline, Rex B. 2023. <em>Principles and Practice of Structural Equation Modeling</em>. 5ᵉ éd. Guilford Press.
+</div>
+<div id="ref-lavaan_estimation" class="csl-entry" role="listitem">
+<span class="nocase">lavaan project</span>. 2026. <em>Estimators and more</em>. <a href="https://lavaan.ugent.be/tutorial/est.html">https://lavaan.ugent.be/tutorial/est.html</a>.
+</div>
+<div id="ref-agrema2021" class="csl-entry" role="listitem">
+<span class="nocase">Lee, Hopin, Aidan G. Cashin, Sarah E. Lamb, et al.</span> 2021. <span>«&nbsp;A Guideline for Reporting Mediation Analyses of Randomized Trials and Observational Studies: The AGReMA Statement&nbsp;»</span>. <em>JAMA</em> 326 (11): 1045‑56. <a href="https://doi.org/10.1001/jama.2021.14075">https://doi.org/10.1001/jama.2021.14075</a>.
+</div>
+<div id="ref-maccallum1992" class="csl-entry" role="listitem">
+MacCallum, Robert C., Mary Roznowski, et Lawrence B. Necowitz. 1992. <span>«&nbsp;Model Modifications in Covariance Structure Analysis: The Problem of Capitalization on Chance&nbsp;»</span>. <em>Psychological Bulletin</em> 111 (3): 490‑504. <a href="https://doi.org/10.1037/0033-2909.111.3.490">https://doi.org/10.1037/0033-2909.111.3.490</a>.
+</div>
+<div id="ref-maccallum1993" class="csl-entry" role="listitem">
+MacCallum, Robert C., Duane T. Wegener, Bert N. Uchino, et Leandre R. Fabrigar. 1993. <span>«&nbsp;The Problem of Equivalent Models in Applications of Covariance Structure Analysis&nbsp;»</span>. <em>Psychological Bulletin</em> 114 (1): 185‑99. <a href="https://doi.org/10.1037/0033-2909.114.1.185">https://doi.org/10.1037/0033-2909.114.1.185</a>.
+</div>
+<div id="ref-maxwell2007" class="csl-entry" role="listitem">
+Maxwell, Scott E., et David A. Cole. 2007. <span>«&nbsp;Bias in Cross-Sectional Analyses of Longitudinal Mediation&nbsp;»</span>. <em>Psychological Methods</em> 12 (1): 23‑44. <a href="https://doi.org/10.1037/1082-989X.12.1.23">https://doi.org/10.1037/1082-989X.12.1.23</a>.
+</div>
+<div id="ref-morris2019" class="csl-entry" role="listitem">
+Morris, Tim P., Ian R. White, et Michael J. Crowther. 2019. <span>«&nbsp;Using simulation studies to evaluate statistical methods&nbsp;»</span>. <em>Statistics in Medicine</em> 38: 2074‑102. <a href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a>.
+</div>
+<div id="ref-pearl2009" class="csl-entry" role="listitem">
+Pearl, Judea. 2009. <em>Causality: Models, Reasoning, and Inference</em>. 2ᵉ éd. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511803161">https://doi.org/10.1017/CBO9780511803161</a>.
+</div>
+<div id="ref-preacher2008" class="csl-entry" role="listitem">
+Preacher, Kristopher J., et Andrew F. Hayes. 2008. <span>«&nbsp;Asymptotic and Resampling Strategies for Assessing and Comparing Indirect Effects in Multiple Mediator Models&nbsp;»</span>. <em>Behavior Research Methods</em> 40 (3): 879‑91. <a href="https://doi.org/10.3758/BRM.40.3.879">https://doi.org/10.3758/BRM.40.3.879</a>.
+</div>
+<div id="ref-rosseel2012" class="csl-entry" role="listitem">
+Rosseel, Yves. 2012. <span>«&nbsp;lavaan: An R Package for Structural Equation Modeling&nbsp;»</span>. <em>Journal of Statistical Software</em> 48 (2): 1‑36. <a href="https://doi.org/10.18637/jss.v048.i02">https://doi.org/10.18637/jss.v048.i02</a>.
+</div>
+<div id="ref-shrout2002" class="csl-entry" role="listitem">
+Shrout, Patrick E., et Niall Bolger. 2002. <span>«&nbsp;Mediation in Experimental and Nonexperimental Studies: New Procedures and Recommendations&nbsp;»</span>. <em>Psychological Methods</em> 7 (4): 422‑45. <a href="https://doi.org/10.1037/1082-989X.7.4.422">https://doi.org/10.1037/1082-989X.7.4.422</a>.
+</div>
+<div id="ref-wright1934" class="csl-entry" role="listitem">
+Wright, Sewall. 1934. <span>«&nbsp;The Method of Path Coefficients&nbsp;»</span>. <em>The Annals of Mathematical Statistics</em> 5 (3): 161‑215. <a href="https://doi.org/10.1214/aoms/1177732676">https://doi.org/10.1214/aoms/1177732676</a>.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/dcstats\.org\/simPath\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./chapters/00-parcours.html" class="pagination-link" aria-label="Mode d'emploi : une première analyse">
+        <span class="nav-page-text">Mode d’emploi : une première analyse</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -21,22 +21,20 @@ s100 <- sd(col(RP$plus100, k_er)); s2000 <- sd(col(RP$plus2000, k_er))
 - Voir la variabilité d'échantillonnage des coefficients d'une étude à l'autre.
 - Relier la probabilité de rejeter un modèle faux à la taille d'échantillon (puissance).
 - Vérifier qu'un modèle juste est rejeté environ 5 % du temps.
-- Distinguer la **variabilité**, qui diminue avec N, du **biais**, qui n'en dépend pas.
+- Distinguer la **variabilité**, qui diminue avec N, du **biais de mauvaise spécification**, que davantage d'observations ne supprime pas en général.
 :::
 
 ::: {.callout-tip title="Idée centrale"}
-Une étude n'est qu'un tirage parmi d'autres. En refaisant la même étude des centaines de fois, on voit ce qui relève du hasard (l'étendue des estimations) et ce qui relève d'un mauvais modèle (le décalage systématique des estimations). Plus d'observations réduisent le premier, jamais le second.
+Une étude n'est qu'un tirage parmi d'autres. En refaisant la même étude des centaines de fois, on voit ce qui relève du hasard (l'étendue des estimations) et ce qui relève d'un mauvais modèle (le décalage systématique des estimations). Plus d'observations réduisent généralement la variabilité; elles ne corrigent pas automatiquement la mauvaise cible ou les hypothèses erronées. Le biais de petit échantillon, lui, peut évoluer avec N.
 :::
 
 ## Refaire l'étude des centaines de fois {#sec-ch8-principe}
 
-Puisque les données de simPath sont simulées à partir d'un modèle connu, on peut faire ce qu'aucun chercheur ne peut faire : **répéter l'étude**. Chaque réplication tire un nouvel échantillon de taille N du vrai modèle, y ajuste **votre** modèle (celui de Construire et évaluer) et le **vrai** modèle, puis enregistre le χ², le CFI, le RMSEA et les coefficients.
+Puisque les données de simPath sont simulées à partir d'un modèle connu, on peut répéter une **étude simulée sous des hypothèses connues**. Une réplication empirique est aussi possible en recherche, mais son processus générateur reste inconnu. Chaque réplication tire un nouvel échantillon de taille N du vrai modèle, y ajuste **votre** modèle (celui de Construire et évaluer) et le **vrai** modèle, puis enregistre le χ², le CFI, le RMSEA et les coefficients.
 
 ::: {.callout-note title="Dans l'application"}
-Dans l'onglet **Répliquer l'étude**, choisissez la **taille de chaque échantillon** et le **nombre de réplications** (100, 200 ou 500), puis cliquez **Lancer les réplications**. La première carte donne, pour votre modèle et pour le vrai modèle, la proportion des réplications où le χ² rejette le modèle et où les indices atteignent leur repère. La seconde montre, pour chaque flèche de votre modèle, l'histogramme des β estimés, avec la vraie valeur (trait rouge, 0 si la flèche n'existe pas dans le vrai modèle) et la moyenne des estimations (tirets).
+Dans l'onglet **Répliquer l'étude**, choisissez la **taille de chaque échantillon** et le **nombre de réplications** (100, 200 ou 500), puis cliquez **Lancer les réplications**. La première carte donne, pour votre modèle et pour le modèle générateur, le nombre de réplications tentées, valides et échouées, ainsi que le taux de rejet du test global et son incertitude Monte-Carlo. Les histogrammes montrent les β estimés, la **cible de population du modèle candidat** (trait rouge) et la moyenne des estimations (tirets). Cette cible n'est pas automatiquement le coefficient causal d'une flèche homonyme du générateur. Les tableaux complémentaires présentent les tests et la couverture des IC des paramètres et des indirects.
 :::
-
-![Cinq cents réplications du modèle de départ du scénario Réussite scolaire, N = 400. Le modèle est rejeté à chaque fois; la flèche Effort → Réussite est surestimée en moyenne.](../images/app/ch08_repliquer.png){#fig-app-ch08-rep width=100%}
 
 ## Un modèle juste est rejeté… 5 % du temps {#sec-ch8-alpha}
 
@@ -48,6 +46,7 @@ Le modèle de départ (sans les flèches SSE → Réussite et Motivation → Ré
 
 ```{r}
 #| label: fig-puissance
+#| fig-alt: "Trois courbes du taux de rejet global selon N, pour deux modèles auxquels manquent des chemins et pour le modèle générateur."
 #| fig-cap: "Proportion des réplications (300 par point) où le χ² rejette le modèle, selon la taille d'échantillon. Le modèle de départ (deux flèches manquantes) est presque toujours rejeté dès N = 150; le modèle corrigé (une petite flèche manquante) demande plusieurs centaines d'observations; le vrai modèle reste près de 5 %."
 #| fig-height: 3.4
 d <- rbind(data.frame(n = PW$n, p = PW$rej_dep, m = "Départ (deux flèches manquantes)"),
@@ -75,6 +74,7 @@ L'écart-type a été divisé par plus de quatre : c'est la **variabilité d'éc
 
 ```{r}
 #| label: fig-biais
+#| fig-alt: "Deux histogrammes pour N égal à cent et à deux mille; le second est plus étroit mais reste décalé par rapport à l'effet direct de 0,40 du générateur."
 #| fig-cap: "Distribution du β de la flèche Effort → Réussite dans le modèle corrigé (500 réplications). Avec plus d'observations, l'histogramme se resserre autour d'une mauvaise valeur : la vraie valeur (trait rouge) reste hors de portée."
 #| fig-height: 3
 d <- rbind(data.frame(b = col(RP$plus100, k_er), N = "N = 100"), data.frame(b = col(RP$plus2000, k_er), N = "N = 2 000"))
@@ -84,7 +84,29 @@ ggplot(d, aes(b)) + geom_histogram(bins = 40, fill = PAL["bleu"], colour = "whit
   labs(x = "β estimé de Effort → Réussite", y = "Réplications") + theme_manuel(11)
 ```
 
-Le scénario de la plage pousse cette logique à l'extrême : avec seulement les glaces et les sauvetages mesurés, le β de Glaces → Sauvetages vaut en moyenne `r v(mean(RP$plage400$beta))` avec N = 400 et `r v(mean(RP$plage2000$beta))` avec N = 2 000, pour une vraie valeur de zéro. Le modèle est saturé, donc jamais rejeté : 100 % des réplications donnent un ajustement parfait et un coefficient significatif.
+Le scénario de la plage pousse cette logique à l'extrême : avec seulement les glaces et les sauvetages mesurés, le β de Glaces → Sauvetages vaut en moyenne `r v(mean(RP$plage400$beta))` avec N = 400 et `r v(mean(RP$plage2000$beta))` avec N = 2 000, pour une vraie valeur de zéro. Le modèle est saturé : le test d'ajustement global n'est pas défini. Cela ne correspond pas à une puissance de 0 % ni à une validation du modèle. La significativité du coefficient, lorsqu'elle est étudiée, constitue une question distincte.
+
+### De quelle « vraie valeur » parle-t-on ?
+
+Une estimation peut être comparée à deux cibles différentes. La première est le paramètre du **modèle candidat ajusté à la population** : elle permet d'étudier le comportement statistique de l'estimateur sous ce modèle. La seconde est l'effet du **processus générateur** : elle permet de mesurer l'écart entre ce que l'analyse estime et la quantité que l'on voulait apprendre. Les deux coïncident dans certains cas, mais pas lorsque l'on omet un médiateur, change une direction ou vise un autre effet.
+
+Ainsi, sans médiateur mesuré, une pente peut représenter un effet total, alors que la flèche homonyme du générateur désigne un effet direct. Leur différence est d'abord un changement de quantité visée; elle ne doit pas être automatiquement présentée comme le biais d'un estimateur mal calculé. La version révisée distingue la référence du modèle candidat et celle du générateur. Pour les histogrammes de ce chapitre, la ligne à 0,40 est explicitement l'effet direct défini par le générateur.
+
+### Expérience déclic 5 — Puissance d'un effet et précision de l'étude {#sec-declic-5}
+
+Le script `experiences/05-puissance.R` simule une médiation avec un direct de 0,20 et un indirect défini par les paramètres du générateur. Pour plusieurs N, chaque réplication ajuste le modèle, conserve les erreurs-types propres, les p et les IC, puis indique si les valeurs définies sont couvertes. L'IC de l'indirect dans ce script est un **IC delta** afin d'illustrer la performance d'une méthode précise; ce n'est pas l'IC bootstrap de l'onglet Effets. Changer de méthode impose de refaire la simulation correspondante.
+
+| Quantité | Calcul dans les réplications | Ce qu'elle apprend |
+|:--|:--|:--|
+| Puissance du direct | Proportion de tests du direct avec p < 0,05 | Détection de l'alternative spécifiée |
+| Couverture | Proportion d'IC contenant le paramètre défini | Calibration de la méthode d'intervalle |
+| Précision | Largeur moyenne des IC | Amplitude de l'incertitude attendue |
+| Échecs | Nombre et fraction de calculs invalides | Faisabilité de la procédure |
+| Erreur Monte-Carlo | Variation due au nombre fini de réplications | Incertitude sur les performances estimées |
+
+Pour une proportion p̂ obtenue sur R réplications valides, l'erreur-type Monte-Carlo vaut approximativement √[p̂(1−p̂)/R]. Avec p̂ = 0,80 et R = 200, elle est d'environ 0,028 : un résultat de 80 % n'est pas une constante connue exactement. Lorsque la proportion observée vaut zéro ou un, cette formule donne zéro sans établir une précision parfaite; le script fournit aussi un intervalle binomial pour la proportion de rejets. Ce calcul concerne l'incertitude de la **simulation**, distincte de l'incertitude de chaque étude [@morris2019].
+
+**Transfert.** Choisissez un effet principal, une précision et une plage plausible de paramètres. Expliquez quel N vous retiendriez et ce qui pourrait invalider ce choix. Aucune réponse fondée uniquement sur un χ² global ou un nombre de cas par paramètre ne suffit.
 
 ## Atelier guidé 8 — Combien d'élèves fallait-il ? {#sec-atelier-8}
 
@@ -98,11 +120,11 @@ Scénario **Réussite scolaire** : modèle de départ + SSE → Réussite. Dans 
 
 ### Lire pour décider
 
-Le taux de rejet passe de `r pct(rej(RP$plus100))` (N = 100) à `r pct(rej(RP$plus400))` (N = 400) puis `r pct(rej(RP$plus2000))` (N = 2 000). Pour avoir 80 % de chances de détecter la flèche manquante, il faut entre 400 et 600 élèves (@fig-puissance). Les histogrammes montrent en parallèle que, même avec 2 000 élèves, la flèche Effort → Réussite resterait biaisée tant que la flèche manquante n'est pas ajoutée.
+Le taux de rejet passe de `r pct(rej(RP$plus100))` (N = 100) à `r pct(rej(RP$plus400))` (N = 400) puis `r pct(rej(RP$plus2000))` (N = 2 000). La courbe situe l'effectif nécessaire pour environ 80 % de chances de rejeter les restrictions erronées dans cette population simulée (@fig-puissance). Il s'agit du test global, pas du test d'un chemin particulier. Les histogrammes montrent en parallèle que, même avec 2 000 élèves, la flèche Effort → Réussite resterait biaisée tant que la flèche manquante n'est pas ajoutée.
 
 ### Conclusion et activité de transfert
 
-« Avec 100 élèves, un modèle auquel il manque un effet de 0,15 passerait le test du χ² trois fois sur quatre. Il faut viser au moins 500 élèves pour le détecter de façon fiable. Mais la taille d'échantillon ne corrige pas un modèle mal spécifié : elle rend seulement ses erreurs plus visibles. »
+« Dans cette simulation, la capacité du test global à détecter les restrictions erronées augmente avec l'effectif. Nous rapportons la courbe estimée, le nombre de réplications valides et l'incertitude Monte-Carlo avant de retenir un effectif. Ces résultats dépendent du générateur et ne constituent pas une règle générale de taille d'échantillon. »
 
 Ajoutez maintenant Motivation → Réussite (le modèle devient le vrai modèle) et relancez avec N = 100. Que deviennent le taux de rejet et les biais ?
 
@@ -113,7 +135,7 @@ Le taux de rejet tombe près de 5 % (`r pct(rej(RP$vrai100))` dans nos réplicat
 ::: {.callout-important title="À retenir"}
 - Un modèle juste est rejeté par le χ² environ 5 % du temps (un peu plus dans les petits échantillons).
 - La puissance de détecter un modèle faux croît avec N et avec l'ampleur de l'erreur.
-- La variabilité des estimations diminue avec N; le biais dû à une mauvaise spécification, non.
+- La variabilité tend à diminuer avec N. Une mauvaise spécification ou une cible causale inadéquate ne se corrige pas automatiquement en augmentant N; certains biais de petit échantillon peuvent, eux, évoluer.
 - Ne pas rejeter un modèle n'est pas le confirmer, surtout avec un petit N.
 :::
 
@@ -127,8 +149,8 @@ Le taux de rejet tombe près de 5 % (`r pct(rej(RP$vrai100))` dans nos réplicat
 ::: {.callout-tip title="Réponses" collapse="true"}
 1. Non : 26/500 = 5,2 %, conforme au risque α de 5 %.
 2. Parce que l'erreur-type d'un coefficient diminue comme $1/\sqrt{N}$.
-3. Il reste d'environ +0,10 : un biais de spécification ne dépend pas de N.
-4. Aucune : avec 0 ddl, le χ² vaut 0 et le modèle n'est jamais testé.
+3. On ne peut le chiffrer à partir d'une seule valeur. Le biais de spécification peut persister quand N augmente; il faut distinguer sa limite asymptotique, le biais de petit échantillon et l'incertitude Monte-Carlo.
+4. Proportion non définie : avec 0 ddl, aucun test global n'est effectué. On ne code pas cette absence de test comme un taux de rejet de 0 %.
 :::
 
 ## Exercices {.unnumbered}
@@ -141,7 +163,7 @@ Le taux de rejet tombe près de 5 % (`r pct(rej(RP$vrai100))` dans nos réplicat
 
 []{#ex-8-2}
 
-**8.2** — Même scénario, modèle avec flèche directe Heures → Attitude, N = 100. Dans quelle proportion des réplications le β de cette flèche est-il significatif ? Utilisez l'histogramme : quelle part des estimations dépasse environ deux erreurs-types ?
+**8.2** — Transférez ce raisonnement au modèle à trois variables du script `materiel_recherche/experiences/05-puissance.R` : X → M vaut 0,60, M → Y vaut 0,45 et le direct X → Y vaut 0,20 dans le générateur. Définissez le test bilatéral du direct, puis estimez sa puissance pour N = 80, 200 et 500. Comparez le taux des tests réellement significatifs à une simple lecture de l'histogramme des coefficients. Relevez aussi la couverture de l'IC du direct et de l'indirect, les échecs et l'incertitude Monte-Carlo. Pourquoi une erreur-type propre à chaque réplication est-elle nécessaire ?
 
 [Lire le corrigé 8.2](B-solutionnaire.qmd#sol-8-2).
 

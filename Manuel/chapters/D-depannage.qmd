@@ -1,8 +1,12 @@
 # Dépannage {#sec-depannage}
 
-**Je ne retrouve pas les nombres du manuel.** Vérifiez le scénario, la taille d'échantillon (400 par défaut) et la graine (2026). Le bouton **Générer de nouvelles données** change l'échantillon : rechargez la page pour revenir aux réglages initiaux. Les réplications et le bootstrap dépendent aussi du tirage; de petites différences sont normales.
+```{=latex}
+\begingroup\small
+```
 
-**La taille d'échantillon et la graine ont disparu.** Vous êtes dans un scénario d'étude publiée : N est celui de l'étude, et les données reproduisent exactement la matrice du livre (@sec-etudes).
+**Je ne retrouve pas les nombres du manuel.** Vérifiez le scénario, la taille d'échantillon (400 par défaut) et la graine (2026). Saisissez N = 400 et la graine des données 2026, puis cliquez **Appliquer N et graine**. **Tirer un nouvel échantillon** choisit une nouvelle graine. Vérifiez aussi l'estimateur, le traitement des manquants et les graines du bootstrap et des réplications. Les versions du logiciel peuvent produire de petites différences numériques.
+
+**La taille d'échantillon et la graine ont disparu.** Vous pouvez être dans un scénario d'étude publiée : N est imposé et les données sont des pseudo-observations calibrées sur la matrice fournie (@sec-etudes). En mode **Mes données (CSV)**, N vient du fichier importé et aucune graine ne remplace ces observations.
 
 **Un clic sur une boîte ne fait rien.** Le premier clic **sélectionne** la variable (elle se colore); le second, sur une autre variable, crée la flèche. Recliquer la même variable annule la sélection. Les boîtes grises « (non mesurée) » ne sont pas cliquables : recochez la variable dans **Variables mesurées dans l'étude**.
 
@@ -18,12 +22,16 @@
 
 **Je ne peux pas cliquer sur les cercles d'erreur.** Cochez **Mode avancé : corréler des erreurs**. Seules les variables qui reçoivent une flèche ont un cercle.
 
-**« Modèle non identifié » s'affiche en rouge.** Deux variables sont reliées à la fois par une flèche et par une corrélation d'erreurs (*bow pattern*, chapitre 9). Retirez l'une ou l'autre.
+**« Modèle non identifié » ou « solution non admissible » s'affiche.** Ne pas interpréter les coefficients. Lire le diagnostic, examiner les restrictions, le rang, les variances et la colinéarité. Un *bow* peut poser un problème, mais certains sont identifiés grâce à des instruments; le chapitre 9 explique pourquoi retirer automatiquement une covariance n'est pas une règle générale.
 
 **Une corrélation d'erreurs est refusée.** Elle rendrait les degrés de liberté négatifs. Retirez d'abord une flèche ou une autre corrélation d'erreurs.
 
-**L'onglet Comparer refuse le test de différence.** Les deux modèles n'ont pas été estimés sur les mêmes données (graine, N ou variables mesurées différents), ou ils ne sont pas emboîtés. Mémorisez-les à nouveau avec les mêmes réglages.
+**L'onglet Comparer refuse le test de différence.** Lisez le motif affiché : données ou variables différentes, options incompatibles, solution invalide, égalité des degrés de liberté, ou emboîtement non établi. Une différence de listes de flèches ne suffit pas à conclure. Mémorisez les analyses comparables sur les mêmes observations et avec les mêmes conventions; ne soustrayez pas vous-même deux statistiques robustes MLR.
 
 **Le calcul des effets ou des réplications est lent.** Avec des erreurs corrélées, chaque échantillon est réestimé par maximum de vraisemblance itératif. Réduisez le nombre de réplications (100) ou de rééchantillonnages bootstrap.
 
-**L'onglet La vérité est vide.** Cochez la case **Montrer le modèle qui a généré les données**.
+**L'onglet La vérité est vide.** Pour un scénario pédagogique, cochez **Montrer le modèle qui a généré les données**. En mode **Mes données (CSV)** ou après restauration d’un dossier, aucun générateur connu n’est attribué aux observations : simPath ne peut pas révéler leur « vrai modèle ».
+
+```{=latex}
+\par\endgroup
+```

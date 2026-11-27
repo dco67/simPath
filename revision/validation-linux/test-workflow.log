@@ -1,0 +1,12 @@
+Environnement : R version 4.5.0 (2025-04-11) | lavaan 0.7.3 
+PASS mémoire : remplacement sans perte et ajout à capacité pleine
+PASS serveur : graine appliquée, données et reproduction cohérentes
+PASS serveur : nouveau tirage et graine reconstructible
+PASS serveur : réplications raccordées et invalidation des réglages
+PASS serveur : ancien bootstrap exclu du rapport et du dossier après changement de N
+PASS serveur : comparabilité conservée dans le rapport
+PASS serveur : export/restauration du dossier et des décisions
+PASS serveur : import CSV, MLR/FIML et exclusion des résultats antérieurs
+PASS serveur : conservation du modèle et de l'état avancé à l'annulation
+PASS serveur : rapport avec covariance résiduelle et incertitude
+Tests workflow terminés. Ils ne remplacent pas une recette de navigateur.

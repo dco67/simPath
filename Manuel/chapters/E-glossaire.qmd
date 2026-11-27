@@ -1,5 +1,9 @@
 # Glossaire {#sec-glossaire}
 
+```{=latex}
+\begingroup\small
+```
+
 Les définitions sont brèves; le chapitre indiqué entre parenthèses développe la notion.
 
 **AIC, BIC.** Critères d'information qui pèsent l'ajustement contre le nombre de paramètres; le plus petit est préféré parmi des modèles estimés sur les mêmes données. Le BIC favorise les modèles simples (chap. 6).
@@ -8,11 +12,11 @@ Les définitions sont brèves; le chapitre indiqué entre parenthèses développ
 
 **Arc (à deux pointes).** Corrélation non analysée entre deux variables exogènes ou entre deux termes d'erreur (chap. 1).
 
-**Biais (de spécification).** Écart systématique entre la moyenne des estimations et la vraie valeur, dû à un modèle mal spécifié; il ne diminue pas avec N (chap. 8).
+**Biais (de spécification).** Écart lié à des restrictions inadéquates du modèle : par exemple, omettre une cause commune peut faire converger une pente vers une quantité différente de l’effet causal visé. Agrandir N ne corrige pas cet écart. Le biais d’estimation autour du paramètre de population du modèle candidat est une question distincte (chap. 8).
 
 **Bootstrap percentile.** Rééchantillonnage avec remise des observations pour obtenir la distribution d'un effet; l'intervalle à 95 % va des percentiles 2,5 à 97,5 (chap. 5).
 
-***Bow pattern*.** Flèche et corrélation d'erreurs entre les deux mêmes variables; rend le modèle non récursif et, sans variable instrumentale, non identifié (chap. 9).
+***Bow pattern*.** Flèche et covariance des perturbations entre les mêmes variables. Cette configuration est non récursive dans la terminologie retenue; son identification dépend des restrictions et de l'information du modèle complet (chap. 9).
 
 **Cause commune.** Variable qui influence deux autres variables et crée entre elles une corrélation non causale (chap. 7).
 
@@ -32,7 +36,7 @@ Les définitions sont brèves; le chapitre indiqué entre parenthèses développ
 
 **Effet total.** Somme de l'effet direct et des effets indirects (chap. 5).
 
-**Emboîtés (modèles).** Deux modèles dont l'un s'obtient de l'autre en retirant des flèches; on les compare par le Δχ² (chap. 6).
+**Emboîtés (modèles).** La famille de distributions du modèle restreint est incluse dans celle du modèle général. Retirer une flèche est un cas simple lorsque les autres paramètres restent comparables; le test dépend des conditions d'estimation (chap. 6).
 
 **Endogène.** Variable qui reçoit au moins une flèche; elle a une équation et un terme d'erreur (chap. 1).
 
@@ -48,19 +52,19 @@ Les définitions sont brèves; le chapitre indiqué entre parenthèses développ
 
 **Médiation complète, partielle.** Effet indirect sans (complète) ou avec (partielle) effet direct; ces termes qualifient le modèle choisi (chap. 5).
 
-**Modèle d'indépendance.** Modèle où aucune variable endogène n'est liée à une autre; référence du CFI (chap. 3).
+**Modèle d'indépendance.** Référence du CFI. Dans la convention utilisée ici, les variables endogènes ne covarient ni entre elles ni avec les prédicteurs; les moyennes, variances et covariances entre prédicteurs exogènes restent libres (chap. 3).
 
-**Modèle saturé.** Modèle à 0 ddl; il reproduit parfaitement les données et ne peut être testé (chap. 3).
+**Modèle saturé.** Modèle identifié qui autorise tous les moments considérés; son ajustement global ne peut pas être testé. Des effets définis dans ce modèle peuvent toutefois être estimés avec leur incertitude (chap. 3).
 
 **Non récursif.** Modèle avec boucle de rétroaction ou *bow pattern* (chap. 1, 9).
 
-**Partiellement récursif.** Modèle sans boucle dont des erreurs sont corrélées, uniquement entre variables non reliées par une flèche; traité comme récursif pour l'identification (chap. 1, 9).
+**Partiellement récursif.** Dans la terminologie présentée, modèle sans boucle dont des erreurs sont corrélées entre variables non reliées par une flèche. Le nom de la configuration ne remplace pas l'examen de l'identification et de la solution estimée (chap. 1, 9).
 
-**Puissance.** Probabilité de rejeter un modèle faux; elle croît avec N et avec l'ampleur de l'erreur (chap. 8).
+**Puissance.** Probabilité de rejeter une hypothèse nulle donnée lorsqu'une alternative définie est vraie. Distinguer test global de mauvaise spécification et test d'un effet; elle dépend du plan et des hypothèses (chap. 8).
 
 **R².** Part de la variance d'une variable endogène expliquée par les flèches qui y arrivent (chap. 2).
 
-**Récursif.** Modèle sans boucle, aux erreurs indépendantes (chap. 1).
+**Récursif.** Modèle sans boucle, aux erreurs non corrélées (chap. 1).
 
 **Règle de traçage.** Calcul d'une corrélation reproduite comme somme des produits des coefficients sur les chemins admissibles [@wright1934] (chap. 4).
 
@@ -76,4 +80,8 @@ Les définitions sont brèves; le chapitre indiqué entre parenthèses développ
 
 **Variable instrumentale.** Variable qui agit sur une variable endogène sans agir directement sur une autre ni être liée à leur cause commune; elle permet d'identifier certains modèles non récursifs (chap. 9).
 
-**Variabilité d'échantillonnage.** Fluctuation des estimations d'un échantillon à l'autre; elle diminue comme 1/√N (chap. 8).
+**Variabilité d'échantillonnage.** Fluctuation des estimations d'un échantillon à l'autre; son écart-type diminue approximativement comme 1/√N dans les situations régulières (chap. 8).
+
+```{=latex}
+\par\endgroup
+```

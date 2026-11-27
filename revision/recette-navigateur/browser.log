@@ -1,0 +1,10 @@
+PASS Démarrage et rendu desktop 156.0.8078.79
+PASS Graine en attente, application au clavier et reproduction exacte 
+PASS Nouveau tirage et graine réellement renvoyée au client 39423
+PASS Bootstrap dans le navigateur et tableau courant 
+PASS Téléchargement HTML et ZIP avec bootstrap et provenance 
+PASS Effets périmés masqués et exclus du téléchargement HTML 
+PASS CSV avec NA : import contrôlé et modèle MLR/FIML 
+PASS Restauration ZIP depuis l’interface et réestimation 
+PASS Parcours import sans générateur ni ancien résultat réattribué 
+PASS Aucune exception JavaScript ni erreur de sortie Shiny visible 404 favicon seulement : 0

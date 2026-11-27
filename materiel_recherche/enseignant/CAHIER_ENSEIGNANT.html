@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>simPath — Cahier enseignant</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  :root{color-scheme:light}body{font:17px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#203246;max-width:1000px;margin:40px auto;padding:0 24px}h1,h2,h3{line-height:1.18;color:#153d57}h1{font-size:2.3rem;border-bottom:5px solid #167d8d;padding-bottom:20px}h2{margin-top:2.3em}a{color:#006b88;text-decoration-thickness:1px;text-underline-offset:3px}p,li{max-width:86ch}table{border-collapse:collapse;width:100%;font-size:.9em;margin:24px 0}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #cbd5df;padding:10px}th{background:#edf4f6}pre{white-space:pre-wrap;padding:18px;background:#f0f4f7;border-radius:6px;font-size:.85em}code{font-family:Consolas,monospace}blockquote{border-left:4px solid #167d8d;background:#edf6f7;padding:12px 20px;margin:24px 0}#TOC{background:#f4f6f8;padding:16px 28px;border-radius:8px}#TOC ul{margin:0}header p{color:#526675} @media print{body{font-size:11pt;max-width:none;margin:0;padding:0}#TOC{display:none}h1{font-size:24pt}h2,h3{break-after:avoid}table,pre,blockquote{break-inside:avoid}a{color:inherit} @page{margin:19mm}}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">simPath — Cahier enseignant</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#utiliser-ce-dossier-enseignant"
+id="toc-utiliser-ce-dossier-enseignant">Utiliser ce dossier
+enseignant</a></li>
+<li><a href="#corrigé-enseignant-à-ouvrir-après-la-remise"
+id="toc-corrigé-enseignant-à-ouvrir-après-la-remise">Corrigé enseignant
+— à ouvrir après la remise</a>
+<ul>
+<li><a href="#ce-que-le-générateur-définit"
+id="toc-ce-que-le-générateur-définit">Ce que le générateur
+définit</a></li>
+<li><a href="#attentes-par-étape" id="toc-attentes-par-étape">Attentes
+par étape</a></li>
+<li><a href="#variantes-recevables"
+id="toc-variantes-recevables">Variantes recevables</a></li>
+<li><a href="#erreurs-révélatrices-à-reprendre"
+id="toc-erreurs-révélatrices-à-reprendre">Erreurs révélatrices à
+reprendre</a></li>
+<li><a href="#débriefing" id="toc-débriefing">Débriefing</a></li>
+</ul></li>
+<li><a href="#grille-de-correction-100-points"
+id="toc-grille-de-correction-100-points">Grille de correction — 100
+points</a></li>
+</ul>
+</nav>
+<h1 id="utiliser-ce-dossier-enseignant">Utiliser ce dossier
+enseignant</h1>
+<p>Ce cahier est destiné à l’enseignant. Il réunit les attentes de
+raisonnement et la grille. Il reste séparé du paquet étudiant jusqu’au
+débriefing. Les scripts de génération et d’analyse sont fournis dans ce
+dossier; les résultats de référence correspondent à leur exécution
+documentée.</p>
+<ul>
+<li><a href="CORRIGE.md">Corrigé en texte source</a></li>
+<li><a href="generer-donnees.R">Générateur</a></li>
+<li><a href="corrige-analyse.R">Analyse de référence</a></li>
+<li><a href="parametres-generation.csv">Paramètres de
+génération</a></li>
+</ul>
+<h1 id="corrigé-enseignant-à-ouvrir-après-la-remise">Corrigé enseignant
+— à ouvrir après la remise</h1>
+<h2 id="ce-que-le-générateur-définit">Ce que le générateur définit</h2>
+<p>Les deux cohortes proviennent du même système linéaire gaussien, avec
+erreurs indépendantes. Les variables de population ont variance 1 avant
+remise aux échelles du dictionnaire. Charge et Autonomie corrèlent à
+−0,20. Les pentes de population standardisées sont : Charge → Stress :
+0,50; Autonomie → Stress : −0,30; Stress → Épuisement : 0,55; Charge →
+Épuisement : 0,15; Épuisement → Intention : 0,50; Autonomie → Intention
+: −0,20. Le chemin Charge→Épuisement est absent du modèle initial
+proposé. Les moyennes/SD utilisées ne sont pas les moments exacts de
+chaque échantillon.</p>
+<p>Les manquants de l’épuisement dépendent de l’autonomie observée; ceux
+de l’intention dépendent de la charge observée. Il s’agit donc d’un
+mécanisme MAR conditionnel à ces variables dans la génération. Le CSV
+seul ne permet pas de démontrer cette hypothèse. Les données complètes
+de contrôle sont conservées pour l’enseignant et ne doivent pas être
+utilisées dans l’analyse étudiante.</p>
+<p>Le générateur R fixe les graines indépendantes et exporte leur
+session et les empreintes des fichiers. Les échantillons ne sont pas
+calibrés pour produire une p particulière. Les résultats de référence
+sont recalculés par <code>corrige-analyse.R</code>; ils ne doivent pas
+être recopiés comme des résultats universels.</p>
+<h2 id="attentes-par-étape">Attentes par étape</h2>
+<p><strong>Question et protocole.</strong> L’étudiant nomme
+l’association totale et la composante indirecte visées, la population et
+les unités. Le rôle de Charge est justifié. Le calendrier T1–T4 ne
+suffit pas à établir une interprétation causale; la confusion, la
+sélection et la mesure restent discutées. Le plan de validation est
+écrit avant accès au second fichier.</p>
+<p><strong>Données.</strong> Les données sont décrites, les manquants
+quantifiés et les codes contrôlés. L’étudiant ne doit ni remplacer les
+cellules vides par zéro ni sélectionner des cas uniquement pour obtenir
+une p souhaitée. Les scores sont considérés continus dans ce cas
+didactique, sans imposer une distribution de comptage.</p>
+<p><strong>Analyse initiale.</strong> Le modèle initial peut montrer des
+écarts dus au chemin Charge → Épuisement absent. Il faut lire
+diagnostics et incertitudes, pas seulement chercher une case verte.
+L’ajout de ce chemin est théoriquement plausible (charge produisant une
+fatigue non représentée par le stress mesuré) et améliore les
+restrictions de covariance du modèle; découvert après examen des
+données, il reste exploratoire.</p>
+<p><strong>Effets.</strong> Dans la population standardisée, l’indirect
+d’Autonomie via Stress et Épuisement vaut −0,30 × 0,55 × 0,50 = −0,0825;
+le total vaut −0,2825. Le total de Charge sur Intention est 0,50 × 0,55
+× 0,50 + 0,15 × 0,50 = 0,2125. Ce sont des valeurs définies dans le
+générateur, pas les estimations attendues exactement. Les effets non
+standardisés changent avec les SD; le script de référence les calcule
+dans les unités originales.</p>
+<p><strong>Sensibilités.</strong> ML/MLR ou cas complets/FIML répondent
+à des questions d’inférence et d’information différentes. Le changement
+de personnes analysées interdit de présenter une simple différence de χ²
+comme test de la seule méthode. Un accord ne prouve pas MAR; une
+divergence appelle une discussion, pas la sélection du résultat
+préféré.</p>
+<p><strong>Validation.</strong> L’analyse B utilise le modèle et les
+effets fixés. Si des estimations diffèrent, on les présente avec leurs
+IC; significatif dans A et non significatif dans B n’est pas un test de
+différence entre A et B. Une nouvelle sélection dans B compromet son
+rôle de validation.</p>
+<p><strong>Conclusion.</strong> Une copie solide distingue modèle
+statistique, générateur connu de l’enseignant et monde réel. Elle ne
+prétend pas qu’une intervention sur l’autonomie aura nécessairement
+l’effet estimé. Des graphes alternatifs peuvent rester compatibles;
+l’ordre temporel et des mesures supplémentaires sont discutés.</p>
+<h2 id="variantes-recevables">Variantes recevables</h2>
+<p>Un modèle initial contenant déjà Charge→Épuisement est recevable s’il
+est justifié avant résultats; il n’a alors pas le statut de découverte.
+Une analyse principalement associative, avec portée causale limitée, est
+recevable. Une conclusion d’imprécision est recevable si elle explique
+ce que l’IC permet et ne permet pas de conclure. La note ne dépend pas
+de la récupération parfaite des six flèches.</p>
+<h2 id="erreurs-révélatrices-à-reprendre">Erreurs révélatrices à
+reprendre</h2>
+<p>Choisir les covariables par leurs p; appeler total une pente après
+ajustement sur tous les médiateurs; parler de médiation complète parce
+que le direct est non significatif; soustraire des χ² robustes;
+présenter un modèle saturé comme confirmé; ouvrir B pour choisir la
+meilleure modification; omettre les échecs; utiliser les données
+complètes enseignant; livrer un rapport sans modèle ni options.</p>
+<h2 id="débriefing">Débriefing</h2>
+<p>Ouvrir le générateur seulement après discussion des dossiers.
+Comparer ce qui pouvait être appris des données, ce qui venait du
+protocole et ce qui était invérifiable. Montrer que connaître le
+générateur permet d’évaluer des performances de simulation, mais que
+cette information n’existe pas dans une recherche observationnelle
+ordinaire. Le but est de mieux juger les preuves, pas de croire que
+toute base cache une réponse unique récupérable.</p>
+<h1 id="grille-de-correction-100-points">Grille de correction — 100
+points</h1>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 25%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th style="text-align: right;">Points</th>
+<th>Travail abouti</th>
+<th>Travail partiel</th>
+<th>Erreur majeure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Question, effet visé, modèle</td>
+<td style="text-align: right;">20</td>
+<td>Question précise, rôle des variables justifié, hypothèses
+explicites, protocole daté</td>
+<td>Question plausible mais effet ou restrictions ambigus</td>
+<td>Modèle sélectionné après résultats sans déclaration; quantité
+interprétée différente de celle estimée</td>
+</tr>
+<tr class="even">
+<td>Mesures et données</td>
+<td style="text-align: right;">15</td>
+<td>Dictionnaire, codage, manquants, exclusions et portée de la mesure
+documentés</td>
+<td>Descriptifs présents mais décisions incomplètes</td>
+<td>Codes manquants traités comme valeurs; exclusions opportunistes ou
+mesure ignorée</td>
+</tr>
+<tr class="odd">
+<td>Validité de l’analyse</td>
+<td style="text-align: right;">20</td>
+<td>Identification, convergence, admissibilité, options et comparaisons
+correctes</td>
+<td>Calculs valides mais justification ou diagnostics incomplets</td>
+<td>Interprétation d’une solution invalide; test de comparaison
+inapproprié</td>
+</tr>
+<tr class="even">
+<td>Incertitude et effets</td>
+<td style="text-align: right;">15</td>
+<td>Unités, direct/indirect/total et IC cohérents; limites bien
+expliquées</td>
+<td>Résultats surtout en p mais sans erreur centrale</td>
+<td>Total/direct confondus; causalité ou absence d’effet affirmée sans
+justification</td>
+</tr>
+<tr class="odd">
+<td>Validation</td>
+<td style="text-align: right;">10</td>
+<td>Modèle fixé avant B, divergences présentées, aucune sélection
+dissimulée</td>
+<td>Validation exécutée mais protocole imprécis</td>
+<td>Utilisation de B pour choisir puis prétendre confirmer</td>
+</tr>
+<tr class="even">
+<td>Reproductibilité</td>
+<td style="text-align: right;">10</td>
+<td>Données autorisées, code, options, versions, graines et tableaux
+reproductibles</td>
+<td>Dossier presque complet, petite intervention nécessaire</td>
+<td>Résultats impossibles à relier au modèle ou aux données</td>
+</tr>
+<tr class="odd">
+<td>Rédaction et objections</td>
+<td style="text-align: right;">10</td>
+<td>Texte autonome, limites proportionnées, réponses étayées</td>
+<td>Texte compréhensible mais omissions ou réponses générales</td>
+<td>Surinterprétation majeure, résultats sélectionnés ou objections
+éludées</td>
+</tr>
+</tbody>
+</table>
+<p>Pour chaque ligne, attribuer 0–40 % des points si une erreur majeure
+compromet la dimension; 45–75 % si le travail est partiel; 80–100 % si
+les critères sont remplis. Justifier la note par un passage ou fichier
+précis et indiquer une amélioration prioritaire. Les erreurs ne sont pas
+doublement pénalisées sans expliquer leurs conséquences distinctes.</p>
+<p>Le nombre de flèches retrouvées et le nombre de résultats
+significatifs ne rapportent aucun point à eux seuls. Une analyse qui
+reconnaît correctement ses limites peut être mieux notée qu’une analyse
+au bon ajustement mais mal justifiée.</p>
+</body>
+</html>

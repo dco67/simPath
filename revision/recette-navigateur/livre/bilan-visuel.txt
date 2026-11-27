@@ -1,0 +1,31 @@
+VÉRIFICATION VISUELLE DU LIVRE HTML simPath
+
+Périmètre et environnement
+Contrôle après fin de la compilation Quarto complète, sur le livre généré dans Manuel/_book. Navigateur Chromium headless 156.0.8078.79, contextes neufs, serveur HTTP local. Deux tailles de fenêtre : 1 440 × 1 100 et 390 × 844 pixels.
+
+Pages contrôlées
+Accueil / préface, parcours, chapitre 2, chapitre 5, chapitres 11, 12 et 13 : sept pages et quatorze vues produites. Examen visuel ciblé des titres, paragraphes, encadrés, navigation, tableaux et figures recalculées.
+
+Résultats
+- Quatorze réponses de page HTTP 200.
+- Aucun débordement horizontal de la page : largeur du document égale à celle de la fenêtre dans les quatorze vues.
+- Six clics réels de navigation réussis : chapitre 5 vers 6 puis retour dans les deux tailles ; menu latéral desktop vers chapitre 2 ; menu étroit ouvert puis chapitre 11.
+- Aucune exception JavaScript et aucune erreur HTTP pour les ressources chargées.
+- Titres, textes, encadrés et tableaux lisibles sur desktop. Retours à la ligne corrects sur l’écran étroit, y compris pour les chemins de fichiers longs.
+- Tableau 5.1 lisible sur desktop. Sur écran étroit, il possède un défilement horizontal local : contenu 491 px dans une zone 339 px. Un geste de défilement horizontal a porté scrollLeft de 0 à 151 px et rendu accessibles les colonnes d’IC à droite. Les IC reviennent sur plusieurs lignes ; aucune colonne n’est perdue.
+- Figures du parcours et de l’annulation examinées : flèches et variables distinctes, sans superposition gênante.
+- Inventaire statique de l’ensemble du livre : neuf images de contenu, toutes issues des répertoires figure-html générés. Aucune référence à une ancienne capture d’interface.
+
+Écart non bloquant
+La fonte externe facultative Source Sans Pro demandée par le thème via Google Fonts n’a pas pu être téléchargée dans cet environnement (ERR_EMPTY_RESPONSE). Le navigateur emploie la police système de remplacement ; les captures contrôlées restent lisibles. Cela ne correspond pas à une ressource locale manquante. Pour une typographie strictement identique hors connexion, une police locale pourrait être choisie lors d’une prochaine révision.
+
+Conclusion et limites
+Aucune correction indispensable du livre HTML constatée dans ce périmètre. Les tableaux denses demandent un défilement local à 390 px. Ces vérifications ne constituent pas un audit d’accessibilité complet, un essai sur téléphone physique, une validation de tous les navigateurs ou un contrôle du PDF. Aucun fichier source modifié.
+
+Preuves
+- summary.json : bilan machine concis.
+- inspection.json : métriques détaillées des quatorze vues et des six navigations.
+- targeted-inspection.json : défilement réel du tableau 5.1.
+- content-images.json : inventaire de toutes les images de contenu du livre.
+- Captures desktop-*.png et small-*.png, conservées hors livraison.
+- Script reproductible : ../inspect-book.py ; journal : ../book-inspection.log.

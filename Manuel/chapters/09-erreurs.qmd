@@ -21,14 +21,14 @@ rc <- BC$err_cov$r[1]
 :::
 
 ::: {.callout-tip title="Idée centrale"}
-Le terme d'erreur rassemble tout ce que le modèle ignore. Corréler deux erreurs, c'est dire que ces ignorances ont une **source commune** : une cause non mesurée de deux variables. C'est souvent légitime, parfois une échappatoire, et jamais gratuit en identification.
+Le terme d'erreur rassemble tout ce que le modèle ignore. Corréler deux erreurs représente une **dépendance résiduelle**. Une cause commune non mesurée peut l'expliquer; une mesure commune ou une mauvaise spécification sont d'autres possibilités. Cette covariance demande une justification et un examen de l'identification.
 :::
 
 ## Ce que contient un terme d'erreur {#sec-ch9-erreur}
 
 Chaque variable endogène reçoit un terme d'erreur (ou perturbation), dessiné comme un petit cercle. Il représente l'ensemble des causes de cette variable qui ne figurent pas dans le modèle, plus l'erreur de mesure. Sa variance standardisée, inscrite dans le cercle, vaut 1 − R².
 
-Dans un modèle **récursif**, on suppose ces termes **indépendants** : les causes oubliées de la motivation n'ont rien à voir avec celles de la réussite, par exemple. Cette hypothèse est forte. Si un même facteur non mesuré agit sur deux variables endogènes, leurs erreurs sont corrélées, et un modèle qui l'ignore reproduira mal leur corrélation.
+Dans un modèle **récursif**, ces termes sont supposés **non corrélés entre eux**, ainsi qu'avec les variables exogènes. Sous la normalité multivariée utilisée dans les scénarios, cette absence de corrélation implique leur indépendance. L'hypothèse est forte : une cause non mesurée commune à deux variables endogènes peut créer une covariance de leurs perturbations. Selon les autres chemins disponibles, l'ignorer peut détériorer l'ajustement ou déplacer les coefficients sans défaut global évident.
 
 ## Le mode avancé de simPath {#sec-ch9-mode}
 
@@ -40,9 +40,9 @@ Une corrélation d'erreurs consomme un degré de liberté, comme une flèche. si
 
 ## Partiellement récursif, non récursif {#sec-ch9-kline}
 
-Selon Kline [-@kline2023], un modèle sans boucle dont certaines erreurs sont corrélées est **partiellement récursif** lorsque les erreurs corrélées appartiennent à des variables **qui ne sont pas reliées par une flèche**. Ces modèles se traitent comme des modèles récursifs : ils sont identifiés. En revanche, une corrélation d'erreurs entre deux variables **reliées par une flèche** — le *bow pattern*, ainsi nommé parce que l'arc et la flèche dessinent un arc et sa corde — rend le modèle **non récursif** et, en l'absence de variable instrumentale, **non identifié** : la corrélation entre les deux variables est une seule information, et le modèle voudrait en tirer deux paramètres (la flèche et la corrélation d'erreurs). Voir la @fig-types au chapitre 1.
+Selon Kline [-@kline2023], un modèle sans boucle dont certaines erreurs sont corrélées est **partiellement récursif** lorsque les erreurs corrélées appartiennent à des variables **qui ne sont pas reliées par une flèche**. Dans les situations régulières étudiées ici, l'absence de boucle et les restrictions appropriées facilitent l'identification. On distingue toujours configuration, identification, convergence et solution admissible. En revanche, une corrélation d'erreurs entre deux variables **reliées par une flèche** — le *bow pattern*, ainsi nommé parce que l'arc et la flèche dessinent un arc et sa corde — classe le modèle parmi les modèles **non récursifs** dans cette terminologie. Le modèle réduit aux deux variables ne permet pas de séparer le coefficient de la flèche et la covariance de leurs perturbations : il manque de l'information. Dans un graphe plus large, des restrictions supplémentaires, notamment une exclusion instrumentale valide, peuvent identifier ces paramètres. La présence d'un *bow* est donc un signal d'examen; le rang et les restrictions du modèle complet doivent être vérifiés.
 
-Une autre conséquence technique : avec des erreurs corrélées, l'estimation par régressions séparées ne coïncide plus avec le maximum de vraisemblance. simPath laisse alors lavaan estimer le modèle simultanément; les réplications et le bootstrap des effets sont un peu plus lents.
+Une autre conséquence technique : avec des erreurs corrélées, les régressions séparées ne fournissent pas, en général, l'ajustement par maximum de vraisemblance. Certains cas particuliers coïncident, notamment des équations partageant les mêmes prédicteurs. simPath utilise lavaan pour estimer le modèle complet; les réplications et le bootstrap des effets sont un peu plus lents.
 
 ## Le scénario Sommeil et humeur {#sec-ch9-scenario}
 
@@ -50,7 +50,9 @@ En période d'examens, des étudiants déclarent leur activité physique, la qua
 
 Les indices de modification proposent trois modifications, **avec exactement le même indice** (`r v(mi$mi[1], 1)`) : la flèche Sommeil → Humeur, la flèche Humeur → Sommeil, et la corrélation des erreurs de Sommeil et Humeur. Ce n'est pas un hasard : ces trois modèles sont **équivalents**.
 
-![Le scénario Sommeil et humeur en mode avancé, après la corrélation des erreurs de la qualité du sommeil et de l'humeur.](../images/app/ch09_avance.png){#fig-app-ch09-avance width=100%}
+```{=latex}
+\Needspace{16\baselineskip}
+```
 
 ## Trois modèles équivalents, trois histoires {#sec-ch9-equivalents}
 
@@ -77,8 +79,6 @@ Les données ne peuvent pas trancher. Si une décision pratique en dépend — f
 
 Que se passe-t-il si l'on met à la fois la flèche Sommeil → Humeur **et** la corrélation de leurs erreurs ? Le modèle a 0 ddl, mais il n'est pas un simple modèle saturé : il est **non identifié**. Une infinité de couples (flèche, corrélation d'erreurs) reproduisent la même corrélation entre sommeil et humeur. lavaan converge sur l'un d'eux, mais ne peut pas calculer d'erreurs-types : simPath affiche un encadré rouge *Modèle non identifié* et les valeurs p deviennent « — ».
 
-![L'ajustement du modèle avec flèche et corrélation d'erreurs entre Qualité du sommeil et Humeur : simPath signale l'absence d'identification.](../images/app/ch09_bow.png){#fig-app-ch09-bow width=45%}
-
 Pour estimer les deux paramètres, il faudrait une **variable instrumentale** : une variable qui agit sur le sommeil mais pas directement sur l'humeur (et qui n'est pas liée à leur cause commune). Ici, l'activité physique ne convient pas, puisqu'elle agit sur les deux.
 
 ## Atelier guidé 9 — Une cause cachée {#sec-atelier-9}
@@ -97,18 +97,18 @@ Cliquez la case Sommeil–Humeur des résidus. La décomposition montre que leur
 
 ### Conclusion et activité de transfert
 
-« Au-delà de l'activité physique, sommeil et humeur partagent une cause commune non mesurée (corrélation des erreurs = `r v(rc)`). Un modèle où le sommeil agirait sur l'humeur s'ajusterait exactement aussi bien; nos données ne permettent pas de choisir entre ces deux interprétations. Mesurer le stress des examens permettrait de tester la première. »
+« Au-delà de l'activité physique, le modèle représente une dépendance résiduelle entre sommeil et humeur, compatible notamment avec une cause commune non mesurée (corrélation des erreurs = `r v(rc)`). Un modèle où le sommeil agirait sur l'humeur s'ajusterait exactement aussi bien; nos données ne permettent pas de choisir entre ces deux interprétations. Mesurer le stress des examens permettrait de tester la première. »
 
 Remplacez maintenant la corrélation d'erreurs par la flèche Sommeil → Humeur, mémorisez les deux versions dans **Comparer**, puis ajoutez à la fois la flèche et la corrélation. Que concluez-vous ?
 
 ::: {.callout-tip title="Réponse" collapse="true"}
-L'onglet **Comparer** annonce des modèles équivalents : même χ² (`r v(fm(BC, "chisq"), 2)`) et mêmes ddl (`r fm(BC, "df")`); la mission 2 se coche. Avec les deux à la fois, le modèle est non identifié (*bow pattern*) : simPath l'indique en rouge, les erreurs-types sont incalculables et la mission 3 se coche. La leçon : une corrélation d'erreurs et une flèche entre les mêmes variables sont deux façons concurrentes d'expliquer **une seule** corrélation; on ne peut pas estimer les deux sans information supplémentaire.
+L'onglet **Comparer** indique le même ajustement observé : même χ² (`r v(fm(BC, "chisq"), 2)`) et mêmes ddl (`r fm(BC, "df")`); la mission 2 se coche. Avec les deux à la fois, le modèle est non identifié (*bow pattern*) : simPath l'indique en rouge, les erreurs-types sont incalculables et la mission 3 se coche. La leçon : une corrélation d'erreurs et une flèche entre les mêmes variables sont deux façons concurrentes d'expliquer **une seule** corrélation; on ne peut pas estimer les deux sans information supplémentaire.
 :::
 
 ::: {.callout-important title="À retenir"}
 - Le terme d'erreur rassemble les causes non mesurées; sa variance standardisée vaut 1 − R².
-- Corréler deux erreurs = supposer une cause commune non mesurée de deux variables endogènes.
-- Partiellement récursif (Kline) : erreurs corrélées entre variables non reliées par une flèche — identifié. *Bow pattern* : flèche + erreurs corrélées entre les mêmes variables — non récursif, non identifié sans instrument.
+- Corréler deux erreurs représente une dépendance résiduelle. Une cause commune non mesurée est une explication possible, qui demande un argument scientifique.
+- Un *bow pattern* associe une flèche et une covariance des perturbations entre les mêmes variables. Il impose d'examiner l'identification du modèle complet; le cas Sommeil → Humeur illustré ici est non identifié, tandis que l'exercice 9.2 montre un cas où une restriction supplémentaire apporte l'information nécessaire.
 - Une flèche et une corrélation d'erreurs peuvent être équivalentes : même ajustement, interprétations causales différentes.
 :::
 
@@ -123,7 +123,7 @@ L'onglet **Comparer** annonce des modèles équivalents : même χ² (`r v(fm(BC
 1. 1 − 0,61 = 0,39.
 2. Parce que les trois modèles obtenus sont équivalents : ils libèrent chacun un paramètre qui reproduit exactement la même corrélation résiduelle.
 3. Non : un modèle saturé ordinaire est identifié (une solution unique). Celui-ci ne l'est pas : une infinité de solutions donnent le même ajustement.
-4. Seulement si l'on peut nommer la cause commune non mesurée qui la justifie. Sinon, c'est une manière facile de « réparer » n'importe quel modèle, qui ne se réplique pas.
+4. Il faut une justification défendable de cette dépendance résiduelle, examiner les alternatives et consigner le caractère exploratoire de l'ajout. Nommer une cause plausible ne prouve pas son existence; une validation indépendante reste utile.
 :::
 
 ## Exercices {.unnumbered}
@@ -136,7 +136,7 @@ L'onglet **Comparer** annonce des modèles équivalents : même χ² (`r v(fm(BC
 
 []{#ex-9-2}
 
-**9.2** — Dans le scénario Sommeil et humeur, pourquoi ne peut-on pas corréler l'erreur d'Activité physique avec celle d'Humeur ? Et pourquoi la corrélation entre les erreurs de Qualité du sommeil et de Concentration rendrait-elle le modèle non identifié ?
+**9.2** — Dans le scénario Sommeil et humeur, pourquoi ne peut-on pas corréler l'erreur d'Activité physique avec celle d'Humeur ? Examinez ensuite la covariance des erreurs de Qualité du sommeil et de Concentration : pourquoi sa présence avec Sommeil → Concentration ne suffit-elle pas, à elle seule, à conclure à la non-identification ? Quel rôle pourrait jouer Activité physique, sans effet direct sur Concentration dans ce modèle ?
 
 [Lire le corrigé 9.2](B-solutionnaire.qmd#sol-9-2).
 

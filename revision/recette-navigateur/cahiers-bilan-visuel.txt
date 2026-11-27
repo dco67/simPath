@@ -1,0 +1,12 @@
+Inspection visuelle locale des cahiers HTML simPath
+
+Contexte : Chromium headless 156.0.8078.79, fichiers locaux, viewport 1440 x 1100, locale fr-CA.
+
+DEMARRER.html : titre, sommaire, encadres, commandes et dictionnaire de 7 colonnes lisibles. Aucun texte tronque ni superposition observes.
+CAHIER_ENSEIGNANT.html : titre, sommaire et grille de 5 colonnes lisibles. Aucun texte tronque ni superposition observes.
+
+Mesures DOM : page scrollWidth=1440, tableaux clientWidth=scrollWidth=1000 ; polices corps 17px et tableaux 15.3px. Zero exception JavaScript pour les deux pages.
+
+Captures inspectees : DEMARRER-top.png, DEMARRER-bottom.png, DEMARRER-table-1.png, CAHIER_ENSEIGNANT-top.png, CAHIER_ENSEIGNANT-table-1.png. Captures completes egalement conservees.
+
+Aucune modification necessaire pour le format desktop controle. Cette verification ne couvre pas les telephones, autres navigateurs ni impression/PDF. Aucun livrable modifie.

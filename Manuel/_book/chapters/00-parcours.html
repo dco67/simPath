@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Mode d’emploi : une première analyse – L’analyse des chemins</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/01-diagrammes.html" rel="next">
+<link href="../index.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-832e3d7b6b94ddcc90a000f8fabe51a9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">L’analyse des chemins</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://shiny.dcstats.org/simPath/"> 
+<span class="menu-text">Ouvrir simPath</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../Manuel_simPath.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../Manuel_simPath.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/00-parcours.html">Mode d’emploi : une première analyse</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Préface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/00-parcours.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Mode d’emploi : une première analyse</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-diagrammes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Lire et dessiner un diagramme de chemins</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-estimer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Estimer un modèle et lire ses coefficients</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-ajustement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Le modèle reproduit-il les données ?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-diagnostic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Diagnostiquer : résidus, règle de traçage, indices de modification</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-effets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Effets directs, indirects et totaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-comparer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Comparer des modèles</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-omises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Ce que le modèle ne voit pas : les variables omises</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-repliquer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Répliquer l’étude : hasard, puissance et biais</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-erreurs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Termes d’erreur et erreurs corrélées</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-rapport.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">De l’analyse au rapport</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-question-protocole.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">De la question au protocole</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-donnees-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Des données aux décisions d’analyse</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-etude-reproductible.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Mener et défendre une étude reproductible</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Références</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/A-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation et aide-mémoire</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/B-solutionnaire.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Solutionnaire</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/C-scenarios.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Les scénarios de simPath</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/C2-etudes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Deux études publiées</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/D-depannage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Dépannage</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/E-glossaire.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glossaire</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul class="collapse">
+  <li><a href="#sec-parcours-besoin" id="toc-sec-parcours-besoin" class="nav-link active" data-scroll-target="#sec-parcours-besoin">Le besoin : par quels chemins le milieu familial mène-t-il à la réussite ?</a></li>
+  <li><a href="#sec-parcours-ouvrir" id="toc-sec-parcours-ouvrir" class="nav-link" data-scroll-target="#sec-parcours-ouvrir">Étape 1 — Ouvrir le scénario</a></li>
+  <li><a href="#sec-parcours-verdict" id="toc-sec-parcours-verdict" class="nav-link" data-scroll-target="#sec-parcours-verdict">Étape 2 — Le verdict d’ajustement</a></li>
+  <li><a href="#sec-parcours-residus" id="toc-sec-parcours-residus" class="nav-link" data-scroll-target="#sec-parcours-residus">Étape 3 — Où le modèle échoue-t-il ?</a></li>
+  <li><a href="#sec-parcours-ajout" id="toc-sec-parcours-ajout" class="nav-link" data-scroll-target="#sec-parcours-ajout">Étape 4 — Ajouter la flèche et réévaluer</a></li>
+  <li><a href="#sec-parcours-conclure" id="toc-sec-parcours-conclure" class="nav-link" data-scroll-target="#sec-parcours-conclure">Étape 5 — Conclure sans dépasser les données</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-parcours" class="quarto-section-identifier">Mode d’emploi : une première analyse</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Ce manuel s’utilise avec <a href="https://shiny.dcstats.org/simPath/">l’application simPath</a>. Ouvrez le <a href="https://dcstats.org/simPath/">manuel en ligne</a> dans un autre onglet et placez les deux fenêtres côte à côte si l’écran le permet. Aucun code n’est à saisir.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Ce que vous saurez faire à la fin de ce parcours">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Ce que vous saurez faire à la fin de ce parcours
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Dessiner un modèle de chemins dans simPath et en obtenir l’estimation.</li>
+<li>Lire un verdict d’ajustement et repérer, dans les résidus, où le modèle échoue.</li>
+<li>Améliorer un modèle d’une flèche justifiée, puis constater l’amélioration.</li>
+<li>Formuler une conclusion prudente, sans confondre « bien ajusté » et « vrai ».</li>
+</ul>
+</div>
+</div>
+<section id="sec-parcours-besoin" class="level2">
+<h2 class="anchored" data-anchor-id="sec-parcours-besoin">Le besoin : par quels chemins le milieu familial mène-t-il à la réussite ?</h2>
+<p>Un scénario synthétique représente une enquête auprès de 400 élèves du secondaire, avec cinq variables : le <strong>statut socio-économique</strong> de la famille (SSE), le <strong>soutien parental</strong> perçu, la <strong>motivation</strong> scolaire, l’<strong>effort</strong> (heures d’étude) et la <strong>réussite</strong> (moyenne générale). Une équipe propose une explication simple : le milieu familial (SSE et soutien) nourrit la motivation, la motivation entraîne l’effort, et l’effort produit la réussite. Autrement dit, le milieu familial n’agirait sur la réussite <strong>que</strong> par cette chaîne.</p>
+<p>Notre tâche : dire si les données soutiennent cette explication et, sinon, ce qui lui manque. Prévoyez 45 à 60 minutes.</p>
+</section>
+<section id="sec-parcours-ouvrir" class="level2">
+<h2 class="anchored" data-anchor-id="sec-parcours-ouvrir">Étape 1 — Ouvrir le scénario</h2>
+<p>Ouvrez simPath. L’onglet <strong>Introduction</strong> résume la démarche; passez à <strong>Construire et évaluer</strong> et gardez l’origine <strong>Scénarios pédagogiques</strong>. Le scénario <strong>Réussite scolaire</strong> est déjà choisi, avec N = 400 et la graine 2026 : gardez ces réglages pour retrouver les nombres du manuel.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Reproduire le tirage et les calculs">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reproduire le tirage et les calculs
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Après modification de N ou de la graine, <strong>Appliquer N et graine</strong> génère les données correspondant exactement à ces réglages. <strong>Tirer un nouvel échantillon</strong> choisit au contraire une nouvelle graine, qui est affichée et enregistrée. Le bootstrap et les réplications ont chacun une graine distincte. Un bandeau signale les réglages non appliqués; un résultat devenu périmé doit être recalculé avant d’être cité.</p>
+</div>
+</div>
+<p>Le diagramme reprend l’explication de l’équipe : quatre flèches, de SSE et Soutien vers Motivation, puis de Motivation vers Effort et d’Effort vers Réussite. Chaque flèche porte un <strong>coefficient standardisé</strong> (β). L’arc gris pointillé entre SSE et Soutien rappelle que ces deux variables, qui ne reçoivent aucune flèche, sont simplement corrélées (r = 0,27). Les petits cercles sont les <strong>termes d’erreur</strong> : tout ce qui influence une variable sans figurer dans le modèle. Les chapitres 1 et 2 détaillent cette lecture.</p>
+<p>Sous le diagramme, les résultats sont rangés dans une série d’onglets : <strong>Données</strong> (statistiques descriptives et corrélations observées), <strong>Ajustement et coefficients</strong>, <strong>Résidus et pistes</strong>, <strong>Décomposition</strong>, <strong>Missions</strong> et <strong>Historique</strong>. Le diagramme reste ainsi à l’écran pendant que vous passez d’un groupe de résultats à l’autre, et chaque modification du modèle se répercute aussitôt dans l’onglet ouvert.</p>
+<div class="callout callout-style-default callout-important callout-titled" title="Avant de regarder les indices">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Avant de regarder les indices
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Écrivez votre prédiction : quelle association le modèle de départ devrait-il expliquer le moins bien, et pourquoi ? Consignez aussi votre hypothèse sur les voies directes du milieu familial. Après lecture des résultats, séparez ce que vous aviez prévu de ce que les diagnostics vous ont appris. Le parcours qui suit illustre une exploration guidée; il ne transforme pas ces ajouts en hypothèses préspécifiées.</p>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-modele-depart" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="SSE et Soutien prédisent Motivation, qui prédit Effort, qui prédit Réussite; SSE et Soutien covarient.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-modele-depart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="00-parcours_files/figure-html/fig-modele-depart-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:92.0%" alt="SSE et Soutien prédisent Motivation, qui prédit Effort, qui prédit Réussite; SSE et Soutien covarient.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modele-depart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Le modèle de départ : chaque variable endogène possède son équation. L’arc entre SSE et Soutien représente une covariance libre.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-parcours-verdict" class="level2">
+<h2 class="anchored" data-anchor-id="sec-parcours-verdict">Étape 2 — Le verdict d’ajustement</h2>
+<p>L’onglet <strong>Ajustement et coefficients</strong>, ouvert par défaut, donne à gauche l’<strong>Ajustement global</strong>. Le modèle de l’équipe obtient χ²(5) = 51,0, p &lt; 0,001 ; CFI = 0,894 ; RMSEA = 0,152 ; SRMR = 0,070. L’application conclut : <em>le modèle reproduit mal les corrélations observées</em>.</p>
+<p>Que veut dire « reproduire » ? Un modèle de chemins fait des <strong>prédictions</strong> sur les corrélations : si la réussite ne dépend que de l’effort, alors la corrélation entre SSE et réussite doit être faible, puisqu’elle ne passe que par une longue chaîne de coefficients modestes. Le χ² évalue l’écart entre les moments observés et ceux que le modèle reproduit. Sous les hypothèses du test, un écart au moins aussi grand serait peu probable si les restrictions étaient exactes dans la population (chapitre 3).</p>
+</section>
+<section id="sec-parcours-residus" class="level2">
+<h2 class="anchored" data-anchor-id="sec-parcours-residus">Étape 3 — Où le modèle échoue-t-il ?</h2>
+<p>Ouvrez l’onglet <strong>Résidus et pistes</strong>. Le tableau des résidus affiche, pour chaque paire, <em>corrélation observée − corrélation reproduite</em> sous la diagonale, et la version standardisée de ce résidu (<em>z</em>, en italique) au-dessus. Une case orange vif signale une corrélation que le modèle sous-estime.</p>
+<p>Le plus grand résidu concerne <strong>SSE et Réussite</strong> : 0,25. Le modèle reproduit une corrélation de 0,09 là où les données en montrent 0,33. Le milieu familial est donc beaucoup plus lié à la réussite que ne le permet la seule chaîne motivation → effort. Juste à côté, le tableau <strong>Pistes d’amélioration</strong> propose les flèches qui feraient le plus baisser le χ² : en tête, <strong>Statut socio-économique → Réussite</strong> (baisse estimée de 38,8), puis Motivation → Réussite (18,7).</p>
+<p>Ces deux sources pointent dans la même direction. Mais une flèche ne s’ajoute pas parce qu’un indice la réclame : il faut qu’elle ait un sens. Ici, c’est le cas : un milieu aisé procure des ressources (livres, tutorat, conditions d’étude) qui peuvent favoriser la réussite autrement que par la motivation.</p>
+</section>
+<section id="sec-parcours-ajout" class="level2">
+<h2 class="anchored" data-anchor-id="sec-parcours-ajout">Étape 4 — Ajouter la flèche et réévaluer</h2>
+<p>Dans le diagramme, <strong>cliquez sur la boîte Statut socio-économique, puis sur la boîte Réussite</strong>. La flèche apparaît; tout se recalcule.</p>
+<p>L’ajustement devient χ²(4) = 10,5, p = 0,033 ; CFI = 0,985 ; RMSEA = 0,064 ; SRMR = 0,026. Le χ² a chuté de 40,5 pour un seul degré de liberté; le verdict passe à <em>ajustement mitigé</em> : CFI et SRMR sont bons, le RMSEA (0,064) dépasse légèrement le repère de 0,06. Le nouveau chemin vaut β = 0,26 et la part de variance expliquée de la réussite passe de 0,29 à 0,37.</p>
+<p>L’onglet <strong>Missions</strong> vient de cocher deux défis (son compteur l’indique dans le titre de l’onglet), et l’onglet <strong>Historique</strong> garde la trace du changement. Le bouton <strong>Annuler la dernière modification</strong> permet de revenir sur les changements du graphe. Le journal sert à expliquer la démarche, et non à choisir après coup le résultat le plus favorable.</p>
+</section>
+<section id="sec-parcours-conclure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-parcours-conclure">Étape 5 — Conclure sans dépasser les données</h2>
+<p>Une conclusion raisonnable : « L’explication par la seule chaîne motivation → effort est contredite par les données (χ²(5) = 51,0, p &lt; 0,001). Un lien direct du statut socio-économique à la réussite (β = 0,26) rétablit un ajustement acceptable. L’effet du milieu familial est donc en partie indépendant de la motivation et de l’effort <em>mesurés ici</em>. »</p>
+<p>Remarquez les précautions : « contredite » plutôt que « fausse », « acceptable » plutôt que « vrai », « mesurés ici » parce qu’un chemin direct résume tout ce que le modèle ne détaille pas. Le modèle corrigé reste une hypothèse. D’ailleurs, les indices de modification proposent encore une flèche (Motivation → Réussite) : faut-il l’ajouter ? Le chapitre 4 discute ce choix, et l’onglet <strong>La vérité</strong> (chapitre 10) permet, une fois votre décision prise, de voir le modèle qui a réellement produit ces données.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pour la suite">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Pour la suite
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Le <strong>chapitre 1</strong> fixe le vocabulaire des diagrammes; les <strong>chapitres 2 à 4</strong> détaillent ce que vous venez de faire : estimer, juger l’ajustement, diagnostiquer.</li>
+<li>Les <strong>chapitres 5 à 8</strong> élargissent : effets indirects, comparaison de modèles, variables oubliées, réplication de l’étude.</li>
+<li>Le <strong>chapitre 9</strong> introduit le mode avancé (erreurs corrélées), le <strong>chapitre 10</strong> la rédaction d’un rapport.</li>
+<li>Les annexes décrivent les scénarios simulés et les deux exemples publiés (Schumacker et Lomax, Keith), reproduits à partir de leurs matrices. Les limites de cette reconstruction sont explicitées.</li>
+<li>Trois modules pratiques prolongent le parcours : question et protocole, données et décisions, puis étude reproductible.</li>
+</ul>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-apa_jars_sem" class="csl-entry" role="listitem">
+American Psychological Association. 2024. <em>Reporting Standards for Studies Using Structural Equation Modeling</em>. <a href="https://apastyle.apa.org/jars/quant-table-7.pdf">https://apastyle.apa.org/jars/quant-table-7.pdf</a>.
+</div>
+<div id="ref-bollen1989" class="csl-entry" role="listitem">
+Bollen, Kenneth A. 1989. <em>Structural Equations with Latent Variables</em>. Wiley. <a href="https://doi.org/10.1002/9781118619179">https://doi.org/10.1002/9781118619179</a>.
+</div>
+<div id="ref-duncan1966" class="csl-entry" role="listitem">
+Duncan, Otis Dudley. 1966. <span>«&nbsp;Path Analysis: Sociological Examples&nbsp;»</span>. <em>American Journal of Sociology</em> 72 (1): 1‑16. <a href="https://doi.org/10.1086/224256">https://doi.org/10.1086/224256</a>.
+</div>
+<div id="ref-hu1999" class="csl-entry" role="listitem">
+Hu, Li-tze, et Peter M. Bentler. 1999. <span>«&nbsp;Cutoff Criteria for Fit Indexes in Covariance Structure Analysis: Conventional Criteria Versus New Alternatives&nbsp;»</span>. <em>Structural Equation Modeling</em> 6 (1): 1‑55. <a href="https://doi.org/10.1080/10705519909540118">https://doi.org/10.1080/10705519909540118</a>.
+</div>
+<div id="ref-kline2023" class="csl-entry" role="listitem">
+Kline, Rex B. 2023. <em>Principles and Practice of Structural Equation Modeling</em>. 5ᵉ éd. Guilford Press.
+</div>
+<div id="ref-lavaan_estimation" class="csl-entry" role="listitem">
+<span class="nocase">lavaan project</span>. 2026. <em>Estimators and more</em>. <a href="https://lavaan.ugent.be/tutorial/est.html">https://lavaan.ugent.be/tutorial/est.html</a>.
+</div>
+<div id="ref-agrema2021" class="csl-entry" role="listitem">
+<span class="nocase">Lee, Hopin, Aidan G. Cashin, Sarah E. Lamb, et al.</span> 2021. <span>«&nbsp;A Guideline for Reporting Mediation Analyses of Randomized Trials and Observational Studies: The AGReMA Statement&nbsp;»</span>. <em>JAMA</em> 326 (11): 1045‑56. <a href="https://doi.org/10.1001/jama.2021.14075">https://doi.org/10.1001/jama.2021.14075</a>.
+</div>
+<div id="ref-maccallum1992" class="csl-entry" role="listitem">
+MacCallum, Robert C., Mary Roznowski, et Lawrence B. Necowitz. 1992. <span>«&nbsp;Model Modifications in Covariance Structure Analysis: The Problem of Capitalization on Chance&nbsp;»</span>. <em>Psychological Bulletin</em> 111 (3): 490‑504. <a href="https://doi.org/10.1037/0033-2909.111.3.490">https://doi.org/10.1037/0033-2909.111.3.490</a>.
+</div>
+<div id="ref-maccallum1993" class="csl-entry" role="listitem">
+MacCallum, Robert C., Duane T. Wegener, Bert N. Uchino, et Leandre R. Fabrigar. 1993. <span>«&nbsp;The Problem of Equivalent Models in Applications of Covariance Structure Analysis&nbsp;»</span>. <em>Psychological Bulletin</em> 114 (1): 185‑99. <a href="https://doi.org/10.1037/0033-2909.114.1.185">https://doi.org/10.1037/0033-2909.114.1.185</a>.
+</div>
+<div id="ref-maxwell2007" class="csl-entry" role="listitem">
+Maxwell, Scott E., et David A. Cole. 2007. <span>«&nbsp;Bias in Cross-Sectional Analyses of Longitudinal Mediation&nbsp;»</span>. <em>Psychological Methods</em> 12 (1): 23‑44. <a href="https://doi.org/10.1037/1082-989X.12.1.23">https://doi.org/10.1037/1082-989X.12.1.23</a>.
+</div>
+<div id="ref-morris2019" class="csl-entry" role="listitem">
+Morris, Tim P., Ian R. White, et Michael J. Crowther. 2019. <span>«&nbsp;Using simulation studies to evaluate statistical methods&nbsp;»</span>. <em>Statistics in Medicine</em> 38: 2074‑102. <a href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a>.
+</div>
+<div id="ref-pearl2009" class="csl-entry" role="listitem">
+Pearl, Judea. 2009. <em>Causality: Models, Reasoning, and Inference</em>. 2ᵉ éd. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511803161">https://doi.org/10.1017/CBO9780511803161</a>.
+</div>
+<div id="ref-preacher2008" class="csl-entry" role="listitem">
+Preacher, Kristopher J., et Andrew F. Hayes. 2008. <span>«&nbsp;Asymptotic and Resampling Strategies for Assessing and Comparing Indirect Effects in Multiple Mediator Models&nbsp;»</span>. <em>Behavior Research Methods</em> 40 (3): 879‑91. <a href="https://doi.org/10.3758/BRM.40.3.879">https://doi.org/10.3758/BRM.40.3.879</a>.
+</div>
+<div id="ref-rosseel2012" class="csl-entry" role="listitem">
+Rosseel, Yves. 2012. <span>«&nbsp;lavaan: An R Package for Structural Equation Modeling&nbsp;»</span>. <em>Journal of Statistical Software</em> 48 (2): 1‑36. <a href="https://doi.org/10.18637/jss.v048.i02">https://doi.org/10.18637/jss.v048.i02</a>.
+</div>
+<div id="ref-shrout2002" class="csl-entry" role="listitem">
+Shrout, Patrick E., et Niall Bolger. 2002. <span>«&nbsp;Mediation in Experimental and Nonexperimental Studies: New Procedures and Recommendations&nbsp;»</span>. <em>Psychological Methods</em> 7 (4): 422‑45. <a href="https://doi.org/10.1037/1082-989X.7.4.422">https://doi.org/10.1037/1082-989X.7.4.422</a>.
+</div>
+<div id="ref-wright1934" class="csl-entry" role="listitem">
+Wright, Sewall. 1934. <span>«&nbsp;The Method of Path Coefficients&nbsp;»</span>. <em>The Annals of Mathematical Statistics</em> 5 (3): 161‑215. <a href="https://doi.org/10.1214/aoms/1177732676">https://doi.org/10.1214/aoms/1177732676</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/dcstats\.org\/simPath\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../index.html" class="pagination-link" aria-label="Préface">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Préface</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/01-diagrammes.html" class="pagination-link" aria-label="Lire et dessiner un diagramme de chemins">
+        <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Lire et dessiner un diagramme de chemins</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

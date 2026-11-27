@@ -43,7 +43,7 @@ Dans simPath, deux étapes supplémentaires sont possibles parce que les donnée
 Kline [-@kline2023] et la plupart des revues recommandent de rapporter au minimum :
 
 - le **modèle initial**, dessiné, avec sa justification théorique;
-- les **données** : taille d'échantillon, variables, traitement des valeurs manquantes; idéalement la matrice de corrélations, qui permet à n'importe qui de réestimer le modèle;
+- les **données** : taille d'échantillon, variables, traitement des valeurs manquantes; les moyennes, écarts-types, covariances ou corrélations et N pour les analyses de moments; les données ou un générateur et les options pour la reproduction complète lorsque le partage est autorisé;
 - la **méthode d'estimation** (ici, maximum de vraisemblance) et le logiciel;
 - l'**ajustement** : χ² avec ddl et valeur p, CFI, RMSEA avec son intervalle de confiance, SRMR;
 - **toutes les modifications** apportées au modèle initial, dans l'ordre, avec leur justification, et en précisant qu'elles ont été guidées par les données;
@@ -56,15 +56,15 @@ Kline [-@kline2023] et la plupart des revues recommandent de rapporter au minimu
 L'onglet **Rapport** assemble, pour le modèle affiché, huit sections qui suivent la démarche de ce chapitre : **Données** (statistiques descriptives et corrélations), **Modèle** (diagramme, variables exogènes et endogènes, type de modèle selon Kline, calcul des degrés de liberté), **Démarche** (le journal de vos modifications), **Ajustement** (indices, repères et verdict), **Coefficients** (b, erreur-type, *z*, *p*, β, R² et variances d'erreur), **Diagnostic** (les plus grands résidus et les indices de modification supérieurs à 3,84), **Effets** (si vous les avez calculés pour ce modèle) et **Modèles comparés**. Suivent les missions réussies et des réserves d'interprétation. Le bouton **Télécharger le rapport (HTML)** l'enregistre; il s'ouvre dans un navigateur et s'imprime. Ce rapport est une **base** : il ne connaît ni votre justification théorique ni les modèles équivalents que vous avez écartés, et des sections marquées « À compléter » vous le rappellent.
 :::
 
-![L'onglet **Rapport** pour le modèle final du scénario Réussite scolaire.](../images/app/ch10_rapport.png){#fig-app-ch10-rapport width=100%}
+::: {.callout-note title="Rapport, données et dossier reproductible"}
+**Télécharger le rapport (HTML)** produit une présentation des résultats courants. **Télécharger le dossier reproductible (ZIP)** ajoute les éléments de reprise et le script. Le **Journal des décisions** permet d'écrire les justifications que l'historique automatique des actions ne connaît pas. Un résultat de bootstrap ou de réplication périmé doit être recalculé; il ne fait pas partie des résultats courants du rapport. **Restaurer le dossier** recharge les données et réglages, puis permet leur réanalyse.
+:::
 
 ## La vérité, et pourquoi elle n'existe pas ailleurs {#sec-ch10-verite}
 
 L'onglet **La vérité** montre, une fois la case cochée, le modèle qui a produit les données superposé au vôtre : flèches présentes dans les deux (vert), superflues (orange tireté), manquantes (rouge pointillé), avec un tableau comparant le vrai β et le β estimé.
 
-![L'onglet **La vérité** pour le modèle final du scénario Réussite scolaire : les six flèches sont justes; les β estimés s'écartent des vrais β du seul fait du hasard d'échantillonnage.](../images/app/ch10_verite.png){#fig-app-ch10-verite width=100%}
-
-C'est un outil d'**apprentissage** : il permet de vérifier si votre démarche — résidus, indices, théorie — vous a menés au bon endroit, et de voir les erreurs typiques (une flèche superflue coûte peu en ajustement; une flèche manquante biaise les autres). Dans une vraie recherche, cet onglet n'existe pas. Même un modèle identique au vrai modèle ne pourrait être distingué de ses modèles équivalents. C'est pourquoi le rapport parle de modèle **compatible** avec les données, jamais de modèle **démontré**.
+C'est un outil d'**apprentissage** : il permet de vérifier si votre démarche — résidus, indices, théorie — vous a menés au bon endroit, et de voir les erreurs typiques (une flèche superflue peut consommer de la précision; une flèche omise peut déplacer d'autres coefficients). Dans une vraie recherche, cet onglet n'existe pas. Même un modèle identique au vrai modèle ne pourrait être distingué de ses modèles équivalents. C'est pourquoi le rapport parle de modèle **compatible** avec les données, jamais de modèle **démontré**.
 
 ## Atelier guidé 10 — Une analyse complète : le stress au travail {#sec-atelier-10}
 
@@ -86,14 +86,14 @@ Dans **Effets indirects**, l'autonomie réduit l'intention de quitter directemen
 
 ### Rédiger
 
-> Le modèle initial, où la charge de travail et l'autonomie n'agissaient sur l'intention de quitter que par le stress et l'épuisement, s'ajustait de façon mitigée (`r chi(TD)`, CFI = `r v(fm(TD, "cfi"), 3)`, RMSEA = `r v(fm(TD, "rmsea"), 3)`, SRMR = `r v(fm(TD, "srmr"), 3)`). À la suite de l'indice de modification, et parce qu'un tel effet est théoriquement plausible, nous avons ajouté un effet direct de l'autonomie sur l'intention de quitter. Ce modèle s'ajuste bien (`r chi(TV)`, `r pe(fm(TV, "pvalue"))`, CFI = `r v(fm(TV, "cfi"), 3)`, RMSEA = `r v(fm(TV, "rmsea"), 3)`, SRMR = `r v(fm(TV, "srmr"), 3)`) et explique `r pct(TV$r2[["Quitter"]])` de la variance de l'intention de quitter. L'autonomie réduit l'intention de quitter directement (β = `r v(aq$direct)`) et indirectement par le stress et l'épuisement (effet indirect = `r v(aq$indirect)`, IC bootstrap à 95 % [`r v(aq$ind_lo)` ; `r v(aq$ind_hi)`]); la charge de travail n'agit qu'indirectement (`r v(cq$total)`). Cette modification ayant été guidée par les données, elle demande confirmation sur un autre échantillon. Les données étant transversales, l'ordre causal repose sur la théorie; des modèles équivalents, par exemple un modèle où la charge de travail réduirait l'autonomie au lieu d'en être simplement corrélée, ne peuvent être exclus statistiquement.
+> Le modèle initial, où la charge de travail et l'autonomie n'agissaient sur l'intention de quitter que par le stress et l'épuisement, s'ajustait de façon mitigée (`r chi(TD)`, CFI = `r v(fm(TD, "cfi"), 3)`, RMSEA = `r v(fm(TD, "rmsea"), 3)`, SRMR = `r v(fm(TD, "srmr"), 3)`). À la suite de l'indice de modification, et parce qu'un tel effet est théoriquement plausible, nous avons ajouté un effet direct de l'autonomie sur l'intention de quitter. Ce modèle s'ajuste bien (`r chi(TV)`, `r pe(fm(TV, "pvalue"))`, CFI = `r v(fm(TV, "cfi"), 3)`, RMSEA = `r v(fm(TV, "rmsea"), 3)`, SRMR = `r v(fm(TV, "srmr"), 3)`) et explique `r pct(TV$r2[["Quitter"]])` de la variance de l'intention de quitter. Selon ce modèle, l'autonomie est associée à une intention de quitter moindre, par une composante directe (β = `r v(aq$direct)`) et indirectement par le stress et l'épuisement (effet indirect = `r v(aq$indirect)`, IC bootstrap à 95 % [`r v(aq$ind_lo)` ; `r v(aq$ind_hi)`]); la relation entre charge et intention de quitter est représentée uniquement par des chemins indirects (`r v(cq$total)`). Cette modification ayant été guidée par les données, elle demande confirmation sur un autre échantillon. Les données étant transversales, l'ordre causal repose sur la théorie; des modèles équivalents, par exemple un modèle où la charge de travail réduirait l'autonomie au lieu d'en être simplement corrélée, ne peuvent être exclus statistiquement.
 
 ### Activité de transfert
 
 Ouvrez l'onglet **La vérité** et cochez la case. Votre modèle final retrouve-t-il le modèle qui a généré les données ? Puis ouvrez l'onglet **Rapport** : quelles informations du paragraphe ci-dessus manquent au rapport automatique ?
 
 ::: {.callout-tip title="Réponse" collapse="true"}
-Le modèle final coïncide avec le vrai modèle : les cinq flèches sont vertes, et la mission 4 du scénario est cochée. Les β estimés diffèrent un peu des vrais β (par exemple `r v(beta(TV, "Autonomie", "Quitter"))` au lieu de −0,20) du seul fait du hasard d'échantillonnage. Le rapport automatique ne contient ni le modèle initial, ni la justification de la flèche ajoutée, ni les effets indirects et leurs intervalles, ni la mention des modèles équivalents : il faut les ajouter.
+Le modèle final coïncide avec le vrai modèle : les cinq flèches sont vertes, et la mission 4 du scénario est cochée. Les β estimés diffèrent un peu des vrais β (par exemple `r v(beta(TV, "Autonomie", "Quitter"))` au lieu de −0,20) du seul fait du hasard d'échantillonnage. Le rapport contient le journal des modifications et, lorsqu'ils ont été calculés pour le modèle et les données actuels, les effets et leurs intervalles. Il faut compléter la justification scientifique, le protocole, la façon dont les données ont été obtenues, les modèles concurrents réellement envisagés et la discussion des limites. Vérifiez la présence du modèle initial et de ses résultats dans le dossier de reproduction.
 :::
 
 ::: {.callout-important title="À retenir"}
@@ -111,10 +111,10 @@ Le modèle final coïncide avec le vrai modèle : les cinq flèches sont vertes,
 4. Pourquoi le rapport automatique ne suffit-il pas ?
 
 ::: {.callout-tip title="Réponses" collapse="true"}
-1. Parce qu'un modèle de chemins ne dépend que d'elle (et de N) : tout lecteur peut réestimer le modèle et des modèles concurrents.
+1. Elle permet certaines réestimations fondées sur les moments sous des hypothèses et conventions identiques. Les unités originales exigent aussi les écarts-types; les moyennes, données manquantes, inférences robustes et bootstrap demandent d'autres informations.
 2. Comme un modèle exploratoire : présenter le modèle initial, chaque modification et sa justification, et appeler à une réplication.
-3. Peu : une flèche superflue consomme un ddl et ajoute un peu d'imprécision, sans biaiser les autres coefficients. Une flèche manquante est plus grave.
-4. Parce qu'il ignore la théorie, l'histoire des modifications, les effets indirects et les modèles équivalents, qui font l'essentiel de l'interprétation.
+3. Dans un modèle correctement spécifié, libérer un coefficient véritablement nul peut surtout réduire la précision. Mais on ne juge pas une variable de contrôle sur sa valeur p : ajuster un collider ou une conséquence de l'exposition peut changer la quantité estimée et introduire un biais causal. Il faut examiner le rôle du chemin, les restrictions complètes et l'effet visé.
+4. Il rassemble des sorties et un historique, mais ne connaît pas le protocole, les arguments scientifiques, les décisions prises hors de l'application ni les limites de la conclusion. Les calculs périmés doivent être refaits avant export.
 :::
 
 ## Exercices {.unnumbered}

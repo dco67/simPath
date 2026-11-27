@@ -47,3 +47,10 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Fichiers de travail générés par Quarto
+Manuel/.quarto/
+Manuel/_reference.rds
+Manuel/_reference-smoke.rds
+Manuel/Manuel_simPath.tex
+Manuel/index.tex

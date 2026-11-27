@@ -1,0 +1,47 @@
+[
+  {
+    "page": "chapters/00-parcours.html",
+    "src": "00-parcours_files/figure-html/fig-modele-depart-1.png",
+    "alt": "SSE et Soutien prédisent Motivation, qui prédit Effort, qui prédit Réussite; SSE et Soutien covarient."
+  },
+  {
+    "page": "chapters/03-ajustement.html",
+    "src": "03-ajustement_files/figure-html/fig-chi2-1.png",
+    "alt": "Densité du chi carré sous le modèle : la zone à droite de la statistique observée représente la valeur p."
+  },
+  {
+    "page": "chapters/03-ajustement.html",
+    "src": "03-ajustement_files/figure-html/fig-saturation-deux-sens-1.png",
+    "alt": "À gauche X précède M et Y; à droite Y précède M et X. Chaque graphe contient trois flèches."
+  },
+  {
+    "page": "chapters/04-diagnostic.html",
+    "src": "04-diagnostic_files/figure-html/fig-decomp-1.png",
+    "alt": "Barres de contributions directes, indirectes et non causales et du résidu, avant et après ajout du chemin SSE vers Réussite."
+  },
+  {
+    "page": "chapters/05-effets.html",
+    "src": "05-effets_files/figure-html/fig-annulation-effets-1.png",
+    "alt": "X prédit M avec 0,60, M prédit Y avec 0,50, et X prédit directement Y avec −0,30."
+  },
+  {
+    "page": "chapters/07-omises.html",
+    "src": "07-omises_files/figure-html/fig-omises-1.png",
+    "alt": "Trois paires de barres comparent les coefficients avec toutes les variables et après omission d'une variable; l'omission change la relation représentée."
+  },
+  {
+    "page": "chapters/07-omises.html",
+    "src": "07-omises_files/figure-html/fig-collider-1.png",
+    "alt": "Deux flèches, de X vers Z et de Y vers Z; aucun lien entre X et Y."
+  },
+  {
+    "page": "chapters/08-repliquer.html",
+    "src": "08-repliquer_files/figure-html/fig-puissance-1.png",
+    "alt": "Trois courbes du taux de rejet global selon N, pour deux modèles auxquels manquent des chemins et pour le modèle générateur."
+  },
+  {
+    "page": "chapters/08-repliquer.html",
+    "src": "08-repliquer_files/figure-html/fig-biais-1.png",
+    "alt": "Deux histogrammes pour N égal à cent et à deux mille; le second est plus étroit mais reste décalé par rapport à l'effet direct de 0,40 du générateur."
+  }
+]

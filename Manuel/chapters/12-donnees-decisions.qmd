@@ -1,0 +1,67 @@
+# Des données aux décisions d'analyse {#sec-donnees-decisions}
+
+Les scénarios pédagogiques simplifient volontairement le monde : le générateur est connu, les variables sont continues et les règles sont contrôlées. Ce module prépare le transfert à des données dont le processus générateur est inconnu. Il ne s'agit plus de retrouver une vérité cachée, mais de vérifier que les calculs correspondent à la question et au plan d'étude.
+
+::: {.callout-note title="Production attendue"}
+Un journal d'analyse qui relie chaque décision aux données et au protocole : codage, exclusions, traitement des manquants, estimateur, diagnostics et sensibilités. Utilisez `materiel_recherche/etudiant/journal-decisions.csv`.
+:::
+
+## Importer sans perdre le sens des variables
+
+Dans simPath, choisissez **Mes données (CSV)**, réglez séparateur et symbole décimal, puis **Importer les données**. Le graphe doit être construit pour ces variables. Les onglets fondés sur un générateur connu, comme La vérité et les missions des scénarios, n'apportent pas de réponse sur vos données. Les données du projet accompagnent ce module; elles sont synthétiques, mais l'étudiant ne consulte pas le générateur pendant l'exercice.
+
+Une ligne représente une unité d'observation et une colonne une variable. Ne placez pas un identifiant numérique parmi les prédicteurs. Conservez un dictionnaire : définition, unités, sens de l'échelle, codes de valeurs manquantes, transformations et moment de mesure. Une corrélation négative peut être normale ou révéler un score inversé mal codé; le logiciel ne peut pas le décider à votre place.
+
+Vérifiez les dimensions, les types, les plages, les valeurs manquantes, les doublons et les distributions. Une variable codée 1–5 peut être une catégorie ordonnée, pas une mesure continue. Les modèles décrits ici traitent des variables observées continues; ni ML ni MLR ne transforment automatiquement un résultat binaire ou un comptage en variable continue appropriée.
+
+## Décrire avant d'estimer
+
+Regardez les statistiques descriptives et les graphiques simples : distributions marginales, nuages de points des relations centrales, valeurs atypiques et éventuelle courbure. Examinez aussi la colinéarité. Des coefficients instables et des IC très larges peuvent signaler que les données distinguent mal deux prédicteurs proches.
+
+La suppression d'une observation exige une règle défendable, par exemple une erreur documentée. « Elle rend mon résultat significatif » n'en est pas une. Si une observation influence fortement une conclusion, montrez la sensibilité avec et sans elle lorsque cette analyse est justifiée, en conservant l'analyse principale annoncée.
+
+## ML et MLR : quelle différence ?
+
+Pour les variables continues, simPath propose **ML** et **MLR**. ML utilise les conventions classiques de maximum de vraisemblance. MLR fournit des erreurs-types et une statistique de test robustes à certaines déviations de normalité; il ne corrige pas une relation non linéaire, une variable omise, une sélection ou une dépendance ignorée [@lavaan_estimation]. Les observations indépendantes et la spécification du modèle restent essentielles.
+
+Avec des tests corrigés, on n'effectue pas manuellement une différence des deux χ² robustes. La comparaison doit employer la procédure compatible avec les ajustements et l'estimateur. L'application conserve ces options dans les ajustements et peut refuser un test automatique si les conditions ne sont pas établies.
+
+Le nombre de groupes, l'imbrication des observations, les mesures répétées ou une variable ordinale peuvent nécessiter d'autres modèles. Consignez alors ce que simPath permet de vérifier pédagogiquement et poursuivez l'analyse dans un logiciel adapté; ne contournez pas cette limite par un simple changement d'étiquette.
+
+## Données manquantes : ce que supposent les options
+
+La **suppression des cas incomplets** estime le modèle sur les lignes complètes pour les variables retenues. Notez le nombre et le profil des cas exclus. Une différence entre modèles estimés sur des sous-échantillons différents ne s'interprète pas comme le seul effet d'une flèche retirée.
+
+Le **FIML** utilise les informations disponibles de chaque observation dans la vraisemblance. Son interprétation repose notamment sur une hypothèse de données manquantes au hasard conditionnellement aux informations du modèle (*MAR*), avec une spécification adéquate. FIML n'impute pas une seule valeur définitive et ne rend pas un mécanisme MNAR inoffensif. Une variable auxiliaire utile peut renforcer la plausibilité de MAR, mais son rôle et sa modélisation doivent être explicités.
+
+Comparez les résultats de l'analyse principale à des sensibilités pertinentes, sans considérer l'accord comme preuve de MAR. Expliquez quelles hypothèses les différentes analyses partagent. Pour une recherche réelle, les raisons de non-réponse et le protocole de collecte apportent des informations que la matrice seule ne contient pas.
+
+## Vérifier le résultat avant de lire les p
+
+Une analyse peut converger et être néanmoins problématique. Vérifiez identification, solution admissible, variances, erreurs-types, avertissements et diagnostics. Un nombre de ddl non négatif ne prouve pas à lui seul l'identification. Un modèle de covariance résiduelle doit être évalué dans son ensemble; le chapitre 9 montre pourquoi un *bow* ne suffit pas à classer tous les modèles.
+
+Lisez ensuite les coefficients dans leurs unités, les IC, le R² et l'ajustement global. Dans un modèle saturé, le test global ne fournit aucune information de validation. Les effets peuvent toujours être étudiés s'ils sont identifiés; on doit alors être particulièrement clair sur les hypothèses extérieures à l'ajustement.
+
+## Comparer des analyses de sensibilité
+
+Une analyse de sensibilité répond à une question précise : la conclusion dépend-elle d'une exclusion, d'une hypothèse sur les manquants, d'un chemin contestable ou du choix d'inférence ? Elle ne consiste pas à multiplier les analyses puis choisir celle qui convient.
+
+| Analyse | Question posée | Information à conserver |
+|:--|:--|:--|
+| ML / MLR | L'inférence est-elle sensible à cette convention d'erreur-type et de test ? | Estimateur, type d'IC et statistiques correctement nommées |
+| Cas complets / FIML | Les estimations changent-elles selon l'information utilisée et les hypothèses ? | N utilisable, manquants par variable, différences de population analysée |
+| Modèle initial / modifié | Quelle restriction a été relâchée et pourquoi ? | Date, diagnostic, justification, test compatible |
+| Choix de covariables | Quelle quantité vise chaque ensemble d'ajustement ? | Rôle causal, temporalité, effet total ou direct |
+| Analyse / validation | Une décision fixée se retrouve-t-elle sur des données indépendantes ? | Modèle figé, échantillon indépendant, toutes les divergences |
+
+### Atelier 12 — Les données du projet
+
+Importez uniquement `developpement.csv`. Complétez le dictionnaire avec les unités et les moments, puis produisez un tableau des manquants. Estimez votre modèle initial sous la méthode prévue. Faites une analyse de sensibilité annoncée; expliquez ce qui change dans l'estimation et dans l'incertitude. N'ouvrez pas `validation.csv` pour choisir une nouvelle flèche.
+
+::: {.callout-tip title="Éléments de corrigé" collapse="true"}
+Il n'existe pas de résultat p imposé. Le travail doit décrire les cas utilisables, éviter de traiter un score continu comme un comptage, signaler les manquants et justifier l'option retenue. Une différence cas complets/FIML peut refléter le sous-échantillon et les hypothèses, pas seulement la précision. Une stabilité des coefficients ne démontre ni la causalité ni MAR. Les avertissements d'estimation sont traités avant les interprétations. Le second échantillon reste fermé jusqu'à fixation du modèle à valider.
+:::
+
+## Critère de passage
+
+Pour chaque nombre principal du rapport, vous devez pouvoir nommer les données utilisées, le modèle, la convention d'estimation, l'échelle et l'incertitude. Si un de ces éléments a changé, le résultat précédent doit être recalculé ou clairement présenté comme un résultat antérieur.

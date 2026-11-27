@@ -1,0 +1,4 @@
+Archive de départ : simPath.zip
+SHA-256 : 50166530d42194781d2814fdca2cf0a4993c4cb5e2b3662364ab182a581d5550
+Révision : simPath 2.0.0, 27 novembre 2026
+L’archive originale est restée inchangée pendant ce travail.

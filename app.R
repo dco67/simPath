@@ -7,6 +7,53 @@
 # Toujours recharger global.R : une session R déjà ouverte peut contenir une
 # ancienne version des objets (SCENARIOS, MISSIONS…).
 source("global.R", local = FALSE, encoding = "UTF-8")
+source("recherche.R", local = FALSE, encoding = "UTF-8")
+options(shiny.maxRequestSize = 100 * 1024^2)
+
+# Helpers purs : signatures de provenance et gestion des mémoires.
+signature_workflow <- function(x) digest::digest(x, algo = "sha256", serialize = TRUE)
+canonique_liens <- function(x, cols) {
+  if (is.null(x) || !nrow(x)) return(setNames(rep(list(character()), length(cols)), cols))
+  y <- x[, cols, drop = FALSE]
+  y[] <- lapply(y, as.character)
+  y <- y[do.call(order, y), , drop = FALSE]; rownames(y) <- NULL
+  y
+}
+signature_modele_workflow <- function(data_id, edges, covs, variables, options) {
+  signature_workflow(list(version = 1L, data_id = data_id, variables = variables,
+    edges = canonique_liens(edges, c("de", "vers")),
+    covs = sort(cle_cov(covs)), options = options))
+}
+memoriser_workflow <- function(memoires, nom, modele, limite = 5L) {
+  if (!nom %in% names(memoires) && length(memoires) >= limite) memoires <- memoires[-1]
+  memoires[[nom]] <- modele
+  memoires
+}
+resultat_courant_workflow <- function(resultat, signature) {
+  !is.null(resultat) && identical(attr(resultat, "workflow_signature"), signature)
+}
+scenario_import_workflow <- function(d, titre = "Mes données") {
+  v <- names(d); n <- length(v)
+  # Éviter trois boîtes alignées : sinon X→Y peut être masquée par un médiateur M.
+  if (n <= 4L) {
+    x <- seq(110, 850, length.out = n); y <- rep(c(120, 290), length.out = n)
+  } else {
+    angle <- pi + 2 * pi * (seq_len(n) - 1L) / n
+    x <- 480 + 380 * cos(angle); y <- 320 + 250 * sin(angle)
+  }
+  vide <- data.frame(de = character(), vers = character(), stringsAsFactors = FALSE)
+  list(titre = titre, histoire = "Données importées. Définissez le modèle à partir de la question de recherche, du plan d'étude et des variables mesurées.",
+       vars = data.frame(nom = v, libelle = v, x = x, y = y,
+         moy = vapply(d, mean, numeric(1), na.rm = TRUE), et = vapply(d, sd, numeric(1), na.rm = TRUE)),
+       depart = vide, vrai = transform(vide, beta = numeric()), cov_err = COV_VIDE,
+       source_import = TRUE)
+}
+cor_descriptive_workflow <- function(d) stats::cor(d, use = "pairwise.complete.obs")
+cor_modele_workflow <- function(r) {
+  if (is.null(r) || !isTRUE(r$ok) || is.null(r$diagnostic$Sigma)) return(NULL)
+  stats::cov2cor(r$diagnostic$Sigma)
+}
+
 
 MANUEL <- "https://dcstats.org/simPath/"
 
@@ -30,7 +77,7 @@ lignes_libelle <- function(txt, max = 17) {
 
 # masques : variables non mesurées (boîtes fantômes, non cliquables)
 # hl      : surlignage d'une paire (liste issue de chemins_paire())
-# rexo    : matrice de corrélations observées, pour étiqueter les arcs entre exogènes
+# rexo    : corrélations estimées du modèle, pour les arcs entre exogènes
 # ── Termes d'erreur : position automatique de chaque cercle ─────────────
 # On essaie huit emplacements autour de la boîte et on garde celui qui est le
 # plus loin des autres boîtes et des flèches (et qui reste dans le cadre).
@@ -75,12 +122,13 @@ svg_diagramme <- function(vars, edges, coefs = NULL, r2 = NULL, exo_cor = TRUE,
                           interactif = TRUE, vrai = NULL, hauteur = 460,
                           masques = character(0), hl = NULL, rexo = NULL,
                           erreurs = NULL, covs = NULL, cov_vrai = NULL, clic_err = FALSE) {
+  hauteur <- as.integer(ceiling(max(hauteur, max(vars$y, 0) + 90)))
   # Identifiants de marqueurs propres à chaque SVG : plusieurs diagrammes
   # coexistent dans la page, et une référence à un SVG masqué n'est pas rendue.
   uid <- paste0("m", sample.int(1e9, 1))
   pos <- setNames(lapply(seq_len(nrow(vars)), function(i) c(vars$x[i], vars$y[i])), vars$nom)
   el <- character(0)
-  # Corrélations entre variables exogènes (fixées aux valeurs observées)
+  # Corrélations entre variables exogènes, estimées avec le modèle complet.
   exo <- setdiff(unique(edges$de), edges$vers)
   if (exo_cor && length(exo) >= 2) {
     for (i in 1:(length(exo) - 1)) for (j in (i + 1):length(exo)) {
@@ -318,18 +366,18 @@ ui <- page_navbar(
                 ", puis seulement à la fin, consultez ", strong("La vérité"), " : les
                  données sont simulées, on sait donc quel modèle les a produites."),
         tags$li("Deux scénarios reprennent des ", strong("études publiées"), " (Schumacker et Lomax ; Keith) :
-                 les données reproduisent exactement la matrice du livre, vous retrouvez donc ses résultats.
+                 des observations synthétiques reproduisent leurs matrices. Certaines analyses fondées sur ces moments sont reproductibles sous les mêmes conventions; ces observations ne sont pas les données individuelles originales.
                  Aucune vérité n'y est connue : ", strong("La vérité"), " y devient le modèle de l'auteur.")),
       h4("Trois règles du jeu"),
       tags$ul(
-        tags$li("Le modèle reste ", strong("récursif"), " : pas de boucle (A → B → A). L'application
+        tags$li("Le modèle reste ", strong("sans cycle dirigé"), " : pas de boucle (A → B → A). L'application
                  refuse une flèche qui en créerait une."),
         tags$li("Toutes les variables mesurées font partie du modèle. Une variable sans flèche
                  est supposée non corrélée aux autres : l'oublier coûte en ajustement. Pour simuler
                  une étude qui n'aurait pas mesuré une variable, décochez-la dans ",
                 em("Variables mesurées"), "."),
-        tags$li("Les variables exogènes (qui ne reçoivent aucune flèche) sont laissées libres de
-                 covarier : arc gris pointillé.")),
+        tags$li("Les variables exogènes qui ne reçoivent aucune flèche et en émettent au moins une sont laissées libres de
+                 covarier : arc gris pointillé. Cette règle n'inclut pas les variables complètement isolées.")),
       div(class = "alert alert-info", "Un bon ajustement ne prouve pas la causalité : des modèles
           différents peuvent reproduire exactement les mêmes corrélations (onglet ",
           strong("Comparer"), ").")
@@ -338,12 +386,29 @@ ui <- page_navbar(
   nav_panel("Construire et évaluer", value = "construire",
     layout_sidebar(fillable = FALSE,
       sidebar = sidebar(width = 330,
-        selectInput("scen", "Scénario", setNames(names(SCENARIOS), sapply(SCENARIOS, `[[`, "titre"))),
-        conditionalPanel(sprintf("[%s].indexOf(input.scen) < 0", PUB_JS),
-          sliderInput("n", "Taille de l'échantillon", 50, 2000, 400, 50, sep = " "),
-          numericInput("graine", "Graine", 2026, 1, 99999),
-          actionButton("regen", "Générer de nouvelles données", icon = icon("dice"), class = "btn-outline-primary w-100")),
-        conditionalPanel(sprintf("[%s].indexOf(input.scen) >= 0", PUB_JS), uiOutput("info_publie")),
+        radioButtons("origine", "Origine des données", c("Scénarios pédagogiques" = "simulation", "Mes données (CSV)" = "import"), "simulation"),
+        conditionalPanel("input.origine === 'simulation'",
+          selectInput("scen", "Scénario", setNames(names(SCENARIOS), sapply(SCENARIOS, `[[`, "titre"))),
+          conditionalPanel(sprintf("[%s].indexOf(input.scen) < 0", PUB_JS),
+            sliderInput("n", "Taille de l'échantillon", 50, 2000, 400, 1, sep = " "),
+            numericInput("graine", "Graine des données", 2026, 1, 99999),
+            actionButton("regen", "Appliquer N et graine", class = "btn-outline-primary w-100"),
+            actionButton("nouveau_tirage", "Tirer un nouvel échantillon", icon = icon("dice"), class = "btn-outline-primary w-100 mt-2")),
+          conditionalPanel(sprintf("[%s].indexOf(input.scen) >= 0", PUB_JS), uiOutput("info_publie"))),
+        conditionalPanel("input.origine === 'import'",
+          fileInput("csv_donnees", "Données numériques (CSV, 50 Mo maximum)", accept = c(".csv", ".txt")),
+          selectInput("csv_sep", "Séparateur", c("Point-virgule" = ";", "Virgule" = ",", "Tabulation" = "\t")),
+          selectInput("csv_dec", "Décimales", c("Virgule" = ",", "Point" = ".")),
+          actionButton("appliquer_import", "Importer les données", class = "btn-primary w-100"),
+          p(class = "small text-muted", "Une ligne par observation, une colonne numérique par variable, au plus 12 variables. Retirez les identifiants. Les accents et espaces des noms sont normalisés, avec indication des changements.")),
+        tags$details(class = "mt-2", tags$summary("Restaurer un dossier (ZIP)"),
+          fileInput("projet_zip", "Dossier reproductible simPath (ZIP, 100 Mo maximum)", accept = ".zip"),
+          actionButton("restaurer_projet", "Restaurer le dossier", class = "btn-outline-primary w-100")),
+        uiOutput("etat_donnees"),
+        tags$details(class = "mt-2", tags$summary("Options d'estimation"),
+          selectInput("estimateur", "Estimateur", c("ML" = "ML", "MLR (erreurs-types et test robustes)" = "MLR"), "ML"),
+          selectInput("manquants", "Valeurs manquantes", c("Supprimer les cas incomplets" = "listwise", "Maximum de vraisemblance (FIML)" = "fiml"), "listwise"),
+          p(class = "small text-muted", "Modèles linéaires, variables continues, observations indépendantes. FIML demande notamment une hypothèse MAR conditionnelle au modèle.")),
         hr(),
         strong("Modifier le modèle"),
         div(class = "d-grid gap-2 mt-2",
@@ -409,9 +474,11 @@ ui <- page_navbar(
            c'est le produit des coefficients le long du chemin. L'effet ", strong("total"), " est
            la somme du direct et des indirects."),
         sliderInput("nboot", "Rééchantillonnages bootstrap", 200, 2000, 1000, 100, sep = " "),
+        numericInput("graine_boot", "Graine du bootstrap", 2026, 1, 99999),
         actionButton("go_eff", "Calculer les effets", class = "btn-primary w-100"),
         p(class = "small text-muted mt-2", "Intervalles à 95 % par bootstrap percentile.
           Calculés sur le modèle actuellement affiché dans Construire et évaluer.")),
+      uiOutput("etat_eff"),
       card(card_header("Effets standardisés : direct, indirect, total"),
            p(class = "small text-muted", "Cliquez une ligne pour voir ses chemins dans le diagramme."),
            DTOutput("tab_eff")),
@@ -431,19 +498,20 @@ ui <- page_navbar(
         hr(),
         uiOutput("ui_cmp"),
         p(class = "small text-muted", "Le test de différence du χ² n'a de sens que pour deux modèles
-          emboîtés (l'un obtenu de l'autre en retirant des flèches), estimés sur les mêmes données.")),
+          emboîtés au sens de leurs contraintes complètes, estimés sur les mêmes données avec des options compatibles.")),
       card(card_header("Modèles mémorisés"), tableOutput("tab_memo"), uiOutput("lect_memo")),
       card(card_header("Comparaison de deux modèles"), uiOutput("cmp_res"),
            layout_columns(col_widths = c(6, 6), uiOutput("cmp_d1"), uiOutput("cmp_d2"))),
       card(card_header("Modèles équivalents : une leçon de prudence"),
            p("Dans le scénario courant, inversez une flèche entre deux variables sans autre lien
               (par exemple la première flèche d'une chaîne, quand elle part d'une variable exogène vers
-              une variable qui n'a pas d'autre cause), ou remplacez la corrélation entre deux variables
-              exogènes par une flèche, dans un sens puis dans l'autre. Mémorisez les versions et
-              comparez-les. Si leurs χ² et leurs degrés de liberté sont identiques, les deux
-              modèles sont ", strong("équivalents"), " : les données ne peuvent pas les
-              départager. Seuls la théorie, le plan de recherche (ordre temporel, expérience)
-              ou d'autres données le peuvent."))
+              une variable qui n'a pas d'autre cause). Mémorisez les versions et
+              demandez au comparateur d'examiner leurs contraintes complètes. Remplacer une covariance
+              exogène par une seule flèche n'assure pas l'équivalence, notamment dans un bloc de trois
+              variables exogènes ou plus. Un même χ² avec les mêmes degrés de liberté sur un échantillon
+              ne prouve pas à lui seul l'équivalence générale. L'application examine les contraintes
+              complètes; lorsqu'elles sont équivalentes, l'ajustement ne permet pas de choisir
+              une interprétation causale. Le plan de recherche et la théorie restent nécessaires."))
     )),
 
   nav_panel("Répliquer l'étude", value = "repliquer",
@@ -452,12 +520,18 @@ ui <- page_navbar(
         uiOutput("rep_intro"),
         sliderInput("rep_n", "Taille de chaque échantillon", 50, 2000, 400, 50, sep = " "),
         radioButtons("rep_R", "Nombre de réplications", c("100" = 100, "200" = 200, "500" = 500), 200, inline = TRUE),
+        numericInput("graine_rep", "Graine des réplications", 2026, 1, 99999),
         actionButton("go_rep", "Lancer les réplications", icon = icon("repeat"), class = "btn-primary w-100"),
         p(class = "small text-muted mt-2", "Essayez votre modèle de départ avec N = 100, puis avec N = 2 000.
           Faites de même avec une variable décochée.")),
-      card(card_header("Combien de fois chaque modèle est-il jugé acceptable ?"), uiOutput("rep_tab")),
+      uiOutput("etat_rep"),
+      card(card_header("Fréquences d'ajustement sur les réplications valides"), uiOutput("rep_tab")),
       card(card_header("Les coefficients de votre modèle d'une réplication à l'autre"),
-           plotOutput("rep_plot", height = "auto"), uiOutput("rep_lect"))
+           plotOutput("rep_plot", height = "auto"), uiOutput("rep_lect")),
+      card(card_header("Précision, couverture et taux de rejet des chemins"), tableOutput("rep_param"),
+           p(class = "small text-muted", "Le taux de rejet de H₀ : b = 0 mesure la puissance si la cible est différente de zéro, et une erreur de première espèce si la cible vaut zéro.")),
+      card(card_header("Effets indirects dans les réplications"), tableOutput("rep_ind"),
+           p(class = "small text-muted", "Les intervalles de simulation utilisent l'approximation indiquée dans le tableau. Ils ne remplacent pas le bootstrap d'une analyse individuelle."))
     )),
 
   nav_panel("La vérité", value = "verite",
@@ -476,6 +550,12 @@ ui <- page_navbar(
   nav_panel("Rapport", value = "rapport",
     div(style = "max-width:1000px;margin:0 auto;padding:1rem;",
       downloadButton("dl_rapport", "Télécharger le rapport (HTML)"),
+      downloadButton("dl_dossier", "Télécharger le dossier reproductible (ZIP)", class = "ms-2"),
+      hr(), h4("Journal des décisions"),
+      textAreaInput("decision_note", "Question, justification ou décision à consigner", width = "100%", rows = 3,
+                    placeholder = "Précisez ce qui était prévu, ce qui a changé et pourquoi."),
+      actionButton("consigner_decision", "Consigner la décision", class = "btn-outline-primary"),
+      tableOutput("journal_decisions"),
       hr(), uiOutput("rapport")))
 )
 
@@ -489,8 +569,74 @@ server <- function(input, output, session) {
     if (!is.null(q$onglet)) nav_select("nav", q$onglet)
   }) |> bindEvent(session$clientData$url_search, once = TRUE)
 
-  sc <- reactive(SCENARIOS[[input$scen]])
-  pub <- reactive(!is.null(sc()$publie))
+  import_cache <- reactiveVal(NULL)
+  donnees_appliquees <- reactiveVal(NULL)
+  decisions <- reactiveVal(data.frame(date = character(), decision = character(), data_id = character(), model_id = character(), stringsAsFactors = FALSE))
+  import_mode <- reactive(identical(input$origine, "import"))
+  sc <- reactive({
+    if (import_mode()) { x <- import_cache(); validate(need(!is.null(x), "Importez un fichier CSV ou restaurez un dossier pour commencer.")); x$scenario }
+    else SCENARIOS[[input$scen]]
+  })
+  pub <- reactive(!import_mode() && !is.null(sc()$publie))
+  options_estimation <- reactive(list(estimator = input$estimateur, missing = input$manquants))
+  appliquer_jeu <- function(d, meta) {
+    meta$n <- nrow(d); meta$variables <- names(d); meta$data_id <- empreinte_donnees_simpath(d)
+    meta$applied_at <- format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")
+    donnees_appliquees(list(data = d, meta = meta))
+  }
+  appliquer_simulation <- function(graine = input$graine) {
+    req(!import_mode(), input$scen %in% names(SCENARIOS))
+    validate(need(length(graine) == 1L && is.finite(graine) && graine >= 1 && graine <= 99999,
+                  "Saisissez une graine entière comprise entre 1 et 99 999."))
+    d <- simuler_donnees(input$scen, input$n, as.integer(graine))
+    appliquer_jeu(d, list(origin = if (pub()) "published_matrix" else "simulation", scenario_id = input$scen,
+                         scenario_title = sc()$titre, seed = if (pub()) 1L else as.integer(graine)))
+  }
+  observeEvent(input$regen, { appliquer_simulation(); etiquette("Données appliquées") })
+  observeEvent(input$nouveau_tirage, {
+    req(!import_mode(), !pub())
+    x <- donnees_appliquees(); ancien <- if (is.null(x)) input$graine else x$meta$seed
+    g <- sample.int(99999L, 1L); while (identical(as.integer(g), as.integer(ancien))) g <- sample.int(99999L, 1L)
+    updateNumericInput(session, "graine", value = g)
+    appliquer_simulation(g); etiquette("Nouvel échantillon")
+  })
+  observeEvent(input$appliquer_import, {
+    req(input$csv_donnees)
+    x <- importer_csv_simpath(input$csv_donnees$datapath, sep = input$csv_sep, dec = input$csv_dec)
+    if (!isTRUE(x$ok)) { showNotification(x$message, type = "error", duration = NULL); return() }
+    meta <- x$metadata; meta$origin <- "import"; meta$filename <- input$csv_donnees$name
+    meta$scenario_id <- "import"; meta$scenario_title <- "Mes données"; meta$seed <- NA_integer_
+    import_cache(list(data = x$data, metadata = meta, scenario = scenario_import_workflow(x$data)))
+    showNotification(x$message, type = "message", duration = 8)
+  })
+  observeEvent(input$restaurer_projet, {
+    req(input$projet_zip)
+    x <- importer_projet_simpath(input$projet_zip$datapath)
+    if (!isTRUE(x$ok)) { showNotification(x$message, type = "error", duration = NULL); return() }
+    a <- x$analyse
+    meta <- a$data_meta; meta$source_origin <- meta$origin; meta$origin <- "import"; meta$scenario_id <- "import"
+    scenario <- a$scenario
+    if (!is.list(scenario) || is.null(scenario$vars) || !setequal(scenario$vars$nom, names(a$data)))
+      scenario <- scenario_import_workflow(a$data, "Dossier restauré")
+    vide_import <- data.frame(de = character(), vers = character(), stringsAsFactors = FALSE)
+    scenario$depart <- vide_import; scenario$vrai <- transform(vide_import, beta = numeric())
+    scenario$cov_err <- COV_VIDE
+    scenario$source_import <- TRUE
+    import_cache(list(data = a$data, metadata = meta, scenario = scenario, restore = a))
+    updateRadioButtons(session, "origine", selected = "import")
+    showNotification("Données, modèle, options et décisions restaurés. Les résultats sont recalculés; les effets doivent être relancés. Les anciennes mémoires restent dans le dossier et ne sont pas rechargées dans Comparer.", duration = 12)
+  })
+  output$etat_donnees <- renderUI({
+    x <- donnees_appliquees(); if (is.null(x)) return(NULL)
+    attendu <- if (import_mode()) "import" else input$scen
+    if (!identical(x$meta$scenario_id, attendu)) return(NULL)
+    pending <- !import_mode() && !pub() && (!identical(as.integer(input$n), as.integer(x$meta$n)) ||
+                !identical(as.integer(input$graine), as.integer(x$meta$seed)))
+    tagList(
+      p(class = "small mt-2", sprintf("Données appliquées : N = %d, %d variables%s. Identifiant %s.", nrow(x$data), ncol(x$data),
+        if (identical(x$meta$origin, "simulation")) paste0(", graine ", x$meta$seed) else "", substr(x$meta$data_id, 1, 10))),
+      if (pending) div(class = "alert alert-warning small", "N ou graine modifiés, non appliqués. Les résultats utilisent encore les données ci-dessus. Cliquez Appliquer N et graine."))
+  })
   # Étude publiée : « vrai modèle » = modèle de l'auteur
   VM <- function(x) {
     if (!pub()) return(x)
@@ -508,22 +654,27 @@ server <- function(input, output, session) {
     div(class = "small", style = "background:#eef4fa;border-radius:6px;padding:.6rem .8rem;",
         strong("Étude publiée"), br(), sprintf("N = %d, données reconstituées à partir de la matrice publiée.", sc()$publie$N),
         br(), em(sc()$publie$source)) })
-  output$banniere_pub <- renderUI({ req(pub())
+  output$banniere_pub <- renderUI({
+    if (import_mode()) return(div(class = "alert alert-info", "Vos données n'ont pas de modèle générateur connu dans simPath. La qualité d'une analyse se défend par les hypothèses, le plan d'étude, les diagnostics et la reproductibilité."))
+    req(pub())
     div(class = "alert alert-info", strong("Étude publiée : "), "aucune vérité n'est connue. Cet onglet compare votre modèle au ",
         strong("modèle de l'auteur"), ", estimé sur les données de l'étude. C'est une hypothèse publiée, pas la réalité.") })
   observeEvent(input$scen, if (pub()) updateSliderInput(session, "rep_n", value = max(50, round(sc()$publie$N / 50) * 50)))
-  observeEvent(input$scen, updateCheckboxInput(session, "montrer_vrai",
+  observeEvent(list(input$scen, input$origine), updateCheckboxInput(session, "montrer_vrai", value = FALSE,
     label = if (pub()) "Montrer le modèle de l'auteur" else "Montrer le modèle qui a généré les données"))
   output$titre_vrai <- renderText(VM("Votre modèle comparé au vrai modèle"))
   output$leg_vrai <- renderUI(VMh(p(class = "small", span(style = "color:#1b9e77;font-weight:600", "Vert : flèche présente dans les deux. "),
                span(style = "color:#d95f02;font-weight:600", "Orange tireté : flèche superflue (absente du vrai modèle). "),
                span(style = "color:#c0392b;font-weight:600", "Rouge pointillé : flèche manquante."))))
-  output$rep_intro <- renderUI(tagList(
+  output$rep_intro <- renderUI({
+    if (import_mode()) return(div(class = "alert alert-info", "Les réplications pédagogiques nécessitent un modèle générateur connu. Pour des données importées, définissez séparément un scénario de planification; aucune vérité n'est déduite de votre fichier."))
+    tagList(
     if (pub()) div(class = "alert alert-info small", strong("Étude publiée : "), "les réplications supposent que le modèle de l'auteur est juste et tirent de nouveaux échantillons de ce modèle."),
     VMh(p("Une étude n'est qu'un échantillon. Ici, on refait la même étude des centaines de fois :
            chaque réplication tire un nouvel échantillon du ", strong("vrai modèle"), " et y ajuste
-           ", strong("votre modèle"), " (celui de Construire et évaluer) et le vrai modèle."))))
-  donnees <- reactive({ input$regen; simuler_donnees(input$scen, input$n, isolate(input$graine)) })
+           ", strong("votre modèle"), " (celui de Construire et évaluer) et le vrai modèle.")))
+  })
+  donnees <- reactive({ x <- donnees_appliquees(); req(x); x$data })
   edges <- reactiveVal(SCENARIOS[[1]]$depart)
   memo <- reactiveVal(list())
   vide <- data.frame(de = character(0), vers = character(0), stringsAsFactors = FALSE)
@@ -556,8 +707,13 @@ server <- function(input, output, session) {
   covs <- reactiveVal(COV_VIDE)
   covs_eff <- reactive(covs_valides(covs(), edges_eff()))
   donnees_eff <- reactive({ d <- donnees(); d[, intersect(names(d), actives()), drop = FALSE] })
-  cle_donnees <- reactive(if (pub()) paste(input$scen, "publie", paste(actives(), collapse = ","))
-                          else paste(input$scen, input$n, input$graine, input$regen, paste(actives(), collapse = ",")))
+  cle_donnees <- reactive(empreinte_donnees_simpath(donnees_eff()))
+  signature_analyse <- reactive(signature_modele_workflow(cle_donnees(), edges_eff(), covs_eff(), actives(), options_estimation()))
+  signature_eff <- reactive(signature_workflow(list(analysis = signature_analyse(), B = input$nboot, seed = input$graine_boot)))
+  signature_rep <- reactive(signature_workflow(list(scenario = if (import_mode()) "import" else input$scen,
+    population = if (import_mode()) NULL else sc(), edges = canonique_liens(edges_eff(), c("de", "vers")),
+    covs = sort(cle_cov(covs_eff())), variables = actives(), n = input$rep_n, R = input$rep_R,
+    seed = input$graine_rep, options = options_estimation())))
   fc <- function(a, b) paste(lib(a), "↔", lib(b))
 
   # ── Modifications du modèle : pile d'annulation et étiquette pour l'historique ──
@@ -569,11 +725,30 @@ server <- function(input, output, session) {
   set_edges <- function(nouv, label, nc = covs()) {
     e <- edges(); rownames(nouv) <- NULL; rownames(nc) <- NULL
     if (meme_modele(nouv, e, nc, covs())) return(invisible())
-    p <- pile(); p[[length(p) + 1]] <- list(e = e, c = covs()); if (length(p) > 30) p <- p[-1]; pile(p)
+    p <- pile(); p[[length(p) + 1]] <- list(e = e, c = covs(), avance = isTRUE(input$avance) || nrow(covs()) > 0); if (length(p) > 30) p <- p[-1]; pile(p)
     etiquette(label); edges(nouv); covs(nc)
   }
 
-  observeEvent(input$scen, { edges(sc()$depart); covs(COV_VIDE); memo(list()); pile(list()); journal(NULL); derniere_cle(""); etiquette("Modèle de départ") })
+  observeEvent(list(input$scen, input$origine, import_cache()), {
+    if (import_mode()) {
+      x <- import_cache(); req(x)
+      appliquer_jeu(x$data, x$metadata)
+      a <- x$restore
+      edges(if (!is.null(a$model$edges)) a$model$edges else sc()$depart)
+      covs(if (!is.null(a$model$covs)) a$model$covs else COV_VIDE)
+      if (!is.null(a$options$estimator)) updateSelectInput(session, "estimateur", selected = a$options$estimator)
+      if (!is.null(a$options$missing)) updateSelectInput(session, "manquants", selected = a$options$missing)
+      if (!is.null(a$decisions) && is.data.frame(a$decisions)) decisions(a$decisions)
+      else decisions(decisions()[0, , drop = FALSE])
+      if (!is.null(a$model$variables)) session$onFlushed(function() updateCheckboxGroupInput(session, "mesurees", selected = a$model$variables), once = TRUE)
+      updateCheckboxInput(session, "avance", value = nrow(covs()) > 0)
+    } else {
+      appliquer_simulation(); edges(sc()$depart); covs(COV_VIDE)
+      decisions(decisions()[0, , drop = FALSE])
+    }
+    memo(list()); pile(list()); journal(NULL); derniere_cle(""); etiquette("Modèle initial")
+    updateCheckboxInput(session, "montrer_vrai", value = FALSE)
+  })
   observeEvent(input$m_depart, set_edges(sc()$depart, "Modèle de départ", COV_VIDE))
   observeEvent(input$m_vide, set_edges(vide, "Toutes les flèches effacées", COV_VIDE))
   observeEvent(input$m_sature, {
@@ -581,12 +756,12 @@ server <- function(input, output, session) {
     g <- expand.grid(i = seq_along(v), j = seq_along(v)); g <- g[g$i < g$j, ]
     set_edges(data.frame(de = v[g$i], vers = v[g$j], stringsAsFactors = FALSE), "Modèle saturé", COV_VIDE)
   })
-  observeEvent(list(input$n, input$graine, input$regen), ignoreInit = TRUE, priority = 10,
-               if (!pub()) etiquette(sprintf("Nouvelles données (N = %d)", as.integer(input$n))))
   observeEvent(input$annuler, {
     p <- pile()
     if (!length(p)) { showNotification("Rien à annuler.", duration = 3); return() }
-    etiquette("Annulation"); edges(p[[length(p)]]$e); covs(p[[length(p)]]$c); pile(p[-length(p)])
+    ancien <- p[[length(p)]]
+    etiquette("Annulation des flèches et covariances"); edges(ancien$e); covs(ancien$c); pile(p[-length(p)])
+    updateCheckboxInput(session, "avance", value = isTRUE(ancien$avance) || nrow(ancien$c) > 0)
   })
   # ── Corrélations d'erreurs (mode avancé) ──
   observeEvent(input$avance, ignoreInit = TRUE, {
@@ -623,7 +798,7 @@ server <- function(input, output, session) {
     inverse <- e$de == vers & e$vers == de
     e2 <- e[!inverse, ]
     if (cree_boucle(e2, de, vers)) {
-      showNotification(sprintf("La flèche %s → %s créerait une boucle : le modèle doit rester récursif.", de, vers),
+      showNotification(sprintf("La flèche %s → %s créerait une boucle : le modèle doit rester sans cycle dirigé.", de, vers),
                        type = "warning", duration = 6); return()
     }
     if (any(inverse)) showNotification(sprintf("Flèche inversée : %s → %s.", de, vers), duration = 4)
@@ -644,7 +819,9 @@ server <- function(input, output, session) {
 
   res <- reactive({
     validate(need(nrow(edges_eff()) > 0, "Ajoutez au moins une flèche : cliquez une variable, puis une autre."))
-    ajuster_chemins(donnees_eff(), edges_eff(), actives(), covs = covs_eff(), mi_cov = isTRUE(input$avance))
+    opt <- options_estimation()
+    ajuster_chemins(donnees_eff(), edges_eff(), actives(), covs = covs_eff(), mi_cov = isTRUE(input$avance),
+                   estimator = opt$estimator, missing = opt$missing)
   })
   res2 <- reactive({ req(nrow(edges_eff()) > 0); res() })   # sorties secondaires : silencieuses si modèle vide
   coefs <- reactive({ r <- res2(); req(r$ok); coefs_fleches(r) })
@@ -652,19 +829,22 @@ server <- function(input, output, session) {
 
   # ── Historique : une ligne par modèle estimé ──
   derniere_cle <- reactiveVal("")
-  observeEvent(list(edges_eff(), covs_eff(), donnees_eff()), {
-    e <- edges_eff(); cle <- paste(c(sort(paste(e$de, e$vers)), sort(cle_cov(covs_eff())), cle_donnees()), collapse = "|")
+  observeEvent(list(edges_eff(), covs_eff(), donnees_eff(), options_estimation()), {
+    e <- edges_eff(); cle <- signature_analyse()
     if (cle == derniere_cle()) return()
     derniere_cle(cle)
     r <- res_ou_null(); j <- journal()
-    ligne <- data.frame(quoi = etiquette(), cle = cle_donnees(), chisq = if (is.null(r)) NA else r$fm[["chisq"]],
+    ligne <- data.frame(date = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"), quoi = etiquette(), cle = cle_donnees(),
+                        model_id = cle, n = if (is.null(r)) NA_integer_ else r$n,
+                        n_input = nrow(donnees_eff()), estimator = options_estimation()$estimator,
+                        missing = options_estimation()$missing, chisq = if (is.null(r)) NA else r$fm[["chisq"]],
                         df = if (is.null(r)) NA else r$fm[["df"]], cfi = if (is.null(r)) NA else r$fm[["cfi"]],
                         stringsAsFactors = FALSE)
     journal(rbind(j, ligne)); etiquette("Données ou variables mesurées modifiées")
   })
   output$historique <- renderUI({
     j <- journal(); req(j)
-    j$dchi <- c(NA, diff(j$chisq)); j$dchi[c(FALSE, j$cle[-1] != j$cle[-nrow(j)])] <- NA   # Δχ² seulement sur les mêmes données
+    j$dchi <- c(NA, diff(j$chisq)); j$dchi[c(FALSE, j$cle[-1] != j$cle[-nrow(j)] | j$estimator[-1] != j$estimator[-nrow(j)] | j$missing[-1] != j$missing[-nrow(j)])] <- NA   # Δχ² seulement sur les mêmes données
     j <- tail(j, 8); j <- j[nrow(j):1, ]
     lignes <- lapply(seq_len(nrow(j)), function(i) tags$tr(class = if (i == 1) "dernier" else NULL,
       tags$td(j$quoi[i]),
@@ -674,7 +854,7 @@ server <- function(input, output, session) {
     tagList(tags$table(class = "table histo",
       tags$thead(tags$tr(tags$th("Modification"), tags$th("χ² (ddl)"), tags$th("Δχ²"), tags$th("CFI"))),
       tags$tbody(lignes)),
-      p(class = "small text-muted", "La ligne en gras est le modèle actuel. Un Δχ² négatif : l'ajustement s'améliore (Δχ² absent quand les données ou les variables mesurées ont changé). ",
+      p(class = "small text-muted", "La ligne en gras est le modèle actuel. Δχ² est ici une différence descriptive entre deux lignes, pas un test statistique. Elle est absente quand les données, les variables ou les options ont changé. Les tests de modèles emboîtés, notamment avec MLR, se trouvent dans Comparer. ",
         "Le bouton « Annuler la dernière modification » revient en arrière."))
   })
 
@@ -684,11 +864,17 @@ server <- function(input, output, session) {
     r <- res_ou_null()
     list(e = edges_eff(), fm = if (is.null(r)) NULL else r$fm, masques = masques(), memo = memo(),
          isoles = if (is.null(r)) character(0) else r$isoles, vrai = sc()$vrai[, c("de", "vers")],
-         covs = covs_eff(), vrai_cov = vrai_cov(sc()), bow = paires_arc(edges_eff(), covs_eff()))
+         covs = covs_eff(), vrai_cov = vrai_cov(sc()), bow = paires_arc(edges_eff(), covs_eff()),
+         non_ident = isTRUE(tryCatch(res()$non_ident, error = function(e) FALSE)),
+         effects_current = { ef <- tryCatch(eff(), error = function(e) NULL)
+           resultat_courant_workflow(ef, signature_eff()) && isTRUE(attr(ef, "diagnostics")$valid) })
   })
   observe({
+    req(!import_mode())
     ms <- MISSIONS[[input$scen]]; ctx <- ctx_mission()
     ok <- vapply(ms, function(m) isTRUE(tryCatch(m$test(ctx), error = function(e) FALSE)), logical(1))
+    exige_effets <- vapply(ms, function(m) grepl("calculez|calculer les effets", m$texte, ignore.case = TRUE), logical(1))
+    ok[exige_effets] <- ok[exige_effets] & isTRUE(ctx$effects_current)
     rr <- isolate(reussies()); avant <- rr[[input$scen]]; if (is.null(avant)) avant <- rep(FALSE, length(ms))
     neuf <- ok & !avant
     if (any(neuf)) {
@@ -697,15 +883,17 @@ server <- function(input, output, session) {
     }
   })
   output$titre_missions <- renderUI({
+    if (import_mode()) return(span("Démarche de recherche"))
     n <- sum(reussies()[[input$scen]]); tot <- length(MISSIONS[[input$scen]])
     span("Missions ", span(class = "badge bg-secondary", sprintf("%d / %d", n, tot)))
   })
   output$missions <- renderUI({
+    if (import_mode()) return(div(class = "alert alert-info", "Pour vos données, consignez votre question, vos choix et leurs justifications dans le Journal des décisions. Les missions automatiques concernent les scénarios pédagogiques."))
     ms <- MISSIONS[[input$scen]]; ok <- reussies()[[input$scen]]; if (is.null(ok)) ok <- rep(FALSE, length(ms))
     tagList(lapply(seq_along(ms), function(i) div(class = paste("mission", if (ok[i]) "ok"),
       div(class = "puce", if (ok[i]) icon("check") else i),
       div(ms[[i]]$texte, if (ok[i]) div(class = "retenir", strong("À retenir : "), ms[[i]]$retenir)))),
-      p(class = "small text-muted mt-2", "Une mission réussie le reste, même si vous modifiez ensuite le modèle."))
+      p(class = "small text-muted mt-2", "Une mission réussie conserve la trace du travail réalisé. Elle ne valide pas automatiquement un modèle ou des données modifiés ensuite."))
   })
 
   output$titre_scen <- renderText(sc()$titre)
@@ -732,7 +920,7 @@ server <- function(input, output, session) {
       co <- coefs_aff(coefs(), input$aff == "std")
       if (input$aff_r2) r2 <- r$r2
     }
-    svg_diagramme(sc()$vars, e, co, r2, masques = masques(), rexo = cor(donnees_eff()),
+    svg_diagramme(sc()$vars, e, co, r2, masques = masques(), rexo = cor_modele_workflow(r),
                   erreurs = erreurs_aff(r), covs = covs_aff(r), clic_err = isTRUE(input$avance))
   })
 
@@ -749,13 +937,11 @@ server <- function(input, output, session) {
                                                    span(class = "text-muted small", " (≤ 0,06)"))),
         tags$tr(tags$td("SRMR"), tags$td(fr(fm[["srmr"]], 3), span(class = "text-muted small", " (≤ 0,08)"))),
         tags$tr(tags$td("Paramètres estimés"), tags$td(as.integer(fm[["npar"]])))),
-      if (isTRUE(r$non_ident) || length(r$arcs_bow)) div(class = "verdict-mauvais mb-2", strong("Modèle non identifié. "),
-        if (length(r$arcs_bow)) sprintf("%s sont reliées à la fois par une flèche et par une corrélation d'erreurs : le modèle doit estimer deux paramètres à partir d'une seule corrélation. ",
-                                        paste(sapply(strsplit(r$arcs_bow, "~"), function(z) paste(lib(z), collapse = " et ")), collapse = " ; ")),
-        "lavaan ne peut pas calculer d'erreurs-types fiables : les estimations ne sont pas uniques et ne doivent pas être interprétées. Retirez la flèche ou la corrélation d'erreurs (ou ajoutez une variable instrumentale)."),
+      if (length(r$arcs_bow)) div(class = "alert alert-info small", "Ce modèle contient une flèche et une covariance résiduelle entre une même paire. Cette configuration demande une vérification d'identification; elle n'est pas à elle seule une preuve de non-identification."),
+      if (length(r$warnings)) div(class = "alert alert-warning small", paste(unique(r$warnings), collapse = " ")) ,
       div(class = paste0("verdict-", lec$niveau), lec$texte),
       p(class = "small text-muted mt-2", sprintf(
-        "ddl = corrélations disponibles moins paramètres estimés. Chaque flèche retirée par rapport au modèle saturé ajoute une « contrainte » que les données peuvent contredire. N = %d.", r$n)),
+        "Les degrés de liberté expriment les contraintes du modèle complet. N analysé = %d. Estimateur : %s ; manquants : %s. Les seuils affichés sont des repères, à interpréter avec les résidus, la précision et la question scientifique.", r$n, options_estimation()$estimator, options_estimation()$missing)),
       if (length(r$isoles)) div(class = "alert alert-warning mt-2", sprintf(
         "Sans flèche : %s. Le modèle suppose donc que cette variable n'est corrélée à aucune autre.",
         paste(lib(r$isoles), collapse = ", ")))
@@ -766,25 +952,25 @@ server <- function(input, output, session) {
     cf <- coefs(); r2 <- res()$r2
     fr <- function(x, d = 2) ifelse(is.na(x), "—", get("fr", envir = globalenv())(x, d))
     fp <- function(x) ifelse(is.na(x), "—", get("fp", envir = globalenv())(x))
-    out <- data.frame(Chemin = paste(lib(cf$de), "→", lib(cf$vers)), b = fr(cf$b), `E.-T.` = fr(cf$se),
-               z = fr(cf$z), p = fp(cf$p), `β` = fr(cf$beta), check.names = FALSE)
+    out <- data.frame(Chemin = paste(lib(cf$de), "→", lib(cf$vers)), b = fr(cf$b), `IC 95 % de b` = sprintf("[%s ; %s]", fr(cf$ci_lower), fr(cf$ci_upper)),
+               `E.-T.` = fr(cf$se), z = fr(cf$z), p = fp(cf$p), `β` = fr(cf$beta), check.names = FALSE)
     pe <- res()$pe; pe <- pe[pe$op == "~~" & pe$lhs != pe$rhs & pe$lhs %in% unique(cf$vers) & pe$rhs %in% unique(cf$vers), ]
     if (nrow(pe)) out <- rbind(out, data.frame(Chemin = paste("Erreurs", lib(pe$lhs), "↔", lib(pe$rhs)),
-      b = fr(pe$est), `E.-T.` = fr(pe$se), z = fr(pe$z), p = fp(pe$pvalue), `β` = paste("r =", fr(pe$std.all)), check.names = FALSE))
+      b = fr(pe$est), `IC 95 % de b` = sprintf("[%s ; %s]", fr(pe$ci.lower), fr(pe$ci.upper)), `E.-T.` = fr(pe$se), z = fr(pe$z), p = fp(pe$pvalue), `β` = paste("r =", fr(pe$std.all)), check.names = FALSE))
     out
-  }, align = "lrrrrr", sanitize.text.function = identity)
+  }, align = "lrrrrrr", sanitize.text.function = identity)
   output$lect_coefs <- renderUI({
     cf <- coefs(); r2 <- res()$r2
     i <- which.max(abs(cf$beta)); ns <- cf[!is.na(cf$p) & cf$p >= .05, ]
     tagList(
-      p(sprintf("Le chemin le plus fort est %s → %s (β = %s) : une hausse d'un écart-type %s s'accompagne, les autres causes %s étant tenues constantes, d'une variation de %s écart-type %s.",
-                lib(cf$de[i]), lib(cf$vers[i]), fr(cf$beta[i]), de_(lib(cf$de[i])), de_(lib(cf$vers[i])), fr(cf$beta[i]), de_(lib(cf$vers[i])))),
-      if (nrow(ns)) p(sprintf("Non significatif au seuil de 0,05 : %s. Une flèche non significative n'est pas une preuve d'absence d'effet ; avec un petit N, la puissance manque.",
+      p(sprintf("Le coefficient standardisé le plus grand en valeur absolue est %s → %s (β = %s). Dans l'équation du modèle, une unité d'écart-type du prédicteur reçoit ce poids dans l'explication de la variable d'arrivée, elle-même standardisée.",
+                lib(cf$de[i]), lib(cf$vers[i]), fr(cf$beta[i]))),
+      if (nrow(ns)) p(sprintf("Non significatif au seuil de 0,05 : %s. Une flèche non significative ne démontre pas l'absence d'effet. Examinez l'intervalle de confiance et la précision nécessaire à votre question.",
                               paste(paste(lib(ns$de), "→", lib(ns$vers)), collapse = " ; "))),
-      p(sprintf("Part de variance expliquée : %s. Le reste (1 − R²) est la variance du terme d'erreur, inscrite dans son cercle : tout ce qui agit sur la variable sans figurer dans le modèle.",
+      p(sprintf("Part de variance expliquée : %s. Le reste (1 − R²) est la variance standardisée du terme d'erreur, inscrite dans son cercle : la variance non expliquée par les prédicteurs du modèle.",
                 paste(sprintf("%s %s", lib(names(r2)), fr(r2)), collapse = " ; "))),
-      if (nrow(covs_eff())) p("Une corrélation entre deux erreurs (arc violet) représente une cause commune non mesurée des deux variables, au-delà de ce que leurs causes modélisées expliquent."),
-      p(class = "small text-muted", "b est exprimé en écarts-types des variables (elles sont centrées réduites avant l'estimation) ; β est la solution entièrement standardisée.")
+      if (nrow(covs_eff())) p("Une corrélation entre deux erreurs (arc violet) représente une association résiduelle. Une cause commune omise est une explication possible; le paramètre ne permet pas d'identifier cette cause. Dans les lignes Erreurs du tableau, b désigne la covariance dans les unités originales et r la corrélation résiduelle."),
+      p(class = "small text-muted", "b est le coefficient de l'équation structurelle dans les unités originales : unités de la variable expliquée par unité du prédicteur. Avec certaines covariances résiduelles, il ne correspond pas à une simple pente de régression conditionnelle observée. β est la solution entièrement standardisée. Classer des β ne constitue pas un test de leur différence.")
     )
   })
 
@@ -861,7 +1047,7 @@ server <- function(input, output, session) {
     r <- res2(); req(r$ok, input$dec_x, input$dec_y, input$dec_x != input$dec_y, input$dec_x %in% r$vars, input$dec_y %in% r$vars)
     hl <- chemins_paire(r$edges, input$dec_x, input$dec_y, covs = r$covs)
     svg_diagramme(sc()$vars, r$edges, coefs_aff(coefs()), interactif = FALSE, masques = masques(),
-                  hl = hl, rexo = cor(donnees_eff()), hauteur = 470,
+                  hl = hl, rexo = cor_modele_workflow(r), hauteur = 470,
                   erreurs = if (nrow(r$covs)) erreurs_aff(r, TRUE) else NULL, covs = covs_aff(r))
   })
   output$decompo <- renderUI({
@@ -883,184 +1069,256 @@ server <- function(input, output, session) {
   })
 
   output$cor_obs <- renderTable({
-    R <- cor(donnees_eff()); colnames(R) <- rownames(R) <- lib(colnames(R))
+    R <- cor_descriptive_workflow(donnees_eff()); colnames(R) <- rownames(R) <- lib(colnames(R))
     R[upper.tri(R)] <- NA
     out <- as.data.frame(apply(R, 2, function(x) ifelse(is.na(x), "", fr(x))))
     cbind(Variable = rownames(R), out)
   }, align = "l")
   output$desc <- renderTable({
     d <- donnees_eff()
-    data.frame(Variable = lib(names(d)), Moyenne = fr(colMeans(d)), `Écart-type` = fr(sapply(d, sd)),
+    data.frame(Variable = lib(names(d)), Moyenne = fr(colMeans(d, na.rm = TRUE)), `Écart-type` = fr(sapply(d, sd, na.rm = TRUE)),
                check.names = FALSE)
   }, align = "lrr")
 
-  # ── Effets indirects ──
+  # ── Effets indirects : résultat lié aux données, au modèle et aux options ──
   eff <- eventReactive(input$go_eff, {
-    req(nrow(edges_eff()) > 0)
-    cv <- covs_eff()
-    # Avec erreurs corrélées, chaque échantillon est réestimé par ML (plus lent) : 500 au plus.
+    r <- res(); validate(need(isTRUE(r$ok), "Corrigez les difficultés d'estimation avant de calculer les effets."))
+    cv <- covs_eff(); opt <- options_estimation()
     B <- if (nrow(cv)) min(input$nboot, 500) else input$nboot
-    if (nrow(cv) && length(paires_arc(edges_eff(), cv))) validate("Modèle non identifié (flèche et corrélation d'erreurs entre les mêmes variables) : les effets ne peuvent pas être estimés.")
-    e <- withProgress(message = sprintf("Bootstrap en cours (%d échantillons)…", B),
-      decomposer_effets(donnees_eff(), edges_eff(), B_boot = B, graine = input$graine, covs = cv))
-    if (!is.null(e)) { e <- e[order(-abs(e$total)), ]; attr(e, "edges") <- edges_eff(); attr(e, "covs") <- cv; attr(e, "B") <- B }
+    validate(need(is.finite(input$graine_boot) && input$graine_boot >= 1, "Saisissez une graine de bootstrap valide."))
+    sig <- signature_eff(); provenance <- donnees_appliquees()$meta
+    provenance$original_data_id <- provenance$data_id; provenance$data_id <- cle_donnees()
+    provenance$variables <- actives(); provenance$n_analyzed <- r$n
+    e <- withProgress(message = sprintf("Bootstrap en cours (%d échantillons demandés)…", B),
+      decomposer_effets(donnees_eff(), edges_eff(), B_boot = B, graine = as.integer(input$graine_boot), covs = cv,
+                       estimator = opt$estimator, missing = opt$missing))
+    if (!is.null(e)) {
+      attributs <- attributes(e)[setdiff(names(attributes(e)), c("names", "row.names", "class"))]
+      e <- e[order(-abs(e$total)), , drop = FALSE]
+      for (nom_attribut in names(attributs)) attr(e, nom_attribut) <- attributs[[nom_attribut]]
+      attr(e, "edges") <- edges_eff(); attr(e, "covs") <- cv; attr(e, "B") <- B
+      attr(e, "workflow_signature") <- sig; attr(e, "analysis_signature") <- signature_analyse()
+      attr(e, "provenance") <- provenance; attr(e, "options") <- opt
+      attr(e, "seed") <- as.integer(input$graine_boot)
+      attr(e, "computed_at") <- format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")
+    }
     e
   })
+  eff_etat <- reactive(tryCatch(list(result = eff(), erreur = ""),
+    error = function(e) list(result = NULL, erreur = conditionMessage(e))))
+  eff_observe <- reactive(eff_etat()$result)
+  eff_valide <- reactive({
+    e <- eff_observe()
+    validate(need(!is.null(e), "Cliquez Calculer les effets pour cette analyse."))
+    validate(need(resultat_courant_workflow(e, signature_eff()), "Les données, le modèle ou les options ont changé. Recalculez les effets."))
+    validate(need(isTRUE(attr(e, "diagnostics")$valid), "Le bootstrap n'a pas fourni assez de réplications valides. Les intervalles ne sont pas interprétables; consultez les diagnostics."))
+    e
+  })
+  output$etat_eff <- renderUI({
+    e <- eff_observe()
+    if (is.null(e)) {
+      msg <- eff_etat()$erreur
+      return(if (nzchar(msg)) div(class = "alert alert-warning", paste("Calcul des effets interrompu :", msg))
+        else p(class = "small text-muted", "Aucun résultat bootstrap calculé pour le moment."))
+    }
+    meta <- attr(e, "provenance"); dg <- attr(e, "diagnostics")
+    courant <- resultat_courant_workflow(e, signature_eff())
+    valide <- isTRUE(dg$valid)
+    tagList(
+      div(class = if (courant && valide) "alert alert-info" else "alert alert-warning",
+        if (!courant) "Résultat précédent : recalcul nécessaire. Il est exclu du rapport courant. "
+          else if (!valide) "Calcul lié à l'analyse courante, mais trop de réplications sont invalides. Intervalles exclus du rapport. "
+          else "Résultat à jour. ",
+        sprintf("N du fichier = %d, N analysé = %d ; données sélectionnées %s ; graine du bootstrap %d ; calcul du %s.",
+          meta$n, meta$n_analyzed, substr(meta$data_id, 1, 10), attr(e, "seed"), attr(e, "computed_at"))),
+      if (!is.null(dg)) p(class = "small", sprintf("Bootstrap : %s tirages demandés, %s résultats valides, %s échecs.",
+        dg$attempted, dg$successful, dg$failed)),
+      if (!is.null(dg$warning) && nzchar(dg$warning)) p(class = "small text-muted", dg$warning),
+      if (length(dg$failure_reasons)) p(class = "small text-muted", paste(names(dg$failure_reasons), unlist(dg$failure_reasons), sep = " : ", collapse = " ; ")))
+  })
   output$tab_eff <- renderDT({
-    e <- eff(); validate(need(!is.null(e), "Aucun effet à calculer."))
+    e <- eff_valide()
     datatable(data.frame(Cause = lib(e$cause), Effet = lib(e$effet), Direct = fr(e$direct, 3),
-                         Indirect = fr(e$indirect, 3), `IC 95 % indirect` = ifelse(e$indirect == 0, "—", sprintf("[%s ; %s]", fr(e$ind_lo, 3), fr(e$ind_hi, 3))),
+                         Indirect = fr(e$indirect, 3), `IC 95 % indirect` = sprintf("[%s ; %s]", fr(e$ind_lo, 3), fr(e$ind_hi, 3)),
                          Total = fr(e$total, 3), `IC 95 % total` = sprintf("[%s ; %s]", fr(e$tot_lo, 3), fr(e$tot_hi, 3)), check.names = FALSE),
               rownames = FALSE, selection = list(mode = "single", selected = 1),
               options = list(dom = "t", pageLength = 50, ordering = FALSE))
   })
-  ligne_eff <- reactive({ e <- eff(); req(e); i <- input$tab_eff_rows_selected; if (!length(i)) i <- 1; e[i, ] })
+  ligne_eff <- reactive({ e <- eff_valide(); i <- input$tab_eff_rows_selected; if (!length(i) || i[1] > nrow(e)) i <- 1L; e[i[1], , drop = FALSE] })
   output$titre_eff_diag <- renderText({ x <- ligne_eff(); sprintf("Les chemins de %s vers %s", lib(x$cause), lib(x$effet)) })
   output$eff_diag <- renderUI({
-    x <- ligne_eff(); e <- attr(eff(), "edges"); cv <- attr(eff(), "covs"); r <- res_ou_null()
-    meme <- !is.null(r) && meme_modele(r$edges, e, r$covs, cv)
-    co <- if (meme) coefs_aff(coefs()) else NULL
-    tagList(svg_diagramme(sc()$vars, e, co, interactif = FALSE, masques = masques(),
+    x <- ligne_eff(); resultat <- eff_valide(); e <- attr(resultat, "edges"); cv <- attr(resultat, "covs")
+    tagList(svg_diagramme(sc()$vars, e, coefs_aff(coefs()), interactif = FALSE, masques = masques(),
                           hl = chemins_paire(e, x$cause, x$effet, non_causal = FALSE), hauteur = 470,
                           covs = if (nrow(cv)) cv else NULL),
-      p(class = "mt-2", sprintf("Effet total %s = direct %s + indirect %s. Chaque chemin indirect vaut le produit des β le long de ses flèches ; l'effet indirect est la somme de ces produits.",
+      p(class = "mt-2", sprintf("Effet total %s = direct %s + indirect %s. Chaque chemin indirect vaut le produit des coefficients standardisés le long de ses flèches; plusieurs contributions peuvent se compenser.",
                                 fr(x$total, 3), fr(x$direct, 3), fr(x$indirect, 3))))
   })
   output$lect_eff <- renderUI({
-    e <- eff(); req(e)
-    ind <- e[e$indirect != 0, ]
-    if (!nrow(ind)) return(p("Le modèle ne contient aucun chemin indirect : tous les effets sont directs."))
+    e <- eff_valide(); liens <- attr(e, "edges")
+    a_indirect <- vapply(seq_len(nrow(e)), function(i) length(chemins_paire(liens, e$cause[i], e$effet[i], non_causal = FALSE)$ind) > 0, logical(1))
+    ind <- e[a_indirect, , drop = FALSE]
+    if (!nrow(ind)) return(p("Le graphe ne contient aucun chemin indirect. Un effet absent du graphe est fixé à zéro par la spécification."))
     lignes <- lapply(seq_len(nrow(ind)), function(i) {
-      x <- ind[i, ]; sig <- x$ind_lo > 0 | x$ind_hi < 0
-      type <- if (x$direct == 0 && sig) "médiation complète selon ce modèle (aucune flèche directe)"
-              else if (sig) "médiation partielle (il existe aussi une flèche directe)" else "effet indirect non distinct de zéro"
+      x <- ind[i, ]; fini <- all(is.finite(c(x$ind_lo, x$ind_hi)))
+      sig <- fini && (x$ind_lo > 0 || x$ind_hi < 0)
+      interpretation <- if (!fini) "intervalle indisponible : consultez les diagnostics de calcul"
+        else if (sig) "l'intervalle exclut zéro sous ce modèle"
+        else "l'intervalle contient zéro; il ne démontre pas l'absence d'un effet indirect"
       tags$li(sprintf("%s → %s : indirect %s, IC 95 %% [%s ; %s] — %s.", lib(x$cause), lib(x$effet),
-                      fr(x$indirect, 3), fr(x$ind_lo, 3), fr(x$ind_hi, 3), type))
+                      fr(x$indirect, 3), fr(x$ind_lo, 3), fr(x$ind_hi, 3), interpretation))
     })
     tagList(tags$ul(lignes),
-      p(class = "small text-muted", "« Médiation complète » décrit le modèle choisi : si vous n'avez pas mis de flèche directe, l'effet direct vaut zéro par construction. Vérifiez avec les indices de modification et les résidus que cette absence est soutenue par les données."))
+      p(class = "small text-muted", "Une flèche directe absente fixe le direct à zéro; un direct estimé imprécis ne prouve pas qu'il est nul. Un effet indirect statistique ne démontre pas à lui seul un mécanisme causal. L'ordre temporel, le plan d'étude et les causes communes possibles doivent être discutés."))
   })
 
-  # ── Comparer ──
+  # ── Comparer : spécifications et résultats complets ──
   observeEvent(input$memo, {
     r <- tryCatch(res(), error = function(e) NULL)
-    if (is.null(r) || !r$ok) { showNotification("Le modèle actuel n'est pas estimable.", type = "error"); return() }
+    if (is.null(r) || !isTRUE(r$ok)) { showNotification("Le modèle actuel n'a pas une estimation valide à mémoriser.", type = "error"); return() }
     m <- memo(); nom <- trimws(input$nom_mod); if (!nzchar(nom)) nom <- paste("Modèle", length(m) + 1)
-    if (length(m) >= 5) m <- m[-1]
-    m[[nom]] <- list(edges = edges_eff(), covs = r$covs, fm = r$fm, graine = input$graine, n = input$n,
-                     donnees = cle_donnees(), masques = masques())
-    memo(m)
-    updateTextInput(session, "nom_mod", value = paste("Modèle", LETTERS[min(26, length(m) + 1)]))
+    if (!nom %in% names(m) && length(m) >= 5L) showNotification(sprintf("Capacité de cinq modèles : %s est retiré de la liste.", names(m)[1]), type = "warning")
+    meta <- donnees_appliquees()$meta
+    meta$original_data_id <- meta$data_id; meta$data_id <- cle_donnees(); meta$variables <- actives()
+    meta$n_analyzed <- r$n
+    item <- list(edges = edges_eff(), covs = r$covs, vars = actives(), fm = r$fm, res = r,
+                 graine = meta$seed, n = r$n, donnees = cle_donnees(), masques = masques(),
+                 options = options_estimation(), data_meta = meta, model_id = signature_analyse())
+    memo(memoriser_workflow(m, nom, item))
+    updateTextInput(session, "nom_mod", value = paste("Modèle", LETTERS[min(26, length(memo()) + 1)]))
   })
   observeEvent(input$vider_memo, memo(list()))
+  memoires_comparables <- reactive({
+    m <- memo()
+    length(m) <= 1L || length(unique(vapply(m, function(x) signature_workflow(list(data = x$donnees, options = x$options)), character(1)))) == 1L
+  })
   output$tab_memo <- renderTable({
     m <- memo(); validate(need(length(m) > 0, "Mémorisez le modèle affiché dans Construire et évaluer pour commencer."))
-    do.call(rbind, lapply(names(m), function(k) { f <- m[[k]]$fm
-      data.frame(`Modèle` = k, `Flèches` = nrow(m[[k]]$edges), `Erreurs corrélées` = if (is.null(m[[k]]$covs)) 0L else nrow(m[[k]]$covs), `χ²` = fr(f[["chisq"]]), ddl = as.integer(f[["df"]]),
-                 CFI = fr(f[["cfi"]], 3), RMSEA = fr(f[["rmsea"]], 3), SRMR = fr(f[["srmr"]], 3),
-                 AIC = fr(f[["aic"]], 1), BIC = fr(f[["bic"]], 1), check.names = FALSE) }))
-  }, align = "lrrrrrrrrr")
+    do.call(rbind, lapply(names(m), function(k) { x <- m[[k]]; f <- x$fm
+      data.frame(`Modèle` = k, N = x$n, Données = substr(x$donnees, 1, 10), Estimateur = x$options$estimator,
+        `χ²` = fr(f[["chisq"]]), ddl = as.integer(f[["df"]]), CFI = fr(f[["cfi"]], 3), RMSEA = fr(f[["rmsea"]], 3),
+        SRMR = fr(f[["srmr"]], 3), AIC = fr(f[["aic"]], 1), BIC = fr(f[["bic"]], 1), check.names = FALSE) }))
+  }, align = "lrrlrrrrrrr")
   output$lect_memo <- renderUI({
     m <- memo(); req(length(m) >= 2)
-    if (length(unique(sapply(m, `[[`, "donnees"))) > 1)
-      return(div(class = "alert alert-warning", "Attention : ces modèles n'ont pas tous été estimés sur les mêmes données (graine, N ou variables mesurées différents). AIC, BIC et χ² ne sont alors pas comparables."))
+    if (!memoires_comparables()) return(div(class = "alert alert-warning", "Ces mémoires diffèrent par leurs données, leurs variables ou leurs options. Elles sont conservées pour la traçabilité, sans classement global par AIC/BIC. La comparaison sélectionnée ci-dessous vérifie sa validité."))
     aic <- sapply(m, function(x) x$fm[["aic"]]); bic <- sapply(m, function(x) x$fm[["bic"]])
-    p(sprintf("Plus petit AIC : %s ; plus petit BIC : %s. Ces critères pèsent l'ajustement contre la complexité ; ils classent des modèles, ils ne disent pas si le meilleur est bon.",
+    p(sprintf("Parmi ces analyses comparables : plus petit AIC, %s ; plus petit BIC, %s. Ce classement ne démontre ni un bon ajustement absolu ni la causalité.",
               names(m)[which.min(aic)], names(m)[which.min(bic)]))
   })
   output$ui_cmp <- renderUI({
     m <- memo(); if (length(m) < 2) return(p(class = "text-muted", "Mémorisez au moins deux modèles."))
     tagList(selectInput("cmp1", "Modèle 1", names(m), names(m)[1]), selectInput("cmp2", "Modèle 2", names(m), names(m)[2]))
   })
-  output$cmp_res <- renderUI({
+  comparaison_courante <- reactive({
     m <- memo(); req(length(m) >= 2, input$cmp1 %in% names(m), input$cmp2 %in% names(m), input$cmp1 != input$cmp2)
-    a <- m[[input$cmp1]]; b <- m[[input$cmp2]]
-    if (a$donnees != b$donnees) return(div(class = "alert alert-warning", "Ces deux modèles n'ont pas été estimés sur les mêmes données (graine, N ou variables mesurées différents)."))
-    emb <- emboites(a$edges, b$edges, a$covs, b$covs)
-    if (a$fm[["df"]] == b$fm[["df"]] && abs(a$fm[["chisq"]] - b$fm[["chisq"]]) < 1e-6)
-      return(div(class = "alert alert-info", HTML(sprintf("<b>Modèles équivalents</b> : même χ² (%s) et mêmes ddl (%d). Les données ne permettent pas de choisir entre ces deux représentations ; seule la théorie (ou le plan de recherche) le peut.",
-                                                          fr(a$fm[["chisq"]]), as.integer(a$fm[["df"]])))))
-    if (emb == 0) return(p(HTML(sprintf("Ces modèles ne sont <b>pas emboîtés</b> : le test du χ² de différence ne s'applique pas. Comparez AIC (%s contre %s) et BIC (%s contre %s) : le plus petit est préféré.",
-                                       fr(a$fm[["aic"]], 1), fr(b$fm[["aic"]], 1), fr(a$fm[["bic"]], 1), fr(b$fm[["bic"]], 1)))))
-    simple <- if (emb == 1) a else b; complexe <- if (emb == 1) b else a
-    nsimple <- if (emb == 1) input$cmp1 else input$cmp2; ncomplexe <- if (emb == 1) input$cmp2 else input$cmp1
-    dchi <- simple$fm[["chisq"]] - complexe$fm[["chisq"]]; ddf <- simple$fm[["df"]] - complexe$fm[["df"]]
-    pv <- pchisq(dchi, ddf, lower.tail = FALSE)
-    p(HTML(sprintf("<b>%s</b> est emboîté dans <b>%s</b> (il en retire %d flèche(s)). Δχ² = %s, Δddl = %d, p %s. %s",
-      nsimple, ncomplexe, as.integer(ddf), fr(dchi), as.integer(ddf), fpe(pv),
-      if (pv < .05) sprintf("Retirer ces flèches dégrade significativement l'ajustement : les données soutiennent le modèle plus complet (%s).", ncomplexe)
-      else sprintf("Retirer ces flèches ne dégrade pas significativement l'ajustement : on peut préférer le modèle plus simple (%s), par parcimonie.", nsimple))))
+    compare_modeles(m[[input$cmp1]], m[[input$cmp2]])
+  })
+  output$cmp_res <- renderUI({
+    z <- comparaison_courante()
+    tagList(div(class = if (z$type %in% c("incomparable", "invalid", "undetermined")) "alert alert-warning" else "alert alert-info", z$message),
+      if (length(z$warnings)) p(class = "small text-muted", paste(unique(z$warnings), collapse = " ")),
+      if (identical(z$type, "nested") && all(is.finite(c(z$statistic, z$df, z$pvalue)))) tagList(
+        p(sprintf("Test de différence : Δχ² = %s, Δddl = %d, p %s. Méthode : %s.", fr(z$statistic), as.integer(z$df), fpe(z$pvalue), z$method)),
+        p(if (z$pvalue < .05) "Les restrictions testées dégradent l'ajustement au seuil choisi. Leur interprétation dépend de la question et du plan d'analyse."
+          else "Le test ne détecte pas de dégradation au seuil choisi. Cela ne démontre pas que les paramètres restreints sont exactement nuls; examinez précision, puissance et intérêt théorique.")))
   })
   output$cmp_d1 <- renderUI({ m <- memo(); req(input$cmp1 %in% names(m)); tagList(strong(input$cmp1), svg_diagramme(sc()$vars, m[[input$cmp1]]$edges, interactif = FALSE, masques = m[[input$cmp1]]$masques, covs = m[[input$cmp1]]$covs)) })
   output$cmp_d2 <- renderUI({ m <- memo(); req(input$cmp2 %in% names(m)); tagList(strong(input$cmp2), svg_diagramme(sc()$vars, m[[input$cmp2]]$edges, interactif = FALSE, masques = m[[input$cmp2]]$masques, covs = m[[input$cmp2]]$covs)) })
 
-  # ── Répliquer l'étude ──
-  observeEvent(input$n, updateSliderInput(session, "rep_n", value = input$n))
+  # ── Répliquer l'étude : référence et provenance explicites ──
+  observeEvent(donnees_appliquees(), {
+    if (!import_mode()) updateSliderInput(session, "rep_n", value = max(50, min(2000, round(donnees_appliquees()$meta$n / 50) * 50)))
+  })
   repl <- eventReactive(input$go_rep, {
-    e <- edges_eff()
-    validate(need(nrow(e) > 0, "Le modèle actuel ne contient aucune flèche."))
-    cv <- covs_eff()
-    validate(need(!length(paires_arc(e, cv)), "Modèle non identifié (flèche et corrélation d'erreurs entre les mêmes variables) : impossible à répliquer."))
+    validate(need(!import_mode(), "La simulation de réplications nécessite un modèle générateur spécifié. Elle n'est pas déduite automatiquement des données importées."))
+    e <- edges_eff(); r <- res()
+    validate(need(isTRUE(r$ok), "Le modèle courant doit avoir une estimation valide avant cette simulation."))
+    validate(need(is.finite(input$graine_rep) && input$graine_rep >= 1, "Saisissez une graine de réplication valide."))
+    cv <- covs_eff(); opt <- options_estimation(); sig <- signature_rep()
     out <- withProgress(message = "Réplications en cours…",
-      repliquer(input$scen, e, actives(), input$rep_n, as.integer(input$rep_R), graine = input$graine, covs_u = cv))
+      repliquer(input$scen, e, actives(), input$rep_n, as.integer(input$rep_R),
+                graine = as.integer(input$graine_rep), covs_u = cv, estimator = opt$estimator, inference = TRUE))
     out$masques <- masques(); out$vrai_exact <- !length(masques()) && meme_modele(e, sc()$vrai, cv, vrai_cov(sc()))
+    out$scenario_title <- sc()$titre; out$scenario_id <- input$scen; out$seed <- as.integer(input$graine_rep)
+    out$options <- utils::modifyList(if (is.null(out$options)) list() else out$options, opt)
+    out$computed_at <- format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")
+    attr(out, "workflow_signature") <- sig
     out
   })
-  output$rep_tab <- renderUI(VMh({
-    x <- repl()
-    pct <- function(z) paste0(fr(100 * mean(z, na.rm = TRUE), 0), " %")
-    ligne <- function(nom, d, df) tags$tr(tags$td(strong(nom)), tags$td(df),
-      tags$td(if (df > 0) pct(d$pvalue < .05) else "—"), tags$td(if (df > 0) pct(d$cfi >= .95) else "—"),
-      tags$td(if (df > 0) pct(d$rmsea <= .06) else "—"))
-    rej_u <- if (x$df_u > 0) mean(x$u$pvalue < .05) else NA; rej_v <- mean(x$v$pvalue < .05)
-    txt <- if (is.na(rej_u) && x$vrai_exact) "Votre modèle est le vrai modèle, et il est saturé (0 ddl) : il s'ajuste parfaitement à chaque réplication. Seuls les coefficients ci-dessous disent quelque chose : leur dispersion montre ce que le hasard d'échantillonnage peut faire."
-      else if (x$vrai_exact) sprintf("Votre modèle est le vrai modèle : il n'est rejeté que %s des fois, ce qui est le taux d'erreur attendu (5 %%). Un modèle juste est parfois rejeté par malchance.", pct(x$u$pvalue < .05))
-      else if (is.na(rej_u)) "Votre modèle est saturé (0 ddl) : il s'ajuste parfaitement à chaque réplication, qu'il soit juste ou non. Son ajustement ne peut rien révéler ; seuls les coefficients ci-dessous disent quelque chose."
-      else if (rej_u < .5) sprintf("Votre modèle diffère du vrai modèle, mais avec N = %d le test du χ² ne le rejette que dans %s des réplications : la puissance manque pour détecter l'erreur. Augmentez N et relancez.", x$n, pct(x$u$pvalue < .05))
-      else if (rej_u < .9) sprintf("Votre modèle diffère du vrai modèle ; avec N = %d, le test du χ² le rejette dans %s des réplications. Une seule étude a donc une chance réelle de passer à côté de l'erreur.", x$n, pct(x$u$pvalue < .05))
-      else sprintf("Avec N = %d, le test du χ² détecte presque toujours l'erreur de spécification de votre modèle (%s des réplications).", x$n, pct(x$u$pvalue < .05))
-    tagList(
-      tags$table(class = "table table-sm",
-        tags$thead(tags$tr(tags$th(""), tags$th("ddl"), tags$th("χ² rejette (p < 0,05)"), tags$th("CFI ≥ 0,95"), tags$th("RMSEA ≤ 0,06"))),
-        tags$tbody(ligne("Votre modèle", x$u, x$df_u), ligne("Vrai modèle", x$v, x$df_v))),
-      p(if (x$df_v > 0) sprintf("%d réplications de N = %d. Le vrai modèle est rejeté dans %s des cas : c'est le risque α de 5 %%, puisqu'il est juste.", x$R, x$n, pct(x$v$pvalue < .05))
-        else sprintf("%d réplications de N = %d. Le vrai modèle est saturé : son ajustement ne peut pas être testé.", x$R, x$n)),
-      div(class = if (x$vrai_exact) "verdict-bon" else "verdict-acceptable", txt),
-      if (length(x$masques)) div(class = "verdict-acceptable mt-2", sprintf(
-        "Variables non mesurées : %s. Le vrai modèle est ajusté avec toutes les variables ; le vôtre, sans elles. Un modèle peut s'ajuster très bien et donner des coefficients faux : regardez leur distribution ci-dessous.",
-        paste(lib(x$masques), collapse = ", "))))
-  }))
+  repl_etat <- reactive(tryCatch(list(result = repl(), erreur = ""),
+    error = function(e) list(result = NULL, erreur = conditionMessage(e))))
+  repl_observe <- reactive(repl_etat()$result)
+  repl_valide <- reactive({
+    validate(need(!import_mode(), "Les réplications ci-dessus concernent les scénarios avec générateur connu."))
+    x <- repl_observe(); validate(need(!is.null(x), "Lancez les réplications pour ce modèle."))
+    validate(need(resultat_courant_workflow(x, signature_rep()), "Le modèle, le scénario ou les réglages ont changé. Relancez les réplications."))
+    x
+  })
+  output$etat_rep <- renderUI({
+    x <- repl_observe()
+    if (is.null(x)) {
+      msg <- repl_etat()$erreur
+      return(if (nzchar(msg)) div(class = "alert alert-warning", paste("Réplications interrompues :", msg)) else NULL)
+    }
+    courant <- !import_mode() && resultat_courant_workflow(x, signature_rep())
+    div(class = if (courant) "alert alert-info" else "alert alert-warning",
+      if (courant) "Simulation à jour. " else "Simulation précédente : relancez pour les réglages courants. ",
+      sprintf("%s ; N = %d ; %d réplications demandées ; graine %d ; %s.", x$scenario_title, x$n, x$R, x$seed, x$computed_at))
+  })
+  output$rep_tab <- renderUI({
+    x <- repl_valide(); s <- x$summary; dg <- x$diagnostics
+    pct <- function(z) ifelse(is.finite(z), paste0(fr(100 * z, 1), " %"), "—")
+    lignes <- lapply(seq_len(nrow(s)), function(i) tags$tr(tags$td(s$model[i]), tags$td(s$attempted[i]),
+      tags$td(s$valid[i]), tags$td(s$failed[i]), tags$td(pct(s$rejection[i])), tags$td(pct(s$rejection_mcse[i]))))
+    interpretation <- if (x$df_u == 0) "Le modèle candidat est saturé : l'ajustement global ne peut pas départager ses interprétations. Examinez les paramètres et leurs incertitudes."
+      else if (isTRUE(x$population_compatible)) "Le modèle candidat reproduit la covariance de population du scénario. Le taux de rejet mesure ici une erreur de première espèce, avec une fluctuation Monte-Carlo. Des graphes différents peuvent être compatibles avec la même population."
+      else "Le modèle candidat impose des contraintes incompatibles avec la population de ce scénario. Le taux de rejet mesure la capacité du test global à détecter cette discordance; il ne mesure pas la puissance d'un chemin particulier."
+    tagList(tags$table(class = "table table-sm", tags$thead(tags$tr(tags$th("Modèle"), tags$th("Demandées"), tags$th("Valides"), tags$th("Échecs"),
+      tags$th("Rejet du test global"), tags$th("Erreur Monte-Carlo"))), tags$tbody(lignes)),
+      p(interpretation),
+      p(class = "small text-muted", "Les proportions utilisent les réplications valides, dont le nombre est indiqué. L'erreur Monte-Carlo quantifie l'incertitude due au nombre fini de réplications; elle n'est pas l'erreur-type d'un coefficient dans une étude."),
+      if (length(x$masques)) p(sprintf("Variables non mesurées dans le modèle candidat : %s. Le modèle générateur est évalué avec toutes ses variables.", paste(lib(x$masques), collapse = ", "))))
+  })
   output$rep_plot <- renderPlot({
-    x <- repl(); e <- x$edges; req(all(c(e$de, e$vers) %in% sc()$vars$nom))
-    d <- data.frame(chemin = factor(rep(paste(lib(e$de), "→", lib(e$vers)), each = x$R), levels = paste(lib(e$de), "→", lib(e$vers))),
-                    beta = as.vector(x$beta))
-    ref <- data.frame(chemin = factor(levels(d$chemin), levels = levels(d$chemin)), vrai = x$vrai_beta,
-                      moy = colMeans(x$beta))
+    x <- repl_valide(); e <- x$edges; nr <- nrow(x$beta)
+    d <- data.frame(chemin = factor(rep(paste(lib(e$de), "→", lib(e$vers)), each = nr), levels = paste(lib(e$de), "→", lib(e$vers))), beta = as.vector(x$beta))
+    d <- d[is.finite(d$beta), , drop = FALSE]
+    validate(need(nrow(d) > 0, "Aucune réplication valide pour tracer les coefficients."))
+    ref <- data.frame(chemin = factor(levels(d$chemin), levels = levels(d$chemin)), cible = x$reference_beta,
+                      moy = colMeans(x$beta, na.rm = TRUE))
     ggplot(d, aes(beta)) + geom_histogram(bins = 30, fill = COUL[["bleu"]], colour = "white", alpha = .85) +
-      geom_vline(data = ref, aes(xintercept = vrai), colour = COUL[["rouge"]], linewidth = 1.3) +
+      geom_vline(data = ref, aes(xintercept = cible), colour = COUL[["rouge"]], linewidth = 1.3) +
       geom_vline(data = ref, aes(xintercept = moy), colour = "#173d61", linetype = "dashed", linewidth = 1) +
-      facet_wrap(~chemin, scales = "free", ncol = 2) +
-      labs(x = "β estimé", y = "Nombre de réplications") + theme_minimal(base_size = 16) +
-      theme(strip.text = element_text(face = "bold", size = 15))
-  }, height = function() { x <- tryCatch(repl(), error = function(e) NULL); if (is.null(x)) 300 else 230 * ceiling(nrow(x$edges) / 2) + 60 })
-  output$rep_lect <- renderUI(VMh({
-    x <- repl(); req(all(c(x$edges$de, x$edges$vers) %in% sc()$vars$nom)); e <- x$edges; m <- colMeans(x$beta)
-    q <- apply(x$beta, 2, quantile, c(.025, .975))
-    lignes <- lapply(seq_len(nrow(e)), function(i) {
-      biais <- m[i] - x$vrai_beta[i]
-      tags$li(sprintf("%s : vrai β = %s, moyenne des estimations = %s, 95 %% des estimations entre %s et %s%s",
-        paste(lib(e$de[i]), "→", lib(e$vers[i])), fr(x$vrai_beta[i]), fr(m[i]), fr(q[1, i]), fr(q[2, i]),
-        if (abs(biais) > .05) sprintf(" — biais de %s%s : le modèle ne correspond pas au vrai modèle, et cette flèche absorbe des chemins qui manquent.",
-                                       if (biais > 0) "+" else "", fr(biais)) else " — pas de biais notable."))
-    })
-    tagList(p(class = "small", span(style = paste0("color:", COUL[["rouge"]], ";font-weight:600"), "Trait rouge : vrai β"),
-              " (0 si la flèche n'existe pas dans le vrai modèle). ", strong("Tirets : "), "moyenne des estimations."),
-      tags$ul(lignes),
-      p(class = "small text-muted", "La largeur de chaque histogramme montre la variabilité d'échantillonnage : elle rétrécit quand N augmente. Un biais, lui, ne diminue pas avec N : seul un meilleur modèle le corrige."))
-  }))
+      facet_wrap(~chemin, scales = "free", ncol = 2) + labs(x = "Coefficient standardisé estimé", y = "Réplications valides") +
+      theme_minimal(base_size = 16) + theme(strip.text = element_text(face = "bold", size = 15))
+  }, height = function() { x <- repl_observe(); if (is.null(x)) 300 else 230 * ceiling(nrow(x$edges) / 2) + 60 })
+  output$rep_lect <- renderUI({
+    x <- repl_valide()
+    tagList(p("Trait rouge : coefficient de population du modèle candidat, ajusté à la population du scénario. Tirets : moyenne des estimations."),
+      p("Cette référence correspond au même paramètre que l'estimation. Une flèche inversée ou un médiateur omis peut changer la quantité visée : le coefficient ne se compare alors pas automatiquement au coefficient causal du générateur."),
+      p(class = "small text-muted", "Le biais d'estimation, sa précision Monte-Carlo et la couverture sont présentés ci-dessous. La dispersion des estimations tend à diminuer avec N; elle ne mesure pas à elle seule la validité causale du modèle."))
+  })
+  output$rep_param <- renderTable({
+    x <- repl_valide(); a <- x$parameter_summary
+    validate(need(!is.null(a) && nrow(a), "Aucune synthèse de paramètres disponible."))
+    data.frame(Chemin = paste(lib(a$de), "→", lib(a$vers)), `b cible` = fr(a$target_b, 3), `b moyen` = fr(a$mean_b, 3),
+      Biais = fr(a$bias_b, 3), `Erreur MC du biais` = fr(a$mcse_bias_b, 3), `Rejet H₀ : b = 0` = fr(a$power, 3),
+      `Erreur MC du rejet` = fr(a$power_mcse, 3), `Couverture IC 95 %` = fr(a$coverage, 3),
+      `Erreur MC couverture` = fr(a$coverage_mcse, 3), Valides = a$valid, Échecs = a$failed, check.names = FALSE)
+  }, digits = 3)
+  output$rep_ind <- renderTable({
+    x <- repl_valide(); a <- x$indirect_summary
+    validate(need(!is.null(a) && nrow(a), "Le modèle ne fournit pas d'effet indirect pour cette synthèse."))
+    data.frame(Paire = paste(lib(a$cause), "→", lib(a$effet)), Cible = fr(a$target, 3), Moyenne = fr(a$mean, 3),
+      Biais = fr(a$bias, 3), `Erreur MC du biais` = fr(a$mcse_bias, 3), `Rejet H₀ : indirect = 0` = fr(a$power, 3),
+      `Erreur MC du rejet` = fr(a$power_mcse, 3), `Couverture IC 95 %` = fr(a$coverage, 3),
+      Valides = a$valid, Échecs = a$failed, Méthode = a$method, check.names = FALSE)
+  }, digits = 3)
 
   # ── Vérité ──
   comparaison_vrai <- reactive({
+    validate(need(!import_mode(), "Aucun modèle générateur connu n'est attribué aux données importées."))
     e <- edges_eff(); v <- sc()$vrai; mq <- masques()
     ke <- paste(e$de, e$vers); kv <- paste(v$de, v$vers)
     tous <- rbind(e, v[!kv %in% ke, c("de", "vers")])
@@ -1100,34 +1358,49 @@ server <- function(input, output, session) {
   }, align = "llrr")
   output$lect_vrai <- renderUI(VMh({
     cv <- comparaison_vrai(); n <- table(factor(cv$statut, c("juste", "superflue", "manquante")))
-    tagList(p(sprintf("Votre modèle retrouve %d des %d flèches du vrai modèle, en ajoute %d absente(s) du vrai modèle et en omet %d. Une flèche superflue coûte peu en ajustement (son β estimé devrait être proche de 0) ; une flèche manquante se voit dans les résidus et les indices de modification — si l'échantillon est assez grand pour la détecter.",
+    tagList(p(sprintf("Votre graphe partage %d des %d flèches du générateur, en ajoute %d et en omet %d. Cette comparaison graphique est descriptive : des graphes différents peuvent représenter la même covariance, et leurs coefficients peuvent viser des quantités différentes.",
               n[["juste"]], nrow(sc()$vrai), n[["superflue"]], n[["manquante"]])),
       if (length(masques())) div(class = "verdict-acceptable", sprintf(
-        "Variables non mesurées : %s. Les β estimés des autres flèches peuvent être biaisés : ils absorbent les chemins qui passaient par ces variables. Comparez la colonne « β vrai » à « β estimé ».",
+        "Variables non mesurées : %s. L'omission peut changer la quantité représentée par les autres flèches. Avant d'interpréter un écart comme un biais, précisez l'effet visé et les hypothèses causales.",
         paste(lib(masques()), collapse = ", "))))
   }))
 
   # ── Rapport ──
-  # ── Rapport : un document complet, à compléter par la justification théorique ──
+  # ── Journal des décisions et rapport ──
+  observeEvent(input$consigner_decision, {
+    texte <- trimws(input$decision_note)
+    if (!nzchar(texte)) { showNotification("Écrivez la décision ou sa justification avant de la consigner.", type = "warning"); return() }
+    decisions(rbind(decisions(), data.frame(date = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"), decision = texte,
+      data_id = cle_donnees(), model_id = signature_analyse(), stringsAsFactors = FALSE)))
+    updateTextAreaInput(session, "decision_note", value = "")
+  })
+  output$journal_decisions <- renderTable({
+    d <- decisions(); if (!nrow(d)) return(NULL)
+    data.frame(Date = d$date, Décision = d$decision, Données = substr(d$data_id, 1, 10), check.names = FALSE)
+  })
   tab_html <- function(df, align = NULL) {
     al <- if (is.null(align)) rep("left", ncol(df)) else align
     tags$table(class = "table table-sm rapport-tab",
       tags$thead(tags$tr(lapply(seq_along(df), function(j) tags$th(style = sprintf("text-align:%s", al[j]), names(df)[j])))),
       tags$tbody(lapply(seq_len(nrow(df)), function(i) tags$tr(lapply(seq_along(df), function(j)
-        tags$td(style = sprintf("text-align:%s", al[j]), HTML(as.character(df[i, j]))))))))
+        tags$td(style = sprintf("text-align:%s", al[j]), as.character(df[i, j])))))))
   }
   rapport_html <- reactive({
     r <- res(); req(r$ok); cf <- coefs(); fm <- r$fm; lec <- lecture_ajustement(fm)
     d <- donnees_eff(); v <- r$vars; en <- unique(r$edges$vers); ex <- setdiff(unique(r$edges$de), en)
-    k <- length(ex); pp <- length(v); infos <- pp * (pp + 1) / 2 - k * (k + 1) / 2
-    type <- if (length(r$arcs_bow)) "non récursif (flèche et corrélation d'erreurs entre les mêmes variables : non identifié)"
-            else if (nrow(r$covs)) "partiellement récursif (erreurs corrélées entre variables non reliées par une flèche)" else "récursif (sans boucle, erreurs indépendantes)"
+    k <- length(ex); pp <- length(v); infos <- fm[["npar"]] + fm[["df"]]
+    meta <- donnees_appliquees()$meta; opt <- options_estimation()
+    type <- if (length(r$arcs_bow)) "sans boucle dirigée, avec flèche et covariance résiduelle pour une même paire; contrôle numérique d'identification locale satisfait, sans garantie d'unicité globale"
+            else if (nrow(r$covs)) "sans boucle dirigée, avec covariances résiduelles" else "sans boucle dirigée, erreurs non corrélées dans la spécification"
     nar <- function(x) ifelse(is.na(x), "—", x)
     # Coefficients
-    tc <- data.frame(Chemin = paste(lib(cf$de), "→", lib(cf$vers)), b = nar(fr(cf$b)), `E.-T.` = nar(fr(cf$se)), z = nar(fr(cf$z)),
+    tc <- data.frame(Chemin = paste(lib(cf$de), "→", lib(cf$vers)), b = nar(fr(cf$b)),
+                     `IC 95 % de b` = sprintf("[%s ; %s]", nar(fr(cf$ci_lower)), nar(fr(cf$ci_upper))), `E.-T.` = nar(fr(cf$se)), z = nar(fr(cf$z)),
                      p = nar(fp(cf$p)), `β` = nar(fr(cf$beta)), check.names = FALSE)
-    if (nrow(r$err_cov)) tc <- rbind(tc, data.frame(Chemin = paste("Erreurs", lib(r$err_cov$a), "↔", lib(r$err_cov$b)), b = "", `E.-T.` = "", z = "",
-                                                    p = nar(fp(r$err_cov$p)), `β` = paste("r =", fr(r$err_cov$r)), check.names = FALSE))
+    pe_cv <- r$pe[r$pe$op == "~~" & r$pe$lhs != r$pe$rhs & r$pe$lhs %in% en & r$pe$rhs %in% en, ]
+    if (nrow(pe_cv)) tc <- rbind(tc, data.frame(Chemin = paste("Erreurs", lib(pe_cv$lhs), "↔", lib(pe_cv$rhs)), b = nar(fr(pe_cv$est)),
+      `IC 95 % de b` = sprintf("[%s ; %s]", nar(fr(pe_cv$ci.lower)), nar(fr(pe_cv$ci.upper))), `E.-T.` = nar(fr(pe_cv$se)), z = nar(fr(pe_cv$z)),
+      p = nar(fp(pe_cv$pvalue)), `β` = paste("r =", nar(fr(pe_cv$std.all))), check.names = FALSE))
     # Résidus et pistes
     ix <- which(lower.tri(r$rc), arr.ind = TRUE); vr <- r$rc[ix]; o <- head(order(-abs(vr)), 3)
     rn <- rownames(r$rc)
@@ -1135,10 +1408,10 @@ server <- function(input, output, session) {
                        z = if (is.null(r$rz)) "—" else nar(fr(r$rz[cbind(rn[ix[o, 1]], rn[ix[o, 2]])], 1)), check.names = FALSE)
     mi <- r$mi; mi <- if (is.null(mi)) NULL else head(mi[mi$mi >= 3.84, ], 3)
     # Effets (s'ils ont été calculés pour ce modèle)
-    e <- tryCatch(eff(), error = function(err) NULL)
-    e_ok <- !is.null(e) && meme_modele(attr(e, "edges"), r$edges, attr(e, "covs"), r$covs)
+    e <- eff_observe()
+    e_ok <- resultat_courant_workflow(e, signature_eff()) && isTRUE(attr(e, "diagnostics")$valid)
     # Historique et comparaisons
-    j <- journal(); m <- memo(); ok_m <- reussies()[[input$scen]]
+    j <- journal(); m <- memo(); ok_m <- if (import_mode()) NULL else reussies()[[input$scen]]
     tagList(
       h3(sprintf("Analyse des chemins — %s", sc()$titre)),
       p(class = "text-muted", sprintf("Rapport produit par simPath le %s.", format(Sys.Date(), "%d/%m/%Y"))),
@@ -1146,16 +1419,19 @@ server <- function(input, output, session) {
 
       h4("1. Données"),
       p(sprintf("%s, %d variables observées.%s",
-                if (pub()) sprintf("N = %d observations : données de l'étude publiée, reconstituées à partir de sa matrice (%s)", r$n, sc()$publie$source)
-                else sprintf("N = %d observations simulées (graine %d)", r$n, input$graine), length(v),
+                if (pub()) sprintf("N = %d observations synthétiques calibrées sur la matrice publiée (%s)", nrow(d), sc()$publie$source)
+                else if (import_mode()) sprintf("N = %d observations importées", nrow(d))
+                else sprintf("N = %d observations simulées (graine appliquée %d)", nrow(d), meta$seed), length(v),
                 if (length(masques())) sprintf(" Variables non mesurées dans cette étude : %s.", paste(lib(masques()), collapse = ", ")) else "")),
-      tab_html(data.frame(Variable = lib(names(d)), Moyenne = fr(colMeans(d)), `Écart-type` = fr(sapply(d, sd)), check.names = FALSE), c("left", "right", "right")),
-      { R <- cor(d); R[upper.tri(R, diag = TRUE)] <- NA
+      p(sprintf("N analysé : %d. Identifiant des données analysées : %s. Estimateur : %s. Traitement des manquants : %s.", r$n, cle_donnees(), opt$estimator, opt$missing)),
+      if (anyNA(d)) p("Les descriptifs utilisent les valeurs disponibles; les corrélations descriptives utilisent les paires disponibles. Ils ne remplacent pas la procédure d'estimation choisie."),
+      tab_html(data.frame(Variable = lib(names(d)), Moyenne = fr(colMeans(d, na.rm = TRUE)), `Écart-type` = fr(sapply(d, sd, na.rm = TRUE)), check.names = FALSE), c("left", "right", "right")),
+      { R <- cor_descriptive_workflow(d); R[upper.tri(R, diag = TRUE)] <- NA
         tab_html(cbind(Variable = lib(names(d)), as.data.frame(apply(R, 2, function(x) ifelse(is.na(x), "", fr(x))), check.names = FALSE)) |>
                    setNames(c("Corrélations", lib(names(d)))), c("left", rep("right", ncol(d)))) },
 
       h4("2. Modèle"),
-      svg_diagramme(sc()$vars, edges_eff(), coefs_aff(cf), r$r2, interactif = FALSE, masques = masques(), rexo = cor(d),
+      svg_diagramme(sc()$vars, edges_eff(), coefs_aff(cf), r$r2, interactif = FALSE, masques = masques(), rexo = cor_modele_workflow(r),
                     erreurs = erreurs_aff(r, TRUE), covs = covs_aff(r)),
       tags$ul(
         tags$li(sprintf("Variables exogènes : %s. Variables endogènes : %s.", if (k) paste(lib(ex), collapse = ", ") else "aucune",
@@ -1169,9 +1445,12 @@ server <- function(input, output, session) {
 
       h4("3. Démarche"),
       if (!is.null(j) && nrow(j)) tagList(p("Modifications successives apportées au modèle pendant la séance (de la plus ancienne à la plus récente) :"),
-        tab_html(data.frame(`Étape` = seq_len(nrow(j)), Modification = j$quoi,
+        tab_html(data.frame(`Étape` = seq_len(nrow(j)), Modification = j$quoi, `N analysé` = j$n,
+                            Données = substr(j$cle, 1, 10), Options = paste(j$estimator, j$missing, sep = "/"),
                             `χ² (ddl)` = ifelse(is.na(j$chisq), "—", sprintf("%s (%d)", fr(j$chisq, 1), as.integer(j$df))),
-                            CFI = ifelse(is.na(j$cfi), "—", fr(j$cfi, 3)), check.names = FALSE), c("right", "left", "right", "right"))),
+                            CFI = ifelse(is.na(j$cfi), "—", fr(j$cfi, 3)), check.names = FALSE), c("right", "left", "right", "left", "left", "right", "right"))),
+      if (nrow(decisions())) tagList(h5("Décisions et justifications consignées"),
+        tab_html(data.frame(Date = decisions()$date, Décision = decisions()$decision, Données = substr(decisions()$data_id, 1, 10), check.names = FALSE))),
       p(class = "text-muted", em("Toute modification guidée par les résidus ou les indices de modification doit être signalée comme telle et confirmée sur d'autres données.")),
 
       h4("4. Ajustement global"),
@@ -1180,14 +1459,15 @@ server <- function(input, output, session) {
                    fr(fm[["cfi"]], 3), sprintf("%s [%s ; %s]", fr(fm[["rmsea"]], 3), fr(fm[["rmsea.ci.lower"]], 3), fr(fm[["rmsea.ci.upper"]], 3)), fr(fm[["srmr"]], 3)),
         `Repère` = c("—", "> 0,05", "≥ 0,95", "≤ 0,06", "≤ 0,08"), check.names = FALSE), c("left", "right", "right")),
       p(lec$texte),
-      if (isTRUE(r$non_ident) || length(r$arcs_bow)) p(strong("Attention : modèle non identifié ; les estimations ne doivent pas être interprétées.")),
+      if (length(r$warnings)) p(strong("Avertissements du moteur : "), paste(unique(r$warnings), collapse = " ")),
 
       h4("5. Coefficients"),
-      tab_html(tc, c("left", rep("right", 5))),
-      tab_html(data.frame(Variable = lib(names(r$r2)), `R²` = fr(r$r2), `Variance d'erreur (1 − R²)` = fr(r$err_var[names(r$r2)]), check.names = FALSE),
+      tab_html(tc, c("left", rep("right", 6))),
+      if (nrow(pe_cv)) p(class = "small text-muted", "Dans les lignes Erreurs, la colonne b contient la covariance résiduelle dans les unités originales; r est la corrélation entre les termes d'erreur."),
+      tab_html(data.frame(Variable = lib(names(r$r2)), `R²` = fr(r$r2), `Variance d'erreur standardisée (1 − R²)` = fr(r$err_var[names(r$r2)]), check.names = FALSE),
                c("left", "right", "right")),
       { i <- which.max(abs(cf$beta))
-        p(sprintf("Le chemin le plus fort est %s → %s (β = %s). Les coefficients sont des effets partiels : chacun tient constantes les autres causes de la même variable.",
+        p(sprintf("Le coefficient standardisé le plus grand en valeur absolue est %s → %s (β = %s). Cette observation n'est pas un test de différence entre coefficients. Chaque coefficient appartient à une équation structurelle dont les autres prédicteurs et les covariances résiduelles doivent être précisés; il ne se réduit pas toujours à une pente de régression conditionnelle observée.",
                   lib(cf$de[i]), lib(cf$vers[i]), fr(cf$beta[i]))) },
 
       h4("6. Diagnostic"),
@@ -1197,33 +1477,55 @@ server <- function(input, output, session) {
                             `Baisse du χ²` = fr(mi$mi, 1), `Valeur attendue` = fr(mi$sepc.all), check.names = FALSE), c("left", "right", "right")))
       else p("Aucun indice de modification ne dépasse 3,84."),
 
-      h4("7. Effets directs, indirects et totaux"),
+      h4("7. Effets standardisés (std.all) : directs, indirects et totaux"),
       if (e_ok) tagList(
         tab_html(data.frame(Cause = lib(e$cause), Effet = lib(e$effet), Direct = fr(e$direct, 3), Indirect = fr(e$indirect, 3),
-                            `IC 95 % indirect` = ifelse(e$indirect == 0, "—", sprintf("[%s ; %s]", fr(e$ind_lo, 3), fr(e$ind_hi, 3))),
-                            Total = fr(e$total, 3), check.names = FALSE), c("left", "left", rep("right", 4))),
-        p(class = "small text-muted", sprintf("Intervalles bootstrap percentile (%d rééchantillonnages).", attr(e, "B"))))
+                            `IC 95 % indirect` = sprintf("[%s ; %s]", fr(e$ind_lo, 3), fr(e$ind_hi, 3)),
+                            Total = fr(e$total, 3), `IC 95 % total` = sprintf("[%s ; %s]", fr(e$tot_lo, 3), fr(e$tot_hi, 3)), check.names = FALSE), c("left", "left", rep("right", 5))),
+        p(class = "small text-muted", sprintf("Intervalles bootstrap percentile : %d tirages demandés, %d valides et %d échecs. Graine %d. Résultat lié aux données et au modèle ci-dessus.",
+          attr(e, "diagnostics")$attempted, attr(e, "diagnostics")$successful, attr(e, "diagnostics")$failed, attr(e, "seed"))))
       else p(class = "text-muted", em("Calculez les effets dans l'onglet Effets indirects pour les inclure ici.")),
 
-      if (length(m)) tagList(h4("8. Modèles comparés"),
-        tab_html(do.call(rbind, lapply(names(m), function(x) { f <- m[[x]]$fm
-          data.frame(`Modèle` = x, `χ² (ddl)` = sprintf("%s (%d)", fr(f[["chisq"]]), as.integer(f[["df"]])), CFI = fr(f[["cfi"]], 3),
-                     RMSEA = fr(f[["rmsea"]], 3), AIC = fr(f[["aic"]], 1), BIC = fr(f[["bic"]], 1), check.names = FALSE) })),
-          c("left", rep("right", 5)))),
+      if (length(m)) tagList(h4("8. Modèles mémorisés et comparabilité"),
+        if (!memoires_comparables()) p(strong("Attention : ces mémoires ne partagent pas les mêmes données, variables ou options. Aucun classement global ni test entre toutes ces lignes n'est justifié.")),
+        tab_html(do.call(rbind, lapply(names(m), function(nom) { a <- m[[nom]]; f <- a$fm
+          data.frame(Modèle = nom, N = a$n, Données = substr(a$donnees, 1, 10), Options = paste(a$options$estimator, a$options$missing, sep = "/"),
+                     `χ² (ddl)` = sprintf("%s (%d)", fr(f[["chisq"]]), as.integer(f[["df"]])), CFI = fr(f[["cfi"]], 3),
+                     AIC = fr(f[["aic"]], 1), BIC = fr(f[["bic"]], 1), check.names = FALSE) })))),
+      { z <- tryCatch(comparaison_courante(), error = function(e) NULL)
+        if (!is.null(z)) tagList(h5("Comparaison sélectionnée"), p(paste(input$cmp1, " / ", input$cmp2)), p(z$message),
+          if (length(z$warnings)) p(paste(unique(z$warnings), collapse = " ")),
+          if (identical(z$type, "nested")) p(sprintf("Δχ² = %s, Δddl = %s, p %s; %s.", fr(z$statistic), z$df, fpe(z$pvalue), z$method))) },
 
       if (!is.null(ok_m) && any(ok_m)) tagList(h4("Missions réussies"),
         tags$ul(lapply(which(ok_m), function(i) tags$li(MISSIONS[[input$scen]][[i]]$texte)))),
 
       h4("Réserves"),
       tags$ul(tags$li("Le modèle exprime des hypothèses causales ; un bon ajustement ne les démontre pas, et des modèles équivalents s'ajustent exactement aussi bien."),
-              if (k >= 2) tags$li("Exemple de modèle équivalent : remplacer la corrélation entre deux variables exogènes par une flèche, dans un sens ou dans l'autre."),
+              if (k >= 2) tags$li("Modifier le bloc exogène peut changer plusieurs contraintes. Utilisez le comparateur pour examiner l'équivalence ; elle n'est pas garantie par le remplacement d'une covariance par une seule flèche."),
               if (length(masques())) tags$li("Des variables n'ont pas été mesurées : les coefficients des autres flèches peuvent absorber les chemins qui passaient par elles."),
-              tags$li("Les variables sont supposées mesurées sans erreur ; l'erreur de mesure atténue les coefficients."),
-              tags$li("Données transversales : l'ordre causal repose sur la théorie, non sur les données.")))
+              tags$li("L'erreur de mesure n'est pas modélisée séparément. Elle peut modifier les coefficients dans plusieurs directions, notamment avec plusieurs prédicteurs."),
+              tags$li("L'ordre causal doit être justifié par le plan d'étude, la temporalité et les hypothèses. L'ajustement de ce modèle ne suffit pas à l'établir.")))
   })
+  analyse_export <- reactive({
+    r <- res(); validate(need(isTRUE(r$ok), "Une estimation valide est nécessaire pour exporter l'analyse."))
+    e <- eff_observe()
+    if (!resultat_courant_workflow(e, signature_eff()) || !isTRUE(attr(e, "diagnostics")$valid)) e <- NULL
+    z <- repl_observe(); if (!resultat_courant_workflow(z, signature_rep())) z <- NULL
+    dm <- donnees_appliquees()$meta; dm$original_data_id <- dm$data_id
+    dm$data_id <- cle_donnees(); dm$variables <- names(donnees_eff()); dm$n_analyzed <- r$n
+    list(data = donnees_eff(), data_meta = dm, scenario = sc(),
+      model = list(edges = edges_eff(), covs = covs_eff(), variables = actives()),
+      options = options_estimation(), fit = r, effects = e, replications = z,
+      journal = journal(), decisions = decisions(), memo = memo(),
+      comparaison = tryCatch(comparaison_courante(), error = function(e) NULL))
+  })
+  output$dl_dossier <- downloadHandler(
+    filename = function() paste0("simPath_dossier_", format(Sys.Date(), "%Y%m%d"), ".zip"),
+    content = function(file) exporter_dossier_simpath(file, analyse_export()))
   output$rapport <- renderUI(rapport_html())
   output$dl_rapport <- downloadHandler(
-    filename = function() paste0("simPath_", input$scen, ".html"),
+    filename = function() paste0("simPath_", if (import_mode()) "donnees" else input$scen, ".html"),
     content = function(file) writeLines(c("<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>Rapport simPath</title>",
       "<style>body{font-family:Georgia,serif;max-width:900px;margin:2rem auto;line-height:1.5}", CSS, "</style></head><body>",
       as.character(rapport_html()), "</body></html>"), file, useBytes = TRUE))

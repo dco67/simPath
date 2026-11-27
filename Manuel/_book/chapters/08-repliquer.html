@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; Répliquer l’étude : hasard, puissance et biais – L’analyse des chemins</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/09-erreurs.html" rel="next">
+<link href="../chapters/07-omises.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-832e3d7b6b94ddcc90a000f8fabe51a9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">L’analyse des chemins</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://shiny.dcstats.org/simPath/"> 
+<span class="menu-text">Ouvrir simPath</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../Manuel_simPath.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../Manuel_simPath.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/08-repliquer.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Répliquer l’étude : hasard, puissance et biais</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Préface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/00-parcours.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mode d’emploi : une première analyse</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-diagrammes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Lire et dessiner un diagramme de chemins</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-estimer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Estimer un modèle et lire ses coefficients</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-ajustement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Le modèle reproduit-il les données ?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-diagnostic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Diagnostiquer : résidus, règle de traçage, indices de modification</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-effets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Effets directs, indirects et totaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-comparer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Comparer des modèles</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-omises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Ce que le modèle ne voit pas : les variables omises</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-repliquer.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Répliquer l’étude : hasard, puissance et biais</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-erreurs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Termes d’erreur et erreurs corrélées</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-rapport.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">De l’analyse au rapport</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-question-protocole.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">De la question au protocole</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-donnees-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Des données aux décisions d’analyse</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-etude-reproductible.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Mener et défendre une étude reproductible</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Références</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/A-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation et aide-mémoire</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/B-solutionnaire.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Solutionnaire</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/C-scenarios.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Les scénarios de simPath</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/C2-etudes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Deux études publiées</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/D-depannage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Dépannage</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/E-glossaire.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glossaire</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul class="collapse">
+  <li><a href="#sec-ch8-principe" id="toc-sec-ch8-principe" class="nav-link active" data-scroll-target="#sec-ch8-principe"><span class="header-section-number">8.1</span> Refaire l’étude des centaines de fois</a></li>
+  <li><a href="#sec-ch8-alpha" id="toc-sec-ch8-alpha" class="nav-link" data-scroll-target="#sec-ch8-alpha"><span class="header-section-number">8.2</span> Un modèle juste est rejeté… 5 % du temps</a></li>
+  <li><a href="#sec-ch8-puissance" id="toc-sec-ch8-puissance" class="nav-link" data-scroll-target="#sec-ch8-puissance"><span class="header-section-number">8.3</span> Puissance : détecter un modèle faux</a></li>
+  <li><a href="#sec-ch8-biais" id="toc-sec-ch8-biais" class="nav-link" data-scroll-target="#sec-ch8-biais"><span class="header-section-number">8.4</span> Variabilité et biais</a></li>
+  <li><a href="#sec-atelier-8" id="toc-sec-atelier-8" class="nav-link" data-scroll-target="#sec-atelier-8"><span class="header-section-number">8.5</span> Atelier guidé 8 — Combien d’élèves fallait-il ?</a></li>
+  <li><a href="#quiz" id="toc-quiz" class="nav-link" data-scroll-target="#quiz">Quiz</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Exercices</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ch8" class="quarto-section-identifier"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Répliquer l’étude : hasard, puissance et biais</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Du manuel à l’application
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://shiny.dcstats.org/simPath/?onglet=repliquer&amp;scen=reussite">Ouvrir simPath sur l’onglet Répliquer l’étude</a>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Objectifs du chapitre">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Objectifs du chapitre
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Voir la variabilité d’échantillonnage des coefficients d’une étude à l’autre.</li>
+<li>Relier la probabilité de rejeter un modèle faux à la taille d’échantillon (puissance).</li>
+<li>Vérifier qu’un modèle juste est rejeté environ 5 % du temps.</li>
+<li>Distinguer la <strong>variabilité</strong>, qui diminue avec N, du <strong>biais de mauvaise spécification</strong>, que davantage d’observations ne supprime pas en général.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Idée centrale">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Idée centrale
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Une étude n’est qu’un tirage parmi d’autres. En refaisant la même étude des centaines de fois, on voit ce qui relève du hasard (l’étendue des estimations) et ce qui relève d’un mauvais modèle (le décalage systématique des estimations). Plus d’observations réduisent généralement la variabilité; elles ne corrigent pas automatiquement la mauvaise cible ou les hypothèses erronées. Le biais de petit échantillon, lui, peut évoluer avec N.</p>
+</div>
+</div>
+<section id="sec-ch8-principe" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="sec-ch8-principe"><span class="header-section-number">8.1</span> Refaire l’étude des centaines de fois</h2>
+<p>Puisque les données de simPath sont simulées à partir d’un modèle connu, on peut répéter une <strong>étude simulée sous des hypothèses connues</strong>. Une réplication empirique est aussi possible en recherche, mais son processus générateur reste inconnu. Chaque réplication tire un nouvel échantillon de taille N du vrai modèle, y ajuste <strong>votre</strong> modèle (celui de Construire et évaluer) et le <strong>vrai</strong> modèle, puis enregistre le χ², le CFI, le RMSEA et les coefficients.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Dans l'application">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Dans l’application
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dans l’onglet <strong>Répliquer l’étude</strong>, choisissez la <strong>taille de chaque échantillon</strong> et le <strong>nombre de réplications</strong> (100, 200 ou 500), puis cliquez <strong>Lancer les réplications</strong>. La première carte donne, pour votre modèle et pour le modèle générateur, le nombre de réplications tentées, valides et échouées, ainsi que le taux de rejet du test global et son incertitude Monte-Carlo. Les histogrammes montrent les β estimés, la <strong>cible de population du modèle candidat</strong> (trait rouge) et la moyenne des estimations (tirets). Cette cible n’est pas automatiquement le coefficient causal d’une flèche homonyme du générateur. Les tableaux complémentaires présentent les tests et la couverture des IC des paramètres et des indirects.</p>
+</div>
+</div>
+</section>
+<section id="sec-ch8-alpha" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="sec-ch8-alpha"><span class="header-section-number">8.2</span> Un modèle juste est rejeté… 5 % du temps</h2>
+<p>Le test du χ² est construit pour rejeter un modèle juste avec une probabilité α = 0,05. Les réplications le confirment : sur 500 échantillons de N = 2 000, le vrai modèle du scénario Réussite scolaire est rejeté dans 4 % des cas. Dans les petits échantillons, le test est un peu trop sévère (9 % des rejets avec N = 50), parce que la loi du χ² n’est qu’une approximation, valable quand N est grand. Un modèle rejeté une fois n’est donc pas forcément faux; un modèle juste a une chance sur vingt d’être rejeté par malchance.</p>
+</section>
+<section id="sec-ch8-puissance" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="sec-ch8-puissance"><span class="header-section-number">8.3</span> Puissance : détecter un modèle faux</h2>
+<p>Le modèle de départ (sans les flèches SSE → Réussite et Motivation → Réussite) est faux. Avec N = 100, le χ² le rejette dans 84 % des réplications; avec N = 400, dans 100 %. Le modèle corrigé (une seule flèche manquante, Motivation → Réussite, de β = 0,15) est beaucoup moins faux : il n’est rejeté que dans 21 % des réplications avec N = 100, et dans 69 % avec N = 400. La probabilité de rejeter un modèle faux est la <strong>puissance</strong> du test; elle dépend de l’ampleur de l’erreur et de N.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-puissance" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Trois courbes du taux de rejet global selon N, pour deux modèles auxquels manquent des chemins et pour le modèle générateur.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-puissance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="08-repliquer_files/figure-html/fig-puissance-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:92.0%" alt="Trois courbes du taux de rejet global selon N, pour deux modèles auxquels manquent des chemins et pour le modèle générateur.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-puissance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.1: Proportion des réplications (300 par point) où le χ² rejette le modèle, selon la taille d’échantillon. Le modèle de départ (deux flèches manquantes) est presque toujours rejeté dès N = 150; le modèle corrigé (une petite flèche manquante) demande plusieurs centaines d’observations; le vrai modèle reste près de 5 %.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Deux leçons en découlent. Un petit échantillon laisse passer des modèles faux : l’absence de rejet n’est pas une preuve. Un très grand échantillon rejette des modèles presque justes : c’est pourquoi on lit l’ampleur de l’écart (CFI, RMSEA, SRMR) en plus du χ² (chapitre 3).</p>
+</section>
+<section id="sec-ch8-biais" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="sec-ch8-biais"><span class="header-section-number">8.4</span> Variabilité et biais</h2>
+<p>Regardons maintenant les coefficients du modèle corrigé, auquel manque toujours la flèche Motivation → Réussite. Le vrai effet direct de l’effort sur la réussite vaut 0,40. D’une réplication à l’autre, l’estimation varie :</p>
+<ul>
+<li>avec N = 100, la moyenne des estimations est 0,46 et leur écart-type 0,077;</li>
+<li>avec N = 2 000, la moyenne est 0,47 et l’écart-type 0,016.</li>
+</ul>
+<p>L’écart-type a été divisé par plus de quatre : c’est la <strong>variabilité d’échantillonnage</strong>, qui décroît comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>N</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{N}</annotation></semantics></math>. La moyenne, elle, reste vers 0,47 au lieu de 0,40 : c’est un <strong>biais</strong> de spécification. Puisque la motivation n’a pas de flèche directe vers la réussite, la flèche de l’effort absorbe une partie de son influence. Aucune taille d’échantillon ne corrige ce biais; seul un meilleur modèle le peut.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-biais" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Deux histogrammes pour N égal à cent et à deux mille; le second est plus étroit mais reste décalé par rapport à l'effet direct de 0,40 du générateur.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-biais-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="08-repliquer_files/figure-html/fig-biais-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:92.0%" alt="Deux histogrammes pour N égal à cent et à deux mille; le second est plus étroit mais reste décalé par rapport à l'effet direct de 0,40 du générateur.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biais-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.2: Distribution du β de la flèche Effort → Réussite dans le modèle corrigé (500 réplications). Avec plus d’observations, l’histogramme se resserre autour d’une mauvaise valeur : la vraie valeur (trait rouge) reste hors de portée.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Le scénario de la plage pousse cette logique à l’extrême : avec seulement les glaces et les sauvetages mesurés, le β de Glaces → Sauvetages vaut en moyenne 0,34 avec N = 400 et 0,34 avec N = 2 000, pour une vraie valeur de zéro. Le modèle est saturé : le test d’ajustement global n’est pas défini. Cela ne correspond pas à une puissance de 0 % ni à une validation du modèle. La significativité du coefficient, lorsqu’elle est étudiée, constitue une question distincte.</p>
+<section id="de-quelle-vraie-valeur-parle-t-on" class="level3" data-number="8.4.1">
+<h3 data-number="8.4.1" class="anchored" data-anchor-id="de-quelle-vraie-valeur-parle-t-on"><span class="header-section-number">8.4.1</span> De quelle « vraie valeur » parle-t-on ?</h3>
+<p>Une estimation peut être comparée à deux cibles différentes. La première est le paramètre du <strong>modèle candidat ajusté à la population</strong> : elle permet d’étudier le comportement statistique de l’estimateur sous ce modèle. La seconde est l’effet du <strong>processus générateur</strong> : elle permet de mesurer l’écart entre ce que l’analyse estime et la quantité que l’on voulait apprendre. Les deux coïncident dans certains cas, mais pas lorsque l’on omet un médiateur, change une direction ou vise un autre effet.</p>
+<p>Ainsi, sans médiateur mesuré, une pente peut représenter un effet total, alors que la flèche homonyme du générateur désigne un effet direct. Leur différence est d’abord un changement de quantité visée; elle ne doit pas être automatiquement présentée comme le biais d’un estimateur mal calculé. La version révisée distingue la référence du modèle candidat et celle du générateur. Pour les histogrammes de ce chapitre, la ligne à 0,40 est explicitement l’effet direct défini par le générateur.</p>
+</section>
+<section id="sec-declic-5" class="level3" data-number="8.4.2">
+<h3 data-number="8.4.2" class="anchored" data-anchor-id="sec-declic-5"><span class="header-section-number">8.4.2</span> Expérience déclic 5 — Puissance d’un effet et précision de l’étude</h3>
+<p>Le script <code>experiences/05-puissance.R</code> simule une médiation avec un direct de 0,20 et un indirect défini par les paramètres du générateur. Pour plusieurs N, chaque réplication ajuste le modèle, conserve les erreurs-types propres, les p et les IC, puis indique si les valeurs définies sont couvertes. L’IC de l’indirect dans ce script est un <strong>IC delta</strong> afin d’illustrer la performance d’une méthode précise; ce n’est pas l’IC bootstrap de l’onglet Effets. Changer de méthode impose de refaire la simulation correspondante.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantité</th>
+<th style="text-align: left;">Calcul dans les réplications</th>
+<th style="text-align: left;">Ce qu’elle apprend</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Puissance du direct</td>
+<td style="text-align: left;">Proportion de tests du direct avec p &lt; 0,05</td>
+<td style="text-align: left;">Détection de l’alternative spécifiée</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Couverture</td>
+<td style="text-align: left;">Proportion d’IC contenant le paramètre défini</td>
+<td style="text-align: left;">Calibration de la méthode d’intervalle</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Précision</td>
+<td style="text-align: left;">Largeur moyenne des IC</td>
+<td style="text-align: left;">Amplitude de l’incertitude attendue</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Échecs</td>
+<td style="text-align: left;">Nombre et fraction de calculs invalides</td>
+<td style="text-align: left;">Faisabilité de la procédure</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Erreur Monte-Carlo</td>
+<td style="text-align: left;">Variation due au nombre fini de réplications</td>
+<td style="text-align: left;">Incertitude sur les performances estimées</td>
+</tr>
+</tbody>
+</table>
+<p>Pour une proportion p̂ obtenue sur R réplications valides, l’erreur-type Monte-Carlo vaut approximativement √[p̂(1−p̂)/R]. Avec p̂ = 0,80 et R = 200, elle est d’environ 0,028 : un résultat de 80 % n’est pas une constante connue exactement. Lorsque la proportion observée vaut zéro ou un, cette formule donne zéro sans établir une précision parfaite; le script fournit aussi un intervalle binomial pour la proportion de rejets. Ce calcul concerne l’incertitude de la <strong>simulation</strong>, distincte de l’incertitude de chaque étude <span class="citation" data-cites="morris2019">(<a href="../references.html#ref-morris2019" role="doc-biblioref">Morris et al. 2019</a>)</span>.</p>
+<p><strong>Transfert.</strong> Choisissez un effet principal, une précision et une plage plausible de paramètres. Expliquez quel N vous retiendriez et ce qui pourrait invalider ce choix. Aucune réponse fondée uniquement sur un χ² global ou un nombre de cas par paramètre ne suffit.</p>
+</section>
+</section>
+<section id="sec-atelier-8" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="sec-atelier-8"><span class="header-section-number">8.5</span> Atelier guidé 8 — Combien d’élèves fallait-il ?</h2>
+<section id="le-besoin" class="level3" data-number="8.5.1">
+<h3 data-number="8.5.1" class="anchored" data-anchor-id="le-besoin"><span class="header-section-number">8.5.1</span> Le besoin</h3>
+<p>Une équipe prépare une nouvelle enquête sur la réussite scolaire. Elle veut savoir quelle taille d’échantillon permettrait de détecter qu’il manque une flèche modeste au modèle corrigé, et si ses coefficients seraient fiables.</p>
+</section>
+<section id="reconstituer-le-cas" class="level3" data-number="8.5.2">
+<h3 data-number="8.5.2" class="anchored" data-anchor-id="reconstituer-le-cas"><span class="header-section-number">8.5.2</span> Reconstituer le cas</h3>
+<p>Scénario <strong>Réussite scolaire</strong> : modèle de départ + SSE → Réussite. Dans <strong>Répliquer l’étude</strong>, choisissez 500 réplications et N = 100, puis lancez. Recommencez avec N = 400, puis N = 2 000.</p>
+</section>
+<section id="lire-pour-décider" class="level3" data-number="8.5.3">
+<h3 data-number="8.5.3" class="anchored" data-anchor-id="lire-pour-décider"><span class="header-section-number">8.5.3</span> Lire pour décider</h3>
+<p>Le taux de rejet passe de 21 % (N = 100) à 69 % (N = 400) puis 100 % (N = 2 000). La courbe situe l’effectif nécessaire pour environ 80 % de chances de rejeter les restrictions erronées dans cette population simulée (<a href="#fig-puissance" class="quarto-xref">Figure&nbsp;<span>8.1</span></a>). Il s’agit du test global, pas du test d’un chemin particulier. Les histogrammes montrent en parallèle que, même avec 2 000 élèves, la flèche Effort → Réussite resterait biaisée tant que la flèche manquante n’est pas ajoutée.</p>
+</section>
+<section id="conclusion-et-activité-de-transfert" class="level3" data-number="8.5.4">
+<h3 data-number="8.5.4" class="anchored" data-anchor-id="conclusion-et-activité-de-transfert"><span class="header-section-number">8.5.4</span> Conclusion et activité de transfert</h3>
+<p>« Dans cette simulation, la capacité du test global à détecter les restrictions erronées augmente avec l’effectif. Nous rapportons la courbe estimée, le nombre de réplications valides et l’incertitude Monte-Carlo avant de retenir un effectif. Ces résultats dépendent du générateur et ne constituent pas une règle générale de taille d’échantillon. »</p>
+<p>Ajoutez maintenant Motivation → Réussite (le modèle devient le vrai modèle) et relancez avec N = 100. Que deviennent le taux de rejet et les biais ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Réponse">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Réponse
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Le taux de rejet tombe près de 5 % (6 % dans nos réplications) : c’est le risque α. Toutes les flèches sont alors sans biais notable : les moyennes des estimations coïncident avec les vraies valeurs, seuls les histogrammes restent larges, puisque N = 100 est petit.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Un modèle juste est rejeté par le χ² environ 5 % du temps (un peu plus dans les petits échantillons).</li>
+<li>La puissance de détecter un modèle faux croît avec N et avec l’ampleur de l’erreur.</li>
+<li>La variabilité tend à diminuer avec N. Une mauvaise spécification ou une cible causale inadéquate ne se corrige pas automatiquement en augmentant N; certains biais de petit échantillon peuvent, eux, évoluer.</li>
+<li>Ne pas rejeter un modèle n’est pas le confirmer, surtout avec un petit N.</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="quiz" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="quiz">Quiz</h2>
+<ol type="1">
+<li>Sur 500 réplications, un modèle juste est rejeté 26 fois. Est-ce inquiétant ?</li>
+<li>Pourquoi l’histogramme d’un coefficient se resserre-t-il quand N augmente ?</li>
+<li>Un coefficient est biaisé de +0,10 avec N = 200. Que devient le biais avec N = 5 000 ?</li>
+<li>Avec un modèle saturé, quelle proportion des réplications rejette le modèle ?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Réponses">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Réponses
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Non : 26/500 = 5,2 %, conforme au risque α de 5 %.</li>
+<li>Parce que l’erreur-type d’un coefficient diminue comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>N</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{N}</annotation></semantics></math>.</li>
+<li>On ne peut le chiffrer à partir d’une seule valeur. Le biais de spécification peut persister quand N augmente; il faut distinguer sa limite asymptotique, le biais de petit échantillon et l’incertitude Monte-Carlo.</li>
+<li>Proportion non définie : avec 0 ddl, aucun test global n’est effectué. On ne code pas cette absence de test comme un taux de rejet de 0 %.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercices">Exercices</h2>
+<p><span id="ex-8-1"></span></p>
+<p><strong>8.1</strong> — Scénario <strong>Programme de prévention</strong>, chaîne de départ (sans flèche directe). Lancez 500 réplications avec N = 400 puis N = 1 500. Combien de fois la chaîne est-elle rejetée ? Le β de Connaissances → Attitude est-il biaisé ? Pourquoi ?</p>
+<p><a href="../chapters/B-solutionnaire.html#sol-8-1">Lire le corrigé 8.1</a>.</p>
+<p><span id="ex-8-2"></span></p>
+<p><strong>8.2</strong> — Transférez ce raisonnement au modèle à trois variables du script <code>materiel_recherche/experiences/05-puissance.R</code> : X → M vaut 0,60, M → Y vaut 0,45 et le direct X → Y vaut 0,20 dans le générateur. Définissez le test bilatéral du direct, puis estimez sa puissance pour N = 80, 200 et 500. Comparez le taux des tests réellement significatifs à une simple lecture de l’histogramme des coefficients. Relevez aussi la couverture de l’IC du direct et de l’indirect, les échecs et l’incertitude Monte-Carlo. Pourquoi une erreur-type propre à chaque réplication est-elle nécessaire ?</p>
+<p><a href="../chapters/B-solutionnaire.html#sol-8-2">Lire le corrigé 8.2</a>.</p>
+<p><span id="ex-8-3"></span></p>
+<p><strong>8.3</strong> — Expliquez à un collègue, avec les résultats de ce chapitre, pourquoi « mon modèle n’est pas rejeté » et « mon modèle est vrai » ne sont pas synonymes.</p>
+<p><a href="../chapters/B-solutionnaire.html#sol-8-3">Lire le corrigé 8.3</a>.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-apa_jars_sem" class="csl-entry" role="listitem">
+American Psychological Association. 2024. <em>Reporting Standards for Studies Using Structural Equation Modeling</em>. <a href="https://apastyle.apa.org/jars/quant-table-7.pdf">https://apastyle.apa.org/jars/quant-table-7.pdf</a>.
+</div>
+<div id="ref-bollen1989" class="csl-entry" role="listitem">
+Bollen, Kenneth A. 1989. <em>Structural Equations with Latent Variables</em>. Wiley. <a href="https://doi.org/10.1002/9781118619179">https://doi.org/10.1002/9781118619179</a>.
+</div>
+<div id="ref-duncan1966" class="csl-entry" role="listitem">
+Duncan, Otis Dudley. 1966. <span>«&nbsp;Path Analysis: Sociological Examples&nbsp;»</span>. <em>American Journal of Sociology</em> 72 (1): 1‑16. <a href="https://doi.org/10.1086/224256">https://doi.org/10.1086/224256</a>.
+</div>
+<div id="ref-hu1999" class="csl-entry" role="listitem">
+Hu, Li-tze, et Peter M. Bentler. 1999. <span>«&nbsp;Cutoff Criteria for Fit Indexes in Covariance Structure Analysis: Conventional Criteria Versus New Alternatives&nbsp;»</span>. <em>Structural Equation Modeling</em> 6 (1): 1‑55. <a href="https://doi.org/10.1080/10705519909540118">https://doi.org/10.1080/10705519909540118</a>.
+</div>
+<div id="ref-kline2023" class="csl-entry" role="listitem">
+Kline, Rex B. 2023. <em>Principles and Practice of Structural Equation Modeling</em>. 5ᵉ éd. Guilford Press.
+</div>
+<div id="ref-lavaan_estimation" class="csl-entry" role="listitem">
+<span class="nocase">lavaan project</span>. 2026. <em>Estimators and more</em>. <a href="https://lavaan.ugent.be/tutorial/est.html">https://lavaan.ugent.be/tutorial/est.html</a>.
+</div>
+<div id="ref-agrema2021" class="csl-entry" role="listitem">
+<span class="nocase">Lee, Hopin, Aidan G. Cashin, Sarah E. Lamb, et al.</span> 2021. <span>«&nbsp;A Guideline for Reporting Mediation Analyses of Randomized Trials and Observational Studies: The AGReMA Statement&nbsp;»</span>. <em>JAMA</em> 326 (11): 1045‑56. <a href="https://doi.org/10.1001/jama.2021.14075">https://doi.org/10.1001/jama.2021.14075</a>.
+</div>
+<div id="ref-maccallum1992" class="csl-entry" role="listitem">
+MacCallum, Robert C., Mary Roznowski, et Lawrence B. Necowitz. 1992. <span>«&nbsp;Model Modifications in Covariance Structure Analysis: The Problem of Capitalization on Chance&nbsp;»</span>. <em>Psychological Bulletin</em> 111 (3): 490‑504. <a href="https://doi.org/10.1037/0033-2909.111.3.490">https://doi.org/10.1037/0033-2909.111.3.490</a>.
+</div>
+<div id="ref-maccallum1993" class="csl-entry" role="listitem">
+MacCallum, Robert C., Duane T. Wegener, Bert N. Uchino, et Leandre R. Fabrigar. 1993. <span>«&nbsp;The Problem of Equivalent Models in Applications of Covariance Structure Analysis&nbsp;»</span>. <em>Psychological Bulletin</em> 114 (1): 185‑99. <a href="https://doi.org/10.1037/0033-2909.114.1.185">https://doi.org/10.1037/0033-2909.114.1.185</a>.
+</div>
+<div id="ref-maxwell2007" class="csl-entry" role="listitem">
+Maxwell, Scott E., et David A. Cole. 2007. <span>«&nbsp;Bias in Cross-Sectional Analyses of Longitudinal Mediation&nbsp;»</span>. <em>Psychological Methods</em> 12 (1): 23‑44. <a href="https://doi.org/10.1037/1082-989X.12.1.23">https://doi.org/10.1037/1082-989X.12.1.23</a>.
+</div>
+<div id="ref-morris2019" class="csl-entry" role="listitem">
+Morris, Tim P., Ian R. White, et Michael J. Crowther. 2019. <span>«&nbsp;Using simulation studies to evaluate statistical methods&nbsp;»</span>. <em>Statistics in Medicine</em> 38: 2074‑102. <a href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a>.
+</div>
+<div id="ref-pearl2009" class="csl-entry" role="listitem">
+Pearl, Judea. 2009. <em>Causality: Models, Reasoning, and Inference</em>. 2ᵉ éd. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511803161">https://doi.org/10.1017/CBO9780511803161</a>.
+</div>
+<div id="ref-preacher2008" class="csl-entry" role="listitem">
+Preacher, Kristopher J., et Andrew F. Hayes. 2008. <span>«&nbsp;Asymptotic and Resampling Strategies for Assessing and Comparing Indirect Effects in Multiple Mediator Models&nbsp;»</span>. <em>Behavior Research Methods</em> 40 (3): 879‑91. <a href="https://doi.org/10.3758/BRM.40.3.879">https://doi.org/10.3758/BRM.40.3.879</a>.
+</div>
+<div id="ref-rosseel2012" class="csl-entry" role="listitem">
+Rosseel, Yves. 2012. <span>«&nbsp;lavaan: An R Package for Structural Equation Modeling&nbsp;»</span>. <em>Journal of Statistical Software</em> 48 (2): 1‑36. <a href="https://doi.org/10.18637/jss.v048.i02">https://doi.org/10.18637/jss.v048.i02</a>.
+</div>
+<div id="ref-shrout2002" class="csl-entry" role="listitem">
+Shrout, Patrick E., et Niall Bolger. 2002. <span>«&nbsp;Mediation in Experimental and Nonexperimental Studies: New Procedures and Recommendations&nbsp;»</span>. <em>Psychological Methods</em> 7 (4): 422‑45. <a href="https://doi.org/10.1037/1082-989X.7.4.422">https://doi.org/10.1037/1082-989X.7.4.422</a>.
+</div>
+<div id="ref-wright1934" class="csl-entry" role="listitem">
+Wright, Sewall. 1934. <span>«&nbsp;The Method of Path Coefficients&nbsp;»</span>. <em>The Annals of Mathematical Statistics</em> 5 (3): 161‑215. <a href="https://doi.org/10.1214/aoms/1177732676">https://doi.org/10.1214/aoms/1177732676</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/dcstats\.org\/simPath\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/07-omises.html" class="pagination-link" aria-label="Ce que le modèle ne voit pas : les variables omises">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Ce que le modèle ne voit pas : les variables omises</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/09-erreurs.html" class="pagination-link" aria-label="Termes d'erreur et erreurs corrélées">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Termes d’erreur et erreurs corrélées</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

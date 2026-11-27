@@ -1,0 +1,7 @@
+Stress_T2 ~ aC*Charge_T1 + aA*Autonomie_T1
+Epuisement_T3 ~ b*Stress_T2
+Intention_T4 ~ c*Epuisement_T3 + dA*Autonomie_T1
+Charge_T1 ~~ Autonomie_T1
+indirect_charge := aC*b*c
+indirect_autonomie := aA*b*c
+total_autonomie := dA+aA*b*c

@@ -27,7 +27,7 @@ Un diagramme de chemins est une théorie dessinée. Chaque flèche affirme un ef
 Dans simPath comme dans la plupart des ouvrages [@kline2023], un diagramme se compose de quatre éléments.
 
 - **Une boîte** représente une variable **observée**, c'est-à-dire mesurée directement (un score, une moyenne, un nombre d'heures).
-- **Une flèche simple** (→) représente un **effet direct hypothétique** : la variable à l'origine est supposée influencer la variable à la pointe, les autres variables du modèle étant tenues constantes.
+- **Une flèche simple** (→) représente un **effet direct hypothétique** : la variable à l'origine est supposée influencer la variable à la pointe, les autres prédicteurs de la même variable d'arrivée étant tenus constants.
 - **Un arc à deux pointes** (↔) représente une **corrélation non analysée** : deux variables covarient, mais le modèle ne dit pas pourquoi. Dans simPath, ces arcs relient les variables exogènes (arc gris pointillé) et, en mode avancé, les termes d'erreur (arc violet).
 - **Un petit cercle** représente un **terme d'erreur** (ou perturbation) : l'ensemble des causes d'une variable qui ne figurent pas dans le modèle. Le cercle n'est pas une variable mesurée; on n'en connaît que la variance estimée.
 
@@ -39,7 +39,7 @@ Dans **Construire et évaluer**, cliquez une variable (elle se colore), puis une
 
 ## Une équation par variable endogène {#sec-ch1-equations}
 
-Un diagramme est la traduction graphique d'un système d'équations de régression : **une équation par variable endogène**, avec pour prédicteurs les variables d'où partent les flèches qu'elle reçoit. Le modèle de départ du scénario **Réussite scolaire** (@fig-app-ch00-depart, au mode d'emploi) s'écrit ainsi :
+Un diagramme est la traduction graphique d'un système d'équations de régression : **une équation par variable endogène**, avec pour prédicteurs les variables d'où partent les flèches qu'elle reçoit. Le modèle de départ du scénario **Réussite scolaire** (voir le modèle de départ du mode d'emploi) s'écrit ainsi :
 
 $$
 \begin{aligned}
@@ -49,7 +49,7 @@ $$
 \end{aligned}
 $$
 
-SSE et Soutien sont exogènes; ils n'ont pas d'équation. Leur corrélation est simplement prise telle qu'observée (l'arc gris pointillé). Les termes $e_M$, $e_E$ et $e_R$ sont supposés **indépendants entre eux** et indépendants des prédicteurs de leur équation : c'est ce qui permet d'estimer chaque équation séparément (chapitre 2).
+SSE et Soutien sont exogènes; ils n'ont pas d'équation. Leur corrélation est simplement prise telle qu'observée (l'arc gris pointillé). Les termes $e_M$, $e_E$ et $e_R$ sont supposés **non corrélés entre eux** et non corrélés avec les prédicteurs de leur équation : c'est ce qui permet d'estimer chaque équation séparément (chapitre 2).
 
 ## Les flèches absentes sont des hypothèses {#sec-ch1-absentes}
 
@@ -64,15 +64,14 @@ Dans simPath, toutes les variables du scénario font partie du modèle. Une vari
 
 ## Récursif, partiellement récursif, non récursif {#sec-ch1-types}
 
-Nous suivons la terminologie de Kline [-@kline2023], illustrée dans la @fig-types.
+Nous suivons la terminologie de Kline [-@kline2023]. Elle décrit des configurations; elle ne remplace pas la vérification de l'identification.
 
-- Un modèle **récursif** n'a que des effets à sens unique — aucune boucle, en suivant les flèches on ne revient jamais à son point de départ — et ses termes d'erreur sont **indépendants**. C'est le cas de tous les modèles du mode normal de simPath.
-- Un modèle **partiellement récursif** n'a pas de boucle, mais certains termes d'erreur sont **corrélés**, uniquement entre variables endogènes qui ne sont **pas** reliées par une flèche. Kline le traite comme un modèle récursif pour les questions d'identification. C'est ce que permet le mode avancé (chapitre 9).
-- Un modèle **non récursif** contient soit une **boucle de rétroaction** (A → B et B → A, ou un cycle plus long), soit une corrélation d'erreurs entre deux variables **déjà reliées par une flèche** (configuration dite *bow pattern*). Ces modèles posent des problèmes d'identification qui demandent des variables instrumentales; simPath refuse les boucles et signale le *bow pattern*.
+- Un modèle **récursif** n'a que des effets à sens unique — aucune boucle, en suivant les flèches on ne revient jamais à son point de départ — et ses termes d'erreur sont **non corrélés**. C'est le cas de tous les modèles du mode normal de simPath.
+- Un modèle **partiellement récursif** n'a pas de boucle, mais certains termes d'erreur sont **corrélés**, uniquement entre variables endogènes qui ne sont **pas** reliées par une flèche. Cette configuration demande néanmoins de vérifier l'identification du modèle complet. Le mode avancé permet des covariances de perturbations; le chapitre 9 montre comment en examiner les conséquences.
+- Un modèle **non récursif** contient soit une **boucle de rétroaction** (A → B et B → A, ou un cycle plus long), soit une corrélation d'erreurs entre deux variables **déjà reliées par une flèche** (configuration dite *bow pattern*). Ces configurations demandent un examen de l'identification; certaines peuvent être identifiées grâce à des informations supplémentaires, notamment des instruments. simPath refuse les cycles dirigés et contrôle séparément la validité de l'estimation.
 
-![Quatre configurations. Les deux premières sont permises dans simPath (la deuxième en mode avancé). La troisième est refusée; la quatrième est acceptée mais signalée comme non identifiée.](../images/fig-types.png){#fig-types width=100%}
 
-Bollen [-@bollen1989] range déjà parmi les modèles non récursifs tout modèle aux erreurs corrélées; la terminologie varie d'un auteur à l'autre. L'important est de préciser deux choses : y a-t-il des boucles, et les erreurs sont-elles supposées indépendantes ?
+Bollen [-@bollen1989] range déjà parmi les modèles non récursifs tout modèle aux erreurs corrélées; la terminologie varie d'un auteur à l'autre. L'important est de préciser deux choses : y a-t-il des boucles, et les erreurs sont-elles supposées non corrélées ?
 
 ::: {.callout-note title="Dans l'application"}
 Si une flèche créerait une boucle, simPath la refuse et affiche : *La flèche … créerait une boucle : le modèle doit rester récursif.* Le modèle reste alors inchangé.
@@ -82,13 +81,11 @@ Si une flèche créerait une boucle, simPath la refuse et affiche : *La flèche 
 
 ### Le besoin
 
-Une ville a relevé, sur 365 jours, la température maximale, la fréquentation des plages, les ventes de crème glacée et le nombre d'interventions de sauvetage. Les ventes de glaces et les sauvetages sont nettement corrélés (r = `r v(REF$pl_r["Glaces", "Sauvetages"])`). Un conseiller municipal en conclut que les glaces « causent » des noyades. Avant de discuter cette conclusion, il faut savoir lire le modèle qui la porte.
+Dans un exemple fictif simplifié, une équipe a relevé, lors de situations de baignade indépendantes, la température maximale, la fréquentation des plages, les ventes de crème glacée et le nombre d'interventions de sauvetage. Les ventes de glaces et les sauvetages sont nettement corrélés (r = `r v(REF$pl_r["Glaces", "Sauvetages"])`). Un conseiller municipal en conclut que les glaces « causent » des noyades. Avant de discuter cette conclusion, il faut savoir lire le modèle qui la porte.
 
 ### Reconstituer le cas
 
 Dans **Construire et évaluer**, choisissez le scénario **Glaces et noyades : la cause commune**. Le modèle de départ contient deux flèches : Température → Ventes de glaces → Sauvetages.
-
-![Le modèle de départ du scénario de la plage : une chaîne qui fait passer la température par les glaces pour atteindre les sauvetages.](../images/app/ch07_plage_depart.png){#fig-app-ch01-plage width=100%}
 
 Identifiez les rôles. **Température** est exogène. **Ventes de glaces** et **Sauvetages** sont endogènes et ont chacune un terme d'erreur. **Fréquentation des plages** n'est reliée à rien : le modèle suppose qu'elle n'est corrélée à aucune autre variable. Le système d'équations est :
 
@@ -114,7 +111,7 @@ simPath refuse la flèche : Température → Glaces → Sauvetages → Températ
 - Boîte = variable observée; flèche = effet direct hypothétique; arc = corrélation non analysée; cercle = terme d'erreur.
 - Une variable endogène = une équation de régression sur les variables qui pointent vers elle.
 - Une flèche absente affirme un effet nul : c'est ce qui rend le modèle testable.
-- Récursif : pas de boucle, erreurs indépendantes. Partiellement récursif : erreurs corrélées sans flèche entre les mêmes variables. Non récursif : boucle ou *bow pattern*.
+- Récursif : pas de boucle, erreurs non corrélées. Partiellement récursif : erreurs corrélées sans flèche entre les mêmes variables. Non récursif : boucle ou *bow pattern*.
 :::
 
 ## Quiz {.unnumbered}
@@ -128,7 +125,7 @@ simPath refuse la flèche : Température → Glaces → Sauvetages → Températ
 1. Trois, une par variable endogène, si les cinq variables sont reliées.
 2. Parce que le modèle n'explique pas ses variations : il n'y a pas d'équation dont l'erreur serait le résidu. Sa variance est simplement prise telle qu'observée.
 3. Non récursif : erreurs corrélées entre deux variables déjà reliées par une flèche (*bow pattern*).
-4. Plus fortes : chaque flèche retirée affirme un effet nul supplémentaire. Le modèle sans flèche affirme que toutes les variables sont indépendantes.
+4. Dans simPath, le modèle complètement vide déclare toutes les variables isolées : leurs covariances sont nulles. Sous la normalité, elles sont indépendantes. En revanche, retirer une seule flèche ne rend pas nécessairement les restrictions plus fortes : si le rôle d'une variable change, le bloc de covariances exogènes libres peut aussi changer (chapitre 6).
 :::
 
 ## Exercices {.unnumbered}

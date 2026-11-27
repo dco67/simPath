@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Estimer un modèle et lire ses coefficients – L’analyse des chemins</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/03-ajustement.html" rel="next">
+<link href="../chapters/01-diagrammes.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-832e3d7b6b94ddcc90a000f8fabe51a9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">L’analyse des chemins</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://shiny.dcstats.org/simPath/"> 
+<span class="menu-text">Ouvrir simPath</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../Manuel_simPath.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../Manuel_simPath.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/02-estimer.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Estimer un modèle et lire ses coefficients</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Préface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/00-parcours.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mode d’emploi : une première analyse</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-diagrammes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Lire et dessiner un diagramme de chemins</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-estimer.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Estimer un modèle et lire ses coefficients</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-ajustement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Le modèle reproduit-il les données ?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-diagnostic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Diagnostiquer : résidus, règle de traçage, indices de modification</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-effets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Effets directs, indirects et totaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-comparer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Comparer des modèles</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-omises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Ce que le modèle ne voit pas : les variables omises</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-repliquer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Répliquer l’étude : hasard, puissance et biais</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-erreurs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Termes d’erreur et erreurs corrélées</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-rapport.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">De l’analyse au rapport</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-question-protocole.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">De la question au protocole</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-donnees-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Des données aux décisions d’analyse</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-etude-reproductible.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Mener et défendre une étude reproductible</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Références</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/A-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation et aide-mémoire</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/B-solutionnaire.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Solutionnaire</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/C-scenarios.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Les scénarios de simPath</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/C2-etudes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Deux études publiées</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/D-depannage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Dépannage</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/E-glossaire.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glossaire</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul class="collapse">
+  <li><a href="#sec-ch2-estimation" id="toc-sec-ch2-estimation" class="nav-link active" data-scroll-target="#sec-ch2-estimation"><span class="header-section-number">2.1</span> Estimer, c’est faire une régression par équation</a></li>
+  <li><a href="#sec-ch2-coefs" id="toc-sec-ch2-coefs" class="nav-link" data-scroll-target="#sec-ch2-coefs"><span class="header-section-number">2.2</span> Coefficients non standardisés et standardisés</a></li>
+  <li><a href="#sec-ch2-r2" id="toc-sec-ch2-r2" class="nav-link" data-scroll-target="#sec-ch2-r2"><span class="header-section-number">2.3</span> R² et termes d’erreur</a></li>
+  <li><a href="#sec-ch2-partiel" id="toc-sec-ch2-partiel" class="nav-link" data-scroll-target="#sec-ch2-partiel"><span class="header-section-number">2.4</span> Un même chemin peut changer de valeur</a></li>
+  <li><a href="#sec-atelier-2" id="toc-sec-atelier-2" class="nav-link" data-scroll-target="#sec-atelier-2"><span class="header-section-number">2.5</span> Atelier guidé 2 — Lire les coefficients du modèle corrigé</a></li>
+  <li><a href="#quiz" id="toc-quiz" class="nav-link" data-scroll-target="#quiz">Quiz</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Exercices</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ch2" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Estimer un modèle et lire ses coefficients</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Du manuel à l’application
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://shiny.dcstats.org/simPath/?onglet=construire&amp;scen=reussite">Ouvrir simPath sur le scénario Réussite scolaire</a>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Objectifs du chapitre">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Objectifs du chapitre
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Comprendre comment un modèle récursif s’estime, équation par équation.</li>
+<li>Lire un coefficient non standardisé (b) et standardisé (β), son erreur-type et sa valeur p.</li>
+<li>Relier le R² d’une variable endogène à la variance de son terme d’erreur.</li>
+<li>Expliquer pourquoi un même chemin change de valeur quand on modifie le reste du modèle.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Idée centrale">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Idée centrale
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chaque coefficient est un effet <strong>partiel</strong> : l’effet d’une cause sur une variable, les <strong>autres causes de cette variable dans le modèle</strong> étant tenues constantes. Sa valeur dépend donc des flèches qui arrivent au même endroit.</p>
+</div>
+</div>
+<section id="sec-ch2-estimation" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="sec-ch2-estimation"><span class="header-section-number">2.1</span> Estimer, c’est faire une régression par équation</h2>
+<p>simPath estime les modèles par maximum de vraisemblance avec lavaan <span class="citation" data-cites="rosseel2012">(<a href="../references.html#ref-rosseel2012" role="doc-biblioref">Rosseel 2012</a>)</span>. Pour un modèle récursif linéaire, sur données complètes et sous les hypothèses d’exogénéité, les pentes non standardisées coïncident avec celles d’une série de régressions ordinaires : on régresse chaque variable endogène sur les variables qui pointent vers elle <span class="citation" data-cites="kline2023">(<a href="../references.html#ref-kline2023" role="doc-biblioref">Kline 2023</a>)</span>. Le modèle du mode d’emploi, avec la flèche SSE → Réussite ajoutée, revient à trois régressions :</p>
+<ul>
+<li>Motivation sur SSE et Soutien;</li>
+<li>Effort sur Motivation;</li>
+<li>Réussite sur Effort et SSE.</li>
+</ul>
+<p>C’est pour cette raison que l’indépendance des termes d’erreur compte : avec l’exogénéité des prédicteurs et les autres hypothèses du modèle, elle permet cette estimation équation par équation. L’indépendance des seules erreurs entre elles ne suffit pas à prouver l’absence de biais causal. En mode avancé, lorsque des erreurs sont corrélées, cette équivalence n’est plus garantie et l’estimation du modèle complet est nécessaire (chapitre 9).</p>
+</section>
+<section id="sec-ch2-coefs" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="sec-ch2-coefs"><span class="header-section-number">2.2</span> Coefficients non standardisés et standardisés</h2>
+<p>Le coefficient <strong>b</strong> conserve les unités des données : pour une unité de X supplémentaire, la valeur moyenne de Y diffère de b unités, à valeurs égales des autres prédicteurs de la même équation. Une heure, un point d’échelle et un millier de dollars ne sont pas interchangeables. Le coefficient <strong>β</strong> exprime une variation en écarts-types. Dans simPath, il suit la convention <code>std.all</code> de lavaan : la standardisation utilise les variances du modèle ajusté, qui peuvent différer légèrement des variances observées lorsque le modèle ne les reproduit pas exactement.</p>
+<p>Le tableau associe à b son <strong>erreur-type</strong>, le rapport <strong>z</strong> et la valeur <strong>p</strong> du test de coefficient nul. On complète la lecture par un <strong>intervalle de confiance</strong> : il montre quelles valeurs restent compatibles avec les données et la méthode d’inférence. Une petite valeur p n’indique ni un effet important ni une identification causale.</p>
+<div class="cell" data-layout-align="center">
+<div id="tbl-coefs" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-coefs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.1: Coefficients en unités originales et standardisés, pour le modèle de départ augmenté de SSE → Réussite. Les IC présentés ici sont les IC de Wald à 95 % des coefficients b.
+</figcaption>
+<div aria-describedby="tbl-coefs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 45%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 10%">
+<col style="width: 12%">
+<col style="width: 9%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chemin</th>
+<th style="text-align: right;">b</th>
+<th style="text-align: right;">E.-T.</th>
+<th style="text-align: right;">IC b bas</th>
+<th style="text-align: right;">IC b haut</th>
+<th style="text-align: left;">p</th>
+<th style="text-align: right;">β</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Statut socio-économique → Motivation</td>
+<td style="text-align: right;">0,013</td>
+<td style="text-align: right;">0,003</td>
+<td style="text-align: right;">0,007</td>
+<td style="text-align: right;">0,019</td>
+<td style="text-align: left;">&lt; 0,001</td>
+<td style="text-align: right;">0,191</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Soutien parental → Motivation</td>
+<td style="text-align: right;">0,376</td>
+<td style="text-align: right;">0,036</td>
+<td style="text-align: right;">0,305</td>
+<td style="text-align: right;">0,447</td>
+<td style="text-align: left;">&lt; 0,001</td>
+<td style="text-align: right;">0,453</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Motivation → Effort</td>
+<td style="text-align: right;">2,854</td>
+<td style="text-align: right;">0,243</td>
+<td style="text-align: right;">2,377</td>
+<td style="text-align: right;">3,331</td>
+<td style="text-align: left;">&lt; 0,001</td>
+<td style="text-align: right;">0,506</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Effort → Réussite</td>
+<td style="text-align: right;">1,189</td>
+<td style="text-align: right;">0,095</td>
+<td style="text-align: right;">1,004</td>
+<td style="text-align: right;">1,375</td>
+<td style="text-align: left;">&lt; 0,001</td>
+<td style="text-align: right;">0,506</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Statut socio-économique → Réussite</td>
+<td style="text-align: right;">0,240</td>
+<td style="text-align: right;">0,037</td>
+<td style="text-align: right;">0,168</td>
+<td style="text-align: right;">0,312</td>
+<td style="text-align: left;">&lt; 0,001</td>
+<td style="text-align: right;">0,262</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>β facilite certaines comparaisons descriptives <strong>dans une même équation</strong>, mais une différence entre deux β n’est pas à elle seule un test de différence entre effets. Leur précision, la fiabilité des mesures et la variabilité des prédicteurs comptent. Comparer des b entre études exige des unités et des définitions de variables comparables, ainsi qu’un modèle et un ensemble d’ajustement défendables.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Dans l'application">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Dans l’application
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Coefficients affichés</strong> choisit b ou β sur le diagramme. Le nombre affiché doit toujours être interprété dans l’échelle indiquée. Les versions antérieures de simPath estimaient sur données centrées-réduites : leur colonne b n’était pas dans les unités originales. Les rapports de ces versions ne doivent pas être mélangés aux rapports de la présente révision.</p>
+</div>
+</div>
+<section id="sec-declic-1" class="level3" data-number="2.2.1">
+<h3 data-number="2.2.1" class="anchored" data-anchor-id="sec-declic-1"><span class="header-section-number">2.2.1</span> Expérience déclic 1 — La même relation, trois écritures</h3>
+<p>Avant de calculer, prévoyez ce qui changera si l’on exprime un prédicteur en dizaines d’unités : le graphe ? b ? β ? R² ? Le code ci-dessous reprend les mêmes observations et la même équation. Il constitue aussi un pont explicite avec la régression multiple que vous connaissez.</p>
+<div class="cell" data-layout-align="center">
+<div id="tbl-pont-regression" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pont-regression-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.2: Une équation locale, sur les mêmes données. Le changement d’unité multiplie b par dix; l’ajustement de cette régression ne change pas.
+</figcaption>
+<div aria-describedby="tbl-pont-regression-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Analyse</th>
+<th style="text-align: right;">b</th>
+<th style="text-align: right;">R2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Régression, Effort</td>
+<td style="text-align: right;">1,1894</td>
+<td style="text-align: right;">0,3626</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Régression, Effort / 10</td>
+<td style="text-align: right;">11,8940</td>
+<td style="text-align: right;">0,3626</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><strong>À expliquer.</strong> Le coefficient b change parce que l’unité change; aucune observation ni hypothèse n’a changé. Dans le modèle récursif linéaire complet et sans erreurs corrélées, les pentes ML non standardisées coïncident avec les pentes des régressions équation par équation. Les estimations de variance, erreurs-types et tests peuvent employer des conventions différentes (ML, correction des degrés de liberté, z ou t); on ne déduit donc pas l’identité de tous les nombres de l’identité des pentes.</p>
+<p><strong>Transfert.</strong> Rédigez une phrase avec b, une avec β et une avec l’IC de b. Aucune ne doit assimiler le coefficient à un effet causal démontré.</p>
+</section>
+</section>
+<section id="sec-ch2-r2" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="sec-ch2-r2"><span class="header-section-number">2.3</span> R² et termes d’erreur</h2>
+<p>Pour chaque variable endogène, le <strong>R²</strong> est la part de sa variance expliquée par les flèches qui y arrivent. Le reste, <strong>1 − R²</strong>, est la variance standardisée du <strong>terme d’erreur</strong> : tout ce qui influence la variable sans figurer dans le modèle. simPath inscrit cette valeur dans le cercle d’erreur.</p>
+<div class="cell" data-layout-align="center">
+<div id="tbl-r2" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-r2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.3: Part de variance expliquée et variance d’erreur des variables endogènes.
+</figcaption>
+<div aria-describedby="tbl-r2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">R²</th>
+<th style="text-align: right;">Variance d’erreur (1 − R²)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Effort</td>
+<td style="text-align: right;">0,26</td>
+<td style="text-align: right;">0,74</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Motivation</td>
+<td style="text-align: right;">0,29</td>
+<td style="text-align: right;">0,71</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Réussite</td>
+<td style="text-align: right;">0,37</td>
+<td style="text-align: right;">0,63</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Une variance d’erreur élevée n’invalide pas le modèle : la réussite scolaire dépend de bien d’autres choses que de cinq variables. Elle rappelle seulement que le modèle n’est qu’une explication partielle. Inversement, un R² élevé ne prouve pas que les flèches sont causales.</p>
+</section>
+<section id="sec-ch2-partiel" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="sec-ch2-partiel"><span class="header-section-number">2.4</span> Un même chemin peut changer de valeur</h2>
+<p>Dans le modèle de départ, l’effort était la seule cause de la réussite : β = 0,54, exactement la corrélation observée entre les deux (r = 0,54). Une fois SSE → Réussite ajoutée, ce même chemin vaut 0,51. Rien n’a changé dans les données : c’est la <strong>définition</strong> du coefficient qui a changé. Il mesure désormais l’effet de l’effort <strong>à statut socio-économique égal</strong>. Comme l’effort et le SSE sont légèrement corrélés (r = 0,14), une petite part de ce que l’effort « expliquait » seul revient maintenant au SSE.</p>
+<p>Cette dépendance est la règle, non l’exception. Avant d’interpréter un chemin, il faut toujours lire quelles autres flèches arrivent à la même variable.</p>
+</section>
+<section id="sec-atelier-2" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="sec-atelier-2"><span class="header-section-number">2.5</span> Atelier guidé 2 — Lire les coefficients du modèle corrigé</h2>
+<section id="le-besoin" class="level3" data-number="2.5.1">
+<h3 data-number="2.5.1" class="anchored" data-anchor-id="le-besoin"><span class="header-section-number">2.5.1</span> Le besoin</h3>
+<p>L’équipe du mode d’emploi veut une phrase par chemin pour son rapport, et savoir quelle part de la réussite son modèle explique.</p>
+</section>
+<section id="reconstituer-le-cas" class="level3" data-number="2.5.2">
+<h3 data-number="2.5.2" class="anchored" data-anchor-id="reconstituer-le-cas"><span class="header-section-number">2.5.2</span> Reconstituer le cas</h3>
+<p>Dans <strong>Construire et évaluer</strong>, scénario <strong>Réussite scolaire</strong>, N = 400, graine 2026 : ajoutez la flèche <strong>Statut socio-économique → Réussite</strong> (clic sur SSE, puis sur Réussite). Vérifiez que le tableau <strong>Coefficients</strong> affiche les valeurs de la <a href="#tbl-coefs" class="quarto-xref">Table&nbsp;<span>2.1</span></a>.</p>
+</section>
+<section id="lire-pour-rédiger" class="level3" data-number="2.5.3">
+<h3 data-number="2.5.3" class="anchored" data-anchor-id="lire-pour-rédiger"><span class="header-section-number">2.5.3</span> Lire pour rédiger</h3>
+<ul>
+<li><em>Statut socio-économique → Motivation</em> (β = 0,19) : à soutien parental égal, les élèves d’un milieu plus favorisé d’un écart-type sont en moyenne plus motivés de 0,19 écart-type.</li>
+<li><em>Soutien parental → Motivation</em> (β = 0,45) : à SSE égal, une différence d’un écart-type de soutien s’accompagne de cette différence standardisée de motivation. Ce β est descriptivement plus élevé que celui du SSE; ce constat ne teste pas leur différence.</li>
+<li><em>Motivation → Effort</em> (β = 0,51) et <em>Effort → Réussite</em> (β = 0,51) : les deux maillons de la chaîne sont forts.</li>
+<li><em>Statut socio-économique → Réussite</em> (β = 0,26) : à effort égal, le milieu familial reste associé à la réussite.</li>
+</ul>
+<p>Tous les chemins sont significatifs (p &lt; 0,001). Le modèle explique 37 % de la variance de la réussite, 29 % de celle de la motivation et 26 % de celle de l’effort.</p>
+</section>
+<section id="conclusion-et-activité-de-transfert" class="level3" data-number="2.5.4">
+<h3 data-number="2.5.4" class="anchored" data-anchor-id="conclusion-et-activité-de-transfert"><span class="header-section-number">2.5.4</span> Conclusion et activité de transfert</h3>
+<p>Le verbe « s’accompagne de » (ou « est associé à ») est plus prudent que « cause » : le coefficient est un effet <em>sous l’hypothèse que le modèle est juste</em>. Le chapitre 7 montrera comment ce même chiffre peut être gonflé par une variable oubliée.</p>
+<p>Retirez maintenant la flèche Effort → Réussite (clic sur la flèche). Que devient le coefficient SSE → Réussite, et pourquoi ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Réponse">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Réponse
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>SSE devient la seule cause de la réussite : son β devient égal à la corrélation simple entre SSE et Réussite, r = 0,33, plus élevée que l’effet partiel de 0,26. Le coefficient ne tient plus l’effort constant. L’ajustement, en revanche, s’effondre : le modèle affirme maintenant que l’effort n’a aucun effet sur la réussite, ce que les données démentent. Annulez la modification avant de poursuivre.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Un modèle récursif s’estime comme une suite de régressions, une par variable endogène.</li>
+<li>b s’interprète dans les unités originales; β dans les écarts-types définis par la convention retenue. Toute comparaison d’effets demande des conditions et une incertitude explicites.</li>
+<li>R² + variance d’erreur = 1 (en standardisé). L’erreur regroupe tout ce que le modèle ignore.</li>
+<li>Un coefficient est un effet partiel : sa valeur dépend des autres flèches qui arrivent à la même variable.</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="quiz" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="quiz">Quiz</h2>
+<ol type="1">
+<li>Dans un modèle où Réussite ne reçoit qu’une seule flèche, à quoi est égal son β ?</li>
+<li>Un chemin a β = 0,05, p = 0,03 avec N = 2 000. Est-il important ?</li>
+<li>Le terme d’erreur de Motivation vaut 0,71. Que représente ce nombre ?</li>
+<li>Pourquoi l’indépendance des erreurs permet-elle d’estimer chaque équation séparément ?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Réponses">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Réponses
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>À la corrélation simple entre la cause et Réussite.</li>
+<li>Il est statistiquement distinct de zéro, mais très faible : la significativité dépend de N, l’ampleur se lit dans β.</li>
+<li>La part de la variance de la motivation (71 %) que le modèle n’explique pas : variance standardisée de son terme d’erreur, 1 − R².</li>
+<li>Parce qu’aucune cause non mesurée ne relie alors deux équations : chaque prédicteur reste indépendant de l’erreur de l’équation où il figure.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="exercices">Exercices</h2>
+<p><span id="ex-2-1"></span></p>
+<p><strong>2.1</strong> — Avec le modèle de la <a href="#tbl-coefs" class="quarto-xref">Table&nbsp;<span>2.1</span></a>, basculez l’affichage sur <strong>Non standardisés (b)</strong>. Interprétez Effort → Réussite dans les unités d’origine. Pourquoi b et β diffèrent-ils ? Que deviendrait b si l’effort était exprimé en dizaines d’unités ?</p>
+<p><a href="../chapters/B-solutionnaire.html#sol-2-1">Lire le corrigé 2.1</a>.</p>
+<p><span id="ex-2-2"></span></p>
+<p><strong>2.2</strong> — Ramenez la taille d’échantillon à 50 (même graine). Relevez les β et les valeurs p de SSE → Motivation et de SSE → Réussite. Qu’est-ce qui change le plus : les β ou les valeurs p ? Pourquoi ?</p>
+<p><a href="../chapters/B-solutionnaire.html#sol-2-2">Lire le corrigé 2.2</a>.</p>
+<p><span id="ex-2-3"></span></p>
+<p><strong>2.3</strong> — Dans le scénario <strong>Stress au travail</strong>, modèle de départ, interprétez en une phrase chacun des deux chemins qui arrivent au stress. Que signifie le signe négatif ?</p>
+<p><a href="../chapters/B-solutionnaire.html#sol-2-3">Lire le corrigé 2.3</a>.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-apa_jars_sem" class="csl-entry" role="listitem">
+American Psychological Association. 2024. <em>Reporting Standards for Studies Using Structural Equation Modeling</em>. <a href="https://apastyle.apa.org/jars/quant-table-7.pdf">https://apastyle.apa.org/jars/quant-table-7.pdf</a>.
+</div>
+<div id="ref-bollen1989" class="csl-entry" role="listitem">
+Bollen, Kenneth A. 1989. <em>Structural Equations with Latent Variables</em>. Wiley. <a href="https://doi.org/10.1002/9781118619179">https://doi.org/10.1002/9781118619179</a>.
+</div>
+<div id="ref-duncan1966" class="csl-entry" role="listitem">
+Duncan, Otis Dudley. 1966. <span>«&nbsp;Path Analysis: Sociological Examples&nbsp;»</span>. <em>American Journal of Sociology</em> 72 (1): 1‑16. <a href="https://doi.org/10.1086/224256">https://doi.org/10.1086/224256</a>.
+</div>
+<div id="ref-hu1999" class="csl-entry" role="listitem">
+Hu, Li-tze, et Peter M. Bentler. 1999. <span>«&nbsp;Cutoff Criteria for Fit Indexes in Covariance Structure Analysis: Conventional Criteria Versus New Alternatives&nbsp;»</span>. <em>Structural Equation Modeling</em> 6 (1): 1‑55. <a href="https://doi.org/10.1080/10705519909540118">https://doi.org/10.1080/10705519909540118</a>.
+</div>
+<div id="ref-kline2023" class="csl-entry" role="listitem">
+Kline, Rex B. 2023. <em>Principles and Practice of Structural Equation Modeling</em>. 5ᵉ éd. Guilford Press.
+</div>
+<div id="ref-lavaan_estimation" class="csl-entry" role="listitem">
+<span class="nocase">lavaan project</span>. 2026. <em>Estimators and more</em>. <a href="https://lavaan.ugent.be/tutorial/est.html">https://lavaan.ugent.be/tutorial/est.html</a>.
+</div>
+<div id="ref-agrema2021" class="csl-entry" role="listitem">
+<span class="nocase">Lee, Hopin, Aidan G. Cashin, Sarah E. Lamb, et al.</span> 2021. <span>«&nbsp;A Guideline for Reporting Mediation Analyses of Randomized Trials and Observational Studies: The AGReMA Statement&nbsp;»</span>. <em>JAMA</em> 326 (11): 1045‑56. <a href="https://doi.org/10.1001/jama.2021.14075">https://doi.org/10.1001/jama.2021.14075</a>.
+</div>
+<div id="ref-maccallum1992" class="csl-entry" role="listitem">
+MacCallum, Robert C., Mary Roznowski, et Lawrence B. Necowitz. 1992. <span>«&nbsp;Model Modifications in Covariance Structure Analysis: The Problem of Capitalization on Chance&nbsp;»</span>. <em>Psychological Bulletin</em> 111 (3): 490‑504. <a href="https://doi.org/10.1037/0033-2909.111.3.490">https://doi.org/10.1037/0033-2909.111.3.490</a>.
+</div>
+<div id="ref-maccallum1993" class="csl-entry" role="listitem">
+MacCallum, Robert C., Duane T. Wegener, Bert N. Uchino, et Leandre R. Fabrigar. 1993. <span>«&nbsp;The Problem of Equivalent Models in Applications of Covariance Structure Analysis&nbsp;»</span>. <em>Psychological Bulletin</em> 114 (1): 185‑99. <a href="https://doi.org/10.1037/0033-2909.114.1.185">https://doi.org/10.1037/0033-2909.114.1.185</a>.
+</div>
+<div id="ref-maxwell2007" class="csl-entry" role="listitem">
+Maxwell, Scott E., et David A. Cole. 2007. <span>«&nbsp;Bias in Cross-Sectional Analyses of Longitudinal Mediation&nbsp;»</span>. <em>Psychological Methods</em> 12 (1): 23‑44. <a href="https://doi.org/10.1037/1082-989X.12.1.23">https://doi.org/10.1037/1082-989X.12.1.23</a>.
+</div>
+<div id="ref-morris2019" class="csl-entry" role="listitem">
+Morris, Tim P., Ian R. White, et Michael J. Crowther. 2019. <span>«&nbsp;Using simulation studies to evaluate statistical methods&nbsp;»</span>. <em>Statistics in Medicine</em> 38: 2074‑102. <a href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a>.
+</div>
+<div id="ref-pearl2009" class="csl-entry" role="listitem">
+Pearl, Judea. 2009. <em>Causality: Models, Reasoning, and Inference</em>. 2ᵉ éd. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511803161">https://doi.org/10.1017/CBO9780511803161</a>.
+</div>
+<div id="ref-preacher2008" class="csl-entry" role="listitem">
+Preacher, Kristopher J., et Andrew F. Hayes. 2008. <span>«&nbsp;Asymptotic and Resampling Strategies for Assessing and Comparing Indirect Effects in Multiple Mediator Models&nbsp;»</span>. <em>Behavior Research Methods</em> 40 (3): 879‑91. <a href="https://doi.org/10.3758/BRM.40.3.879">https://doi.org/10.3758/BRM.40.3.879</a>.
+</div>
+<div id="ref-rosseel2012" class="csl-entry" role="listitem">
+Rosseel, Yves. 2012. <span>«&nbsp;lavaan: An R Package for Structural Equation Modeling&nbsp;»</span>. <em>Journal of Statistical Software</em> 48 (2): 1‑36. <a href="https://doi.org/10.18637/jss.v048.i02">https://doi.org/10.18637/jss.v048.i02</a>.
+</div>
+<div id="ref-shrout2002" class="csl-entry" role="listitem">
+Shrout, Patrick E., et Niall Bolger. 2002. <span>«&nbsp;Mediation in Experimental and Nonexperimental Studies: New Procedures and Recommendations&nbsp;»</span>. <em>Psychological Methods</em> 7 (4): 422‑45. <a href="https://doi.org/10.1037/1082-989X.7.4.422">https://doi.org/10.1037/1082-989X.7.4.422</a>.
+</div>
+<div id="ref-wright1934" class="csl-entry" role="listitem">
+Wright, Sewall. 1934. <span>«&nbsp;The Method of Path Coefficients&nbsp;»</span>. <em>The Annals of Mathematical Statistics</em> 5 (3): 161‑215. <a href="https://doi.org/10.1214/aoms/1177732676">https://doi.org/10.1214/aoms/1177732676</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/dcstats\.org\/simPath\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/01-diagrammes.html" class="pagination-link" aria-label="Lire et dessiner un diagramme de chemins">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Lire et dessiner un diagramme de chemins</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/03-ajustement.html" class="pagination-link" aria-label="Le modèle reproduit-il les données ?">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Le modèle reproduit-il les données ?</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,6 @@
+variable,libelle,moment,unite,type,sens,valeur_manquante
+Charge_T1,Charge de travail,T1,points,continu,score élevé = charge élevée,cellule vide
+Autonomie_T1,Autonomie perçue,T1,points,continu,score élevé = autonomie élevée,cellule vide
+Stress_T2,Stress perçu,T2,points,continu,score élevé = stress élevé,cellule vide
+Epuisement_T3,Épuisement,T3,points,continu,score élevé = épuisement élevé,cellule vide
+Intention_T4,Intention de quitter,T4,points,continu,score élevé = intention élevée,cellule vide

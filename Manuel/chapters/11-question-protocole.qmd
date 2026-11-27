@@ -1,0 +1,72 @@
+# De la question au protocole {#sec-protocole}
+
+Le but de ce module est de préparer une analyse que l'on peut défendre **avant** d'en connaître les résultats. Une recherche publiable dépend de sa question, de ses mesures, de son plan et de ses arguments, autant que du logiciel. Le modèle est une partie de ce travail.
+
+::: {.callout-note title="Production attendue"}
+Une page de protocole contenant la question, la population, l'effet principal, le calendrier des mesures, le modèle initial, les covariables, les analyses de sensibilité et la règle qui sépare confirmation et exploration. Le fichier `materiel_recherche/etudiant/protocole.md` fournit une trame.
+:::
+
+## Quelle quantité veut-on apprendre ?
+
+Une question comme « l'autonomie protège-t-elle du départ ? » est encore trop large. Parle-t-on de départ effectivement observé ou d'intention de quitter ? D'une différence entre personnes, d'un changement chez la même personne, ou de l'effet d'une intervention qui augmente l'autonomie ? Le modèle linéaire entre scores observés ne répond pas automatiquement à toutes ces questions.
+
+L'**effet visé** — parfois appelé *estimand* — décrit la quantité cible. Par exemple : « association totale ajustée entre autonomie à T1 et intention de quitter à T4, dans la population des salariés éligibles, sous le modèle linéaire retenu ». Une interprétation causale demande de préciser en plus quelle intervention est envisagée et pourquoi les hypothèses nécessaires seraient crédibles. Les noms direct, indirect et total ont un sens seulement après ce choix [@agrema2021].
+
+| Choix | Ce qu'il faut préciser | Erreur à éviter |
+|:--|:--|:--|
+| Population | Personnes, lieux, période, critères d'inclusion | Généraliser sans décrire la population accessible |
+| X et Y | Définition, unités, moment de mesure | Confondre un score observé et le construit théorique |
+| Effet total | Voies comprises dans l'effet de X sur Y | Ajuster sur un médiateur puis l'appeler total |
+| Effet direct | Médiateurs tenus constants et modèle retenu | Assimiler direct à un mécanisme biologique unique |
+| Indirect | Médiateur(s), ordre, produit(s) visé(s) | Déduire la temporalité d'un produit significatif |
+| Incertitude | IC, méthode, précision substantielle | Définir le succès uniquement par p < 0,05 |
+
+## Dessiner avant d'ouvrir les résultats
+
+Écrivez pour chaque flèche une justification qui pourrait être comprise sans tableau statistique. Pour chaque absence importante, indiquez ce que vous supposez. « Non significatif dans une étude passée » n'est pas une justification suffisante pour imposer exactement zéro; la précision de cette étude et la théorie comptent.
+
+Un graphique causal complet indique aussi les causes communes envisagées et les covariances résiduelles. Le dessin d'un modèle statistique peut masquer des covariances libres ajoutées par convention du logiciel. Vérifiez donc les équations et les arcs, pas seulement les flèches visibles. La temporalité aide à écarter certaines directions, mais un antécédent mesuré avant Y peut encore refléter une cause commune omise.
+
+Dans simPath, commencez par consigner votre décision dans le **Journal des décisions** avant de modifier le graphe. Le journal automatique des clics décrit ce qui a changé; votre note explique pourquoi. Ce sont deux informations complémentaires.
+
+## Mesurer les bonnes variables, au bon moment
+
+Pour une chaîne X→M→Y, mesurez au minimum les éléments nécessaires à la question et à l'ajustement. Répéter des mesures dans le temps peut être utile; cela introduit aussi une structure longitudinale que le modèle choisi doit prendre en charge. Ce manuel ne transforme pas trois vagues en une preuve automatique de médiation. Une valeur antérieure de Y, un traitement reçu entre les vagues et une sélection au suivi peuvent modifier le problème.
+
+Décrivez la fiabilité et la validité des scores, leurs plages et leur mode de calcul. Ici, les variables sont observées et l'erreur de mesure n'est pas modélisée séparément. Si votre question nécessite explicitement un modèle latent ou une décomposition de l'erreur de mesure, il faut un modèle approprié, par exemple dans lavaan/lavaangui; augmenter le nombre de flèches observées ne remplace pas ce travail.
+
+## Contrôler : pour quelle raison ?
+
+Un contrôle utile pour un effet peut être nuisible pour un autre. Une cause commune de X et Y peut devoir être ajustée; un médiateur appartient à la définition du direct mais pas à l'estimation du total; un collider peut créer un chemin d'association lorsqu'on conditionne dessus. L'expérience déclic 4 du chapitre 7 permet d'observer cette dernière situation.
+
+Préparez un tableau avec le rôle de chaque covariable, son moment de mesure, sa justification et les conséquences de son inclusion. L'objectif n'est pas d'inclure « tout ce qui corrèle avec Y ». Ne choisissez pas les covariables uniquement par leurs p dans l'échantillon analysé.
+
+## Planifier l'effectif sans chiffre magique
+
+Il n'existe pas dans ce kit de règle universelle du type « N = 200 suffit ». L'effectif dépend de la quantité visée, de sa valeur plausible, de la variance des mesures, de la structure du modèle, des données manquantes et de la méthode d'inférence. Une simulation de planification évalue ces hypothèses; elle ne les rend pas vraies.
+
+Décidez si l'objectif est une puissance pour un effet, une largeur d'IC, une couverture correcte ou la détection d'une mauvaise spécification. Ce sont des objectifs distincts. Le chapitre 8 et l'expérience 5 calculent les tests et IC à chaque réplication; on y rapporte aussi les échecs et l'erreur Monte-Carlo [@morris2019]. Faites varier les paramètres incertains dans une plage argumentée et présentez le scénario défavorable plausible, pas seulement celui qui donne le plus petit N.
+
+## Préspécifier, puis documenter les écarts
+
+Le plan initial doit préciser les modèles, effets principaux, estimateur, traitement des manquants, diagnostics, règles d'exclusion et analyses de sensibilité. Il peut être enregistré avant accès aux résultats. Une préspécification n'interdit pas d'apprendre des données : elle rend visibles les décisions qui en résultent.
+
+Si un diagnostic conduit à un nouveau chemin, expliquez ce qui a été observé et pourquoi la modification est plausible. Présentez-la comme exploratoire. Une nouvelle analyse sur un échantillon indépendant peut examiner une prédiction désormais fixée. Il ne faut pas choisir une seconde modification dans cet échantillon puis appeler l'ensemble « validation ».
+
+### Atelier 11 — Deux questions, deux analyses
+
+Dans le projet du kit, une organisation veut savoir (A) comment l'autonomie initiale est associée à l'intention de quitter finale et (B) quelle part de cette relation est représentée par stress puis épuisement. Avant de consulter les CSV :
+
+1. Écrivez les deux quantités visées et leurs unités.
+2. Dessinez un modèle initial qui les représente et au moins une explication concurrente.
+3. Justifiez le rôle de la charge de travail initiale et les absences de flèches.
+4. Indiquez les hypothèses qui manquent pour interpréter causalement la décomposition.
+5. Formulez la règle de validation sur le second échantillon.
+
+::: {.callout-tip title="Éléments de corrigé" collapse="true"}
+Pour A, la quantité totale inclut les chemins par stress et épuisement; pour B, on décrit les produits correspondant à ces voies, avec leur incertitude. La charge peut être un antécédent associé à l'autonomie et aux résultats, mais son rôle doit venir du modèle substantiel. L'ordre T1–T4 limite certaines inversions; il ne prouve pas l'absence de confusion, de sélection ou d'erreur de mesure. Une validation fige modèle et analyses avant accès au second échantillon. Des variantes du modèle sont recevables si les hypothèses sont explicites et si l'on ne sélectionne pas après coup uniquement les résultats favorables.
+:::
+
+## Critère de passage
+
+Un autre étudiant doit pouvoir lire votre protocole et savoir quelles données recueillir, quelle analyse effectuer et quelle conclusion serait autorisée pour plusieurs résultats possibles. S'il doit deviner l'effet principal ou vos règles de décision, le protocole n'est pas encore prêt.

@@ -29,15 +29,15 @@ Une fois les coefficients estimés, le modèle « reproduit » une matrice de co
 
 ## Informations, paramètres et degrés de liberté {#sec-ch3-ddl}
 
-Les **informations** disponibles sont les variances et corrélations observées. Avec $p$ variables, il y en a $p(p+1)/2$. Comme les variances et corrélations des variables exogènes sont reprises telles quelles (elles ne testent rien), simPath les retire du compte : avec $k$ exogènes, il reste
+Avec p variables continues, le modèle des moyennes et covariances dispose de p(p+1)/2 covariances/variances et p moyennes. La révision de simPath utilise une vraisemblance **jointe** : les moyennes et le bloc de covariance des exogènes sont estimés, plutôt que retirés du modèle.
 
-$$\text{informations} = \frac{p(p+1)}{2} - \frac{k(k+1)}{2}.$$
+Pour le compte de covariance, notons k les exogènes reliées à au moins une flèche, a le nombre de pentes, m le nombre d'endogènes, i les variables isolées et c les covariances résiduelles. Les paramètres de covariance libres comprennent a+m+i+c+k(k+1)/2. Les p moyennes ajoutent p informations et p paramètres, sans changer les ddl :
 
-Les **paramètres** estimés sont les coefficients des flèches, plus une variance d'erreur par variable endogène (et une variance par variable isolée). Les **degrés de liberté** (ddl) sont la différence :
+$$\mathrm{ddl}=\frac{p(p+1)}2-\left[a+m+i+c+\frac{k(k+1)}2\right].$$
 
-$$\text{ddl} = \text{informations} - \text{paramètres}.$$
+Le modèle de départ Réussite scolaire compte p=5, k=2, a=4, m=3, i=c=0. Il possède 15 informations de covariance et 10 paramètres de covariance, donc 5 ddl; avec les 5 moyennes libres, le tableau logiciel compte 15 paramètres au total. Le nombre affiché par le logiciel doit être lu avec la convention d'estimation, pas comparé à un ancien compte conditionnel sans explication.
 
-Pour le modèle de départ du scénario Réussite scolaire : $p = 5$, $k = 2$, donc $15 - 3 = 12$ informations; 4 flèches + 3 variances d'erreur = 7 paramètres; ddl = 5. Chaque flèche ajoutée consomme un degré de liberté. Avec les 10 flèches possibles, le modèle est **saturé** : ddl = 0.
+À rôles et autres contraintes inchangés, libérer une pente consomme un ddl. Si une flèche change une exogène en endogène, les covariances implicites changent aussi : il faut recompter le modèle complet. Enfin, ddl≥0 est une condition de comptage, pas une preuve d'identification; le chapitre 9 distingue ces questions.
 
 ::: {.callout-note title="Dans l'application"}
 Dans l'onglet **Ajustement et coefficients**, le bloc **Ajustement global** (à gauche) affiche le χ² et ses ddl, la valeur p, le CFI, le RMSEA avec son intervalle de confiance à 90 %, le SRMR et le nombre de **paramètres estimés**. Une phrase de verdict, sur fond vert, jaune ou rouge, résume les trois indices CFI, RMSEA et SRMR.
@@ -57,10 +57,11 @@ tab(data.frame(N = as.integer(c(100, 400, 2000)),
   CFI = sapply(RN, fm, "cfi"), RMSEA = sapply(RN, fm, "rmsea"), SRMR = sapply(RN, fm, "srmr"), check.names = FALSE), digits = 3)
 ```
 
-Avec 100 élèves, le modèle n'est pas rejeté; avec 2 000, il l'est nettement — alors que CFI et SRMR restent bons. Le χ² répond à la question « l'écart est-il dû au hasard ? », pas à la question « l'écart est-il important ? ».
+Avec 100 élèves, le modèle n'est pas rejeté; avec 2 000, il l'est nettement — alors que CFI et SRMR restent bons. Le χ² demande si les données sont compatibles avec les restrictions exactes sous les hypothèses du test; il ne mesure pas directement l'importance scientifique de leurs écarts.
 
 ```{r}
 #| label: fig-chi2
+#| fig-alt: "Densité du chi carré sous le modèle : la zone à droite de la statistique observée représente la valeur p."
 #| fig-cap: !expr 'paste0("Distribution du χ² à ", fm(P, "df"), " ddl attendue si le modèle était exactement juste. Le trait marque la valeur observée pour le modèle corrigé (", v(fm(P, "chisq"), 1), ") : la zone ombrée, à sa droite, est la valeur p (", v(fm(P, "pvalue"), 3), ").")'
 #| fig-height: 3
 x <- seq(0, 20, .05); df <- fm(P, "df"); c0 <- fm(P, "chisq")
@@ -92,11 +93,30 @@ tab(data.frame(Modèle = names(mods), Paramètres = as.integer(sapply(mods, fm, 
 
 ## Le modèle saturé {#sec-ch3-sature}
 
-Le modèle saturé contient toutes les flèches compatibles avec un ordre causal donné. Il a 0 ddl, reproduit parfaitement les corrélations observées (χ² = 0, CFI = 1, SRMR = 0) et ne peut donc **pas** être réfuté. Son « ajustement parfait » ne dit rien de sa justesse : n'importe quel ordre des variables donne un modèle saturé tout aussi parfait. Il reste utile pour une seule chose : lire les coefficients sans aucune contrainte, pour repérer les flèches proches de zéro qu'on pourrait retirer.
+Le modèle saturé contient toutes les flèches compatibles avec un ordre causal donné. Il a 0 ddl, reproduit parfaitement les corrélations observées (χ² = 0, CFI = 1, SRMR = 0) et ne peut donc **pas** être réfuté. Son « ajustement parfait » ne dit rien de sa justesse : n'importe quel ordre des variables donne un modèle saturé tout aussi parfait. Il peut néanmoins être pertinent pour estimer des effets définis avant l'analyse, notamment dans une médiation simple. L'absence de test d'ajustement global n'annule pas les tests ou IC de paramètres identifiés; elle interdit d'utiliser un ajustement parfait comme preuve du modèle. Retirer des flèches seulement parce qu'elles sont peu significatives serait une sélection guidée par les données.
 
 ::: {.callout-note title="Dans l'application"}
 Le bouton **Modèle saturé (toutes les flèches)** ajoute toutes les flèches dans l'ordre de présentation des variables du scénario. L'application affiche alors : *Modèle saturé (0 degré de liberté) : il reproduit exactement les corrélations observées. Son ajustement ne peut pas être testé; seuls les coefficients et les R² sont informatifs.*
 :::
+
+### Expérience déclic 2 — Parfait dans les deux sens {#sec-declic-2}
+
+Trois variables X, M et Y peuvent être reliées par un modèle saturé X→M, X→Y, M→Y. Un autre ordre, Y→M, Y→X, M→X, donne lui aussi un modèle saturé. Avant de lancer l'expérience, prévoyez ce qui permettra de les départager : le χ², les indices, le calendrier des mesures ou un argument expérimental ?
+
+```{r}
+#| label: fig-saturation-deux-sens
+#| fig-cap: "Deux modèles saturés : les mêmes covariances peuvent être représentées, alors que l'histoire causale change."
+#| fig-alt: "À gauche X précède M et Y; à droite Y précède M et X. Chaque graphe contient trois flèches."
+#| fig-height: 3.6
+op <- par(mfrow=c(1,2),mar=c(0,0,2,0))
+diagramme_simple(E(c("X","X","M"),c("M","Y","Y")),c("X","M","Y"), titre="Ordre X, M, Y")
+diagramme_simple(E(c("Y","Y","M"),c("M","X","X")),c("Y","M","X"), titre="Ordre Y, M, X")
+par(op)
+```
+
+Le script `experiences/02-saturation.R` ajuste les deux modèles aux mêmes données et exporte leurs ddl et indices. L'absence de test global ne signifie pas que les coefficients sont sans intérêt; elle signifie que ces données ne mettent pas ces restrictions à l'épreuve puisqu'il n'en reste pas sur les covariances. Un effet indirect peut être estimé dans chacun, mais son interprétation dépend de l'ordre choisi.
+
+**Critère de réussite.** Écrire : « Le parfait ajustement ne départage pas les deux ordres. Pour étudier l'effet visé, je retiens cet ordre pour les raisons suivantes…, et je rapporte l'incertitude des paramètres. » Une réponse qui choisit sur le CFI seul doit être reprise.
 
 ## Atelier guidé 3 — Du mauvais au bon ajustement {#sec-atelier-3}
 
@@ -108,11 +128,7 @@ Comparer l'ajustement du modèle de départ et du modèle corrigé, et dire si l
 
 Dans le scénario **Réussite scolaire**, partez du **Modèle de départ du scénario**. Lisez le bloc **Ajustement global** : `r ajust(D)`. Les trois indices échouent ou frôlent leur repère; le verdict est rouge.
 
-![Le bloc **Ajustement global** du modèle de départ.](../images/app/ch03_ajustement_depart.png){#fig-app-ch03-dep width=45%}
-
 Ajoutez **Statut socio-économique → Réussite** : `r ajust(P)`. Le CFI et le SRMR passent leurs repères; le RMSEA, à `r v(fm(P, "rmsea"), 3)`, le frôle avec un intervalle de confiance très large (de `r v(fm(P, "rmsea.ci.lower"), 3)` à `r v(fm(P, "rmsea.ci.upper"), 3)`). Le verdict est jaune : *mitigé*.
-
-![Le même bloc après l'ajout de la flèche.](../images/app/ch03_ajustement.png){#fig-app-ch03-plus width=45%}
 
 ### Lire pour décider
 
@@ -143,7 +159,7 @@ Voir le @tbl-chi2n. Avec N = 100, χ² = `r v(fm(RN[["100"]], "chisq"), 1)` (`r 
 4. Quel indice récompense explicitement la parcimonie ?
 
 ::: {.callout-tip title="Réponses" collapse="true"}
-1. 4 × 5 / 2 − 1 × 2 / 2 = 10 − 1 = 9.
+1. Dix moments de covariance, plus quatre moyennes. Le bloc exogène contient une variance libre; après cette déduction, il reste neuf moments de covariance pour les autres paramètres. Toujours préciser le compte utilisé.
 2. Parce qu'il a autant de paramètres que d'informations : il reproduit exactement n'importe quelle matrice de corrélations.
 3. L'écart n'est pas nul (le test, très puissant, le détecte), mais il est petit : l'ajustement est bon en ampleur. On examine les résidus avant de modifier quoi que ce soit.
 4. Le RMSEA, qui divise l'écart par les ddl.

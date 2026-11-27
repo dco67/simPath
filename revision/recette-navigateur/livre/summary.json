@@ -1,0 +1,60 @@
+{
+  "tested_at_utc": "2026-11-27T15:24:38.561978+00:00",
+  "browser": "Chromium headless 156.0.8078.79, fresh contexts",
+  "delivery_scope": "HTML book served locally; no production deployment",
+  "pages": [
+    "index.html",
+    "chapters/00-parcours.html",
+    "chapters/02-estimer.html",
+    "chapters/05-effets.html",
+    "chapters/11-question-protocole.html",
+    "chapters/12-donnees-decisions.html",
+    "chapters/13-etude-reproductible.html"
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 1100
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "views": 14,
+  "page_status_200": true,
+  "global_horizontal_overflow": 0,
+  "navigation_clicks": 6,
+  "navigation_success": 6,
+  "javascript_exceptions": 0,
+  "http_errors": 0,
+  "optional_external_font_failure": [
+    "https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;700&display=swap"
+  ],
+  "external_font_failure_effect": "System fallback used; visually readable. No missing local content.",
+  "table_5_1_small_screen": {
+    "action": "horizontal-table-scroll",
+    "before": {
+      "scrollLeft": 0,
+      "scrollWidth": 491,
+      "clientWidth": 339,
+      "overflow": "auto"
+    },
+    "after": {
+      "scrollLeft": 151,
+      "scrollWidth": 491,
+      "clientWidth": 339
+    },
+    "ok": true
+  },
+  "all_book_content_images": 9,
+  "non_generated_image_references": [],
+  "visual_assessment": "Readable desktop and narrow screen. Dense tables require local horizontal scrolling on narrow screens.",
+  "source_modifications": false,
+  "limits": [
+    "One Chromium engine on Linux",
+    "No physical touch device test",
+    "No full accessibility audit",
+    "PDF layout checked separately by parent"
+  ]
+}

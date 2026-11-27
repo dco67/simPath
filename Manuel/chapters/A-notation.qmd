@@ -6,7 +6,7 @@
 |:--|:--|
 | Boîte | Variable observée |
 | Flèche simple X → Y | Effet direct hypothétique de X sur Y, les autres causes de Y tenues constantes |
-| Arc gris pointillé X ↔ Z | Corrélation non analysée entre deux variables exogènes (reprise telle qu'observée) |
+| Arc gris pointillé X ↔ Z | Association libre entre deux variables exogènes qui participent aux flèches; elle n'est pas orientée causalement |
 | Cercle | Terme d'erreur d'une variable endogène; le nombre inscrit est sa variance standardisée, 1 − R² |
 | Arc violet entre deux cercles | Corrélation entre deux termes d'erreur (mode avancé) |
 | Flèche épaisse / mince | Coefficient fort / faible en valeur absolue |
@@ -17,14 +17,14 @@
 ## Vocabulaire de base {.unnumbered}
 
 - **Exogène** : variable qui ne reçoit aucune flèche. **Endogène** : variable qui en reçoit au moins une.
-- **Récursif** : pas de boucle, erreurs indépendantes. **Partiellement récursif** : pas de boucle, erreurs corrélées seulement entre variables non reliées par une flèche. **Non récursif** : boucle de rétroaction, ou erreurs corrélées entre deux variables reliées par une flèche (*bow pattern*) [@kline2023].
+- **Récursif** : pas de boucle, erreurs non corrélées. **Partiellement récursif** : pas de boucle, erreurs corrélées seulement entre variables non reliées par une flèche. **Non récursif** : boucle de rétroaction, ou erreurs corrélées entre deux variables reliées par une flèche (*bow pattern*) [@kline2023].
 
 ## Formules essentielles {.unnumbered}
 
 **Équation d'une variable endogène** $Y$ de causes $X_1, \dots, X_k$ :
 $$Y = \beta_1 X_1 + \dots + \beta_k X_k + e_Y, \qquad \operatorname{Var}(e_Y) = 1 - R^2_Y \ \text{(en standardisé).}$$
 
-**Degrés de liberté** ($p$ variables, dont $k$ exogènes; $a$ flèches; $m$ variables endogènes; $i$ variables isolées; $c$ corrélations d'erreurs) :
+**Degrés de liberté** ($p$ variables; $k$ exogènes participant aux flèches; $a$ pentes; $m$ endogènes; $i$ variables isolées; $c$ covariances résiduelles). La vraisemblance jointe estime le bloc exogène et les $p$ moyennes libres; ces moyennes ajoutent autant d'informations que de paramètres :
 $$\text{ddl} = \frac{p(p+1)}{2} - \frac{k(k+1)}{2} - (a + m + i + c).$$
 
 **Règle de traçage** : en standardisé, la corrélation reproduite entre deux variables est la somme, sur tous les chemins admissibles, du produit des coefficients et des corrélations rencontrés. Un chemin est admissible s'il ne passe pas deux fois par la même variable, ne remonte pas une flèche après en avoir descendu une, et emprunte au plus un arc à deux pointes.
@@ -34,13 +34,15 @@ $$\mathbf{T} = (\mathbf{I} - \mathbf{B})^{-1} - \mathbf{I}, \qquad \text{indirec
 
 **Résidu de corrélation** : $r_{\text{observé}} - r_{\text{reproduit}}$.
 
-**Test du χ²** : $\chi^2 = N \cdot F_{ML}$, avec $F_{ML} = \ln|\boldsymbol\Sigma| - \ln|\mathbf S| + \operatorname{tr}(\mathbf S \boldsymbol\Sigma^{-1}) - p$, où $\mathbf S$ est la matrice observée et $\boldsymbol\Sigma$ la matrice reproduite.
+**Test du χ² classique sur données complètes** : $\chi^2 = N \cdot F_{ML}$, avec $F_{ML} = \ln|\boldsymbol\Sigma| - \ln|\mathbf S| + \operatorname{tr}(\mathbf S \boldsymbol\Sigma^{-1}) - p$, où $\mathbf S$ est la matrice observée et $\boldsymbol\Sigma$ la matrice reproduite.
 
-**Test de différence (modèles emboîtés)** : $\Delta\chi^2 = \chi^2_{\text{restreint}} - \chi^2_{\text{complet}}$, avec $\Delta\text{ddl}$ degrés de liberté.
+**Test de différence classique ML (modèles emboîtés et comparables)** : $\Delta\chi^2 = \chi^2_{\text{restreint}} - \chi^2_{\text{complet}}$, avec $\Delta\text{ddl}$ degrés de liberté.
 
 **RMSEA** : $\sqrt{\max(\chi^2 - \text{ddl}, 0) / (\text{ddl} \cdot N)}$.
 
 **CFI** : $1 - \dfrac{\max(\chi^2 - \text{ddl}, 0)}{\max(\chi^2_0 - \text{ddl}_0,\ \chi^2 - \text{ddl},\ 0)}$, où l'indice 0 désigne le modèle d'indépendance.
+
+Les formules ci-dessus présentent le cadre classique ML sur une covariance avec dénominateur N. Avec données manquantes ou correction robuste MLR, on utilise les statistiques et la procédure de comparaison adaptées du logiciel; on ne soustrait pas deux χ² robustes à la main. Avec 0 ddl, les indices qui exigent un test global ne valident pas le modèle.
 
 ## Repères d'ajustement {.unnumbered}
 

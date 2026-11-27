@@ -1,35 +1,51 @@
 # Préface {.unnumbered}
 
-Ce livre accompagne [simPath](https://shiny.dcstats.org/simPath/), une application pour construire des modèles d'analyse des chemins en cliquant, les estimer et en interpréter les résultats. L'application permet de manipuler; le manuel explique ce que l'on modifie, ce que l'on observe et ce que l'on peut — ou ne peut pas — conclure. Les deux sont conçus pour être ouverts côte à côte.
+Ce livre accompagne [simPath](https://shiny.dcstats.org/simPath/), une application pour comprendre l'analyse des chemins en construisant, estimant et confrontant des modèles. Il s'adresse aux étudiants qui connaissent déjà la corrélation, la régression multiple et les principes de l'inférence. Notre objectif est qu'ils sachent **défendre une analyse**, de la question de recherche à ses limites, et pas seulement obtenir un résultat à l'écran.
 
-## Pourquoi l'analyse des chemins ? {.unnumbered}
+## De la régression à un système d'hypothèses {.unnumbered}
 
-Une régression multiple répond à une question : quelles variables prédisent celle-ci ? L'analyse des chemins en pose une plus ambitieuse : **par quels chemins** un ensemble de variables est-il relié ? Le milieu familial agit-il sur la réussite directement, ou par la motivation et l'effort qu'il favorise ? Un programme de formation change-t-il les comportements, ou seulement les connaissances, qui changent ensuite les attitudes ? Le chercheur dessine ses hypothèses sous forme de flèches; le modèle en tire des prédictions sur les corrélations observées; les données les confirment ou les contredisent.
+Une régression multiple décrit une variable conditionnellement à des prédicteurs. L'analyse des chemins organise plusieurs équations et explicite les restrictions entre leurs variables. Le modèle fournit alors des prédictions sur un ensemble de covariances. Il permet de décomposer des relations en voies directes et indirectes; cette décomposition ne suffit pas, à elle seule, à établir des mécanismes causaux [@wright1934; @bollen1989; @kline2023].
 
-Cette méthode, due au généticien Sewall Wright [@wright1934] puis popularisée en sociologie [@duncan1966], est aujourd'hui un cas particulier des modèles d'équations structurelles [@bollen1989; @kline2023]. Elle reste la meilleure porte d'entrée : toutes les variables sont observées, les calculs restent proches de la régression, et l'essentiel — spécifier, estimer, évaluer, comparer, interpréter avec prudence — est déjà là.
+Le cours commence par ce que le lecteur connaît — des pentes, des erreurs-types, des R² — puis montre ce que le système ajoute : contraintes, identification, ajustement global, concurrence entre explications et incertitude sur les effets indirects. Les scénarios synthétiques rendent certaines erreurs visibles parce que leur générateur est connu. Le transfert à une recherche réelle consiste précisément à raisonner lorsque cette vérité n'est plus accessible.
 
-## Pour un apprentissage autonome {.unnumbered}
+## Trois étapes d'apprentissage {.unnumbered}
 
-Aucun code n'est à saisir. Dans simPath, on dessine le modèle : un clic sur une variable, puis sur une autre, ajoute la flèche; un clic sur une flèche la retire. L'application estime le modèle en arrière-plan avec lavaan [@rosseel2012] et affiche les résultats avec une phrase de lecture.
+1. **Comprendre** : diagrammes, équations, coefficients et ajustement (chapitres 1–3).
+2. **Mettre à l'épreuve** : diagnostics, effets, modèles concurrents, omissions, réplications et erreurs corrélées (chapitres 4–9).
+3. **Transférer** : rapport (chapitre 10), puis trois modules pratiques sur le protocole, les données et l'étude reproductible.
 
-Les données sont **simulées** à partir d'un modèle connu. C'est le grand avantage pédagogique de l'application : après avoir choisi votre modèle, vous pouvez comparer votre réponse à celle qui a produit les données, et même refaire l'étude des centaines de fois pour voir ce qui relève du hasard. Dans une vraie recherche, cette réponse n'existe pas : le manuel insiste sur ce que l'on peut affirmer *sans* elle.
+Les dix chapitres du noyau conservent objectifs, idée centrale, atelier, quiz et exercices corrigés. Six **expériences déclics** relient une prédiction avant calcul à un résultat et à une explication : unités, saturation, annulation des voies, collider, puissance, exploration/validation. Des scripts R autonomes les accompagnent; le parcours de base dans simPath n'exige pas de coder. Lire et exécuter le script devient utile au stade de la reproduction d'une étude.
 
-Chaque chapitre suit le même plan : des objectifs, une idée centrale, l'exposé, des encadrés **Dans l'application**, un **atelier guidé** avec une activité de transfert dont la réponse est repliée, un encadré **À retenir**, un quiz et trois exercices corrigés dans l'annexe B. Le [mode d'emploi](chapters/00-parcours.qmd) propose une première analyse complète en une heure environ.
+Le dossier intégrateur propose deux cohortes indépendantes, un dictionnaire, un protocole, un journal, un script et une grille de correction. Les informations du générateur et le corrigé sont séparés dans le dossier enseignant. L'évaluation porte sur le raisonnement, la qualité statistique, l'incertitude, la transparence et la rédaction.
 
-Tous les nombres du livre sont calculés au moment de la compilation avec le moteur même de l'application, sur les données par défaut (N = 400, graine 2026). Si vous gardez ces réglages, vous retrouverez exactement les valeurs citées.
+## Le périmètre et ses limites {.unnumbered}
 
-## Périmètre de l'ouvrage {.unnumbered}
+Les variables sont **observées et continues** dans le parcours principal. L'erreur de mesure n'est pas modélisée séparément; les mesures ne sont pas pour autant supposées parfaites dans le monde réel. Les graphes de l'application sont sans cycle dirigé; le mode avancé permet des covariances résiduelles. La terminologie récursif/partiellement récursif suit Kline, avec une vérification distincte de l'identification.
 
-Les variables sont **observées** : il n'y a ni variable latente ni erreur de mesure. Les modèles sont **récursifs** (sans boucle de rétroaction); en mode avancé, ils peuvent être **partiellement récursifs**, avec des termes d'erreur corrélés. Nous suivons la terminologie de Kline [-@kline2023], présentée au chapitre 1 et reprise au chapitre 9. Les variables latentes et les boucles réciproques relèvent d'autres ouvrages de la collection.
+L'import CSV permet de travailler sur ses données avec les options documentées ML/MLR et cas complets/FIML. Les données ordinales, la dépendance entre personnes, les modèles multiniveaux, les cycles et les variables latentes exigent d'autres spécifications et validations. Le transfert à lavaan/lavaangui ou à un autre logiciel adapté est alors une décision méthodologique, pas un échec de simPath.
 
-Le lecteur devrait connaître la corrélation, la régression multiple et les principes du test d'hypothèse. Les notions de degrés de liberté du modèle, d'ajustement, d'effet indirect et d'identification sont introduites au moment où elles servent.
+Un kit ne peut garantir une publication : il peut apprendre à produire un travail dont les hypothèses, calculs et limites sont examinables. Les modules pratiques s'appuient sur les repères JARS pour SEM et AGReMA pour la médiation [@apa_jars_sem; @agrema2021].
 
-## Accès à l'application et au manuel {.unnumbered}
+## Utiliser l'application et les calculs du manuel {.unnumbered}
 
-- Application : <https://shiny.dcstats.org/simPath/>.
-- Manuel HTML : <https://dcstats.org/simPath/>; les liens de téléchargement proposent aussi le PDF et l'EPUB.
-- Pour aller plus loin avec un logiciel d'analyse sur vos propres données, le manuel *L'analyse des pistes avec jamovi* (dcstats.org) reprend la même démarche. « Analyse des pistes » et « analyse des chemins » traduisent toutes deux *path analysis*.
+Ouvrez le manuel et l'application côte à côte. Les exemples des scénarios utilisent N = 400 et la graine des données 2026, sauf mention contraire. Après avoir modifié N ou la graine, cliquez **Appliquer N et graine**; **Tirer un nouvel échantillon** choisit une nouvelle graine, affichée et enregistrée. Le bootstrap et les réplications ont leurs graines propres. Un résultat devient périmé si ses données, son modèle ou ses options changent : il faut alors le recalculer.
+
+Les tableaux et figures de cette édition sont recalculés avec le moteur fourni. Le cache est lié au moteur, au code de calcul, aux versions et au profil. Les anciennes captures de l'interface ont été retirées des chapitres; les figures représentent des modèles et des calculs, sans promettre une mise en page d'interface immuable.
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+```{r}
+#| results: asis
+if (PROFIL_MANUEL != "full") cat("**VERSION TECHNIQUE DE CONTRÔLE :** calculs raccourcis, à ne pas distribuer comme édition de référence.\n\n")
+cat(paste0("Calculs de référence : R ", REF$versions$R, "; lavaan ",REF$versions$lavaan,
+           "; profil ",PROFIL_MANUEL,". Les proportions issues de simulations ont une incertitude Monte-Carlo.\n"))
+```
+
+Application : <https://shiny.dcstats.org/simPath/>. Manuel en ligne : <https://dcstats.org/simPath/>. Les fichiers sources et le kit permettent une utilisation locale. Vérifiez que le serveur utilise la même révision que le manuel avant de comparer les sorties.
 
 ## Un modèle n'est pas une preuve {.unnumbered}
 
-Un modèle qui s'ajuste bien est compatible avec les données; il n'est pas démontré. D'autres modèles, parfois aux implications causales opposées, s'ajustent exactement aussi bien. Une flèche dit « si ce modèle est juste, voici l'effet »; elle ne dit pas que l'effet existe. Ces distinctions reviennent dans toutes les manipulations : elles sont au cœur d'un usage honnête de la méthode.
+Un modèle bien ajusté est compatible avec certaines caractéristiques des données; il n'est pas démontré. Un autre modèle peut représenter les mêmes observations avec une autre interprétation. L'étudiant doit apprendre à dire ce que les données établissent, ce qui dépend du modèle et ce qui demanderait d'autres mesures ou un autre plan. C'est cette compétence qui rend la méthode utile en recherche.

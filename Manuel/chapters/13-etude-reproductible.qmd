@@ -1,0 +1,73 @@
+# Mener et défendre une étude reproductible {#sec-etude-reproductible}
+
+Ce module assemble les notions du livre dans une tâche de recherche. La réussite consiste à produire un raisonnement qu'une autre personne peut vérifier, une analyse qu'elle peut reproduire et des conclusions proportionnées aux informations disponibles. La qualité ne dépend pas du nombre de chemins significatifs.
+
+## Le dossier intégrateur
+
+Le kit `materiel_recherche/` contient un dossier étudiant et un dossier enseignant séparés. Le dossier étudiant fournit deux échantillons synthétiques indépendants, un dictionnaire de variables, un énoncé, une trame de protocole, un journal et un script d'analyse R. Le dossier enseignant contient le générateur, les informations sur la population, une proposition d'analyse et la grille de correction. Le générateur n'est pas consulté avant la remise : l'exercice porte sur ce que l'on peut défendre sans connaître la réponse.
+
+Le cas concerne la charge de travail et l'autonomie à T1, le stress à T2, l'épuisement à T3 et l'intention de quitter à T4. Le calendrier suggère un ordre, mais les scores restent observés, l'étude est non expérimentale et les hypothèses causales doivent être argumentées. L'objectif principal est annoncé dans l'énoncé; des questions secondaires peuvent être ajoutées si elles sont identifiées comme telles.
+
+## Deux échantillons, deux rôles
+
+`developpement.csv` sert à l'analyse principale initiale et à une exploration documentée des écarts. `validation.csv` sert à examiner une prédiction et un modèle **fixés avant son ouverture**. Les deux échantillons représentent ici deux cohortes indépendantes issues du même processus synthétique. En recherche réelle, il faudrait décrire leur recrutement et discuter leur comparabilité.
+
+Un résultat significatif dans A et non significatif dans B n'est pas automatiquement une différence significative entre les deux effets. Comparez les estimations, leurs IC et les conditions d'analyse. Une divergence peut venir du hasard, d'une précision différente ou d'une différence réelle de population. Le rôle du rapport est de rendre cette discussion possible.
+
+### Expérience déclic 6 — Une découverte survivra-t-elle ? {#sec-declic-6}
+
+Avant le projet, exécutez `experiences/06-explorer-valider.R`. Le script recherche, dans un échantillon, la plus forte association parmi quarante prédicteurs sans effet dans le générateur, puis teste **la même décision** dans un échantillon indépendant. Le second résultat est affiché même s'il est décevant. La conclusion peut varier avec la graine : c'est précisément la leçon.
+
+**À expliquer.** Le premier p est calculé après une sélection. Il ne joue plus le même rôle qu'un test défini à l'avance. Une justification inventée après la sélection ne change pas cet historique. Le second échantillon permet un test indépendant de la décision fixée, mais si l'on y recommence la recherche de variables, il devient à son tour un échantillon exploratoire.
+
+**Critère.** Décrire les deux étapes et toutes les décisions, sans supprimer une réplication qui ne confirme pas la première conclusion. Le script illustre la sélection en régression; le même problème se pose lorsque l'on ajoute successivement des chemins guidés par leurs indices de modification.
+
+## Construire un dossier de reproduction
+
+Dans l'application, **Télécharger le dossier reproductible (ZIP)** complète le rapport HTML par les éléments nécessaires à la reprise de l'analyse. Vérifiez les fichiers inclus, les données, les options et les versions. Dans Construire, **Restaurer le dossier** recharge les données, le modèle et les options, puis recalcule les résultats en mode données importées. Les mémoires de comparaison restent consultables dans l'archive mais ne sont pas rechargées dans la session; le bootstrap doit être relancé. La restauration n'attribue aucun modèle générateur connu à ces observations et ne constitue pas une certification scientifique.
+
+Conservez aussi un script lisible qui permet de refaire les analyses hors interface, y compris les sensibilités et la validation. Le script du kit sert de point de départ; il est volontairement commenté et ne choisit pas le modèle à votre place. Documentez les graines de simulation ou de bootstrap séparément des données observées. Dans une étude réelle, partager les données dépend des autorisations et de leur anonymisation; fournir une reproduction synthétique doit être clairement indiqué comme tel.
+
+Les recommandations JARS pour les modèles d'équations structurelles demandent de rendre explicites données, spécification, estimation, résultats et modifications [@apa_jars_sem]. Pour une médiation, AGReMA ajoute des exigences utiles sur les effets visés, hypothèses causales, confondants, méthodes et incertitudes [@agrema2021]. Ces repères structurent le rapport; ils ne remplacent ni le raisonnement ni les exigences de la revue visée.
+
+## Rédiger pour qu'un lecteur puisse juger
+
+### Méthode
+
+Présentez la question, la population, le recrutement, le calendrier, les mesures et leur qualité, les critères d'exclusion, le modèle initial et les quantités principales. Indiquez la justification de l'effectif et les hypothèses de planification. Décrivez l'estimateur, les options pour les manquants, le logiciel et ses versions, ainsi que la méthode des IC.
+
+### Résultats
+
+Commencez par les données effectivement analysées et les contrôles de validité. Présentez ensuite le modèle initial et ses résultats, puis les modifications avec leurs raisons et leur statut exploratoire. Donnez les coefficients et IC dans les unités pertinentes, les effets indirects prévus, les indices d'ajustement interprétables et les résultats de validation. Évitez de remplacer cette information par « tous les chemins sont significatifs ».
+
+### Discussion
+
+Expliquez ce que le modèle apprend, ce qu'il laisse indécis et ce qui serait nécessaire pour aller plus loin. Discutez les explications concurrentes, la qualité des mesures, les données manquantes et le caractère observationnel. Une étude peut être informative même si un effet reste imprécis : la largeur de son IC délimite ce qu'elle permet de conclure.
+
+::: {.callout-tip title="Deux formulations à comparer"}
+**Insuffisant :** « Le modèle est bon; l'autonomie réduit le départ. »
+
+**À compléter avec vos nombres :** « Dans le modèle annoncé, l'autonomie initiale était associée à l'intention de quitter finale, après prise en compte de la charge. La décomposition estimée et ses IC sont présentés dans le tableau. Les modifications effectuées sur l'échantillon de développement ont été fixées avant l'analyse de validation. L'ordre des mesures est compatible avec le mécanisme proposé, mais les hypothèses de confusion et de mesure empêchent d'attribuer cette association à une intervention sur l'autonomie sans arguments supplémentaires. »
+:::
+
+## Répondre à un évaluateur
+
+Préparez une réponse argumentée à au moins deux objections. La première concerne le sens causal ou l'ensemble d'ajustement; la seconde porte sur l'estimation, la précision, les données manquantes ou la sélection du modèle. Une réponse acceptable peut reconnaître une limite et réduire la portée de la conclusion. Il n'est pas nécessaire de défendre à tout prix chaque flèche.
+
+| Objection | Réponse attendue |
+|:--|:--|
+| « Votre bon ajustement prouve-t-il le mécanisme ? » | Distinguer compatibilité, équivalence et hypothèses causales |
+| « Vous avez ajouté ce chemin après les résultats. » | Présenter le journal, le statut exploratoire et la validation fixée |
+| « Le direct n'est pas significatif : médiation complète ? » | Donner son IC et discuter précision et taille substantielle |
+| « Pourquoi cet effectif ? » | Décrire l'objectif, les hypothèses et la simulation de planification |
+| « Puis-je reproduire votre tableau ? » | Fournir données autorisées, script, options, versions et contrôles |
+
+## Évaluation du projet
+
+La grille du kit attribue 100 points : question et modèle (20), mesures et données (15), validité de l'analyse (20), incertitude et effets (15), validation (10), reproductibilité (10), rédaction et réponse aux objections (10). Le générateur sert au débriefing, pas à remplacer le jugement par le nombre de flèches retrouvées.
+
+Un travail peut être réussi avec un modèle différent du générateur si l'étudiant établit ce que les observations permettent de distinguer, rapporte honnêtement les limites et garde son analyse reproductible. Inversement, retrouver le graphe exact sans expliquer les hypothèses ne suffit pas.
+
+### Atelier 13 — Remise finale
+
+Remettez un rapport de 2 500 à 4 000 mots, un protocole daté, le journal complet, le dossier de reproduction et une réponse de 500 mots à deux objections. Une autre personne doit pouvoir exécuter le script et retrouver vos tableaux, sous réserve des versions et tolérances documentées. Le corrigé enseignant fournit des attentes qualitatives et une analyse de référence recalculable; il ne fixe pas de seuil de p obligatoire pour obtenir une bonne note.

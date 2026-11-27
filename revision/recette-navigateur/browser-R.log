@@ -1,0 +1,19 @@
+Loading required package: shiny
+
+Listening on http://127.0.0.1:36245
+Warning: lavaan->lav_fit_cfi_lavobject():  
+   computation of robust CFI resulted in NA values.
+Warning: lavaan->lav_fit_rmsea_lavobject():  
+   computation of robust RMSEA resulted in NA values.
+Warning: lavaan->lav_fit_cfi_lavobject():  
+   computation of robust CFI resulted in NA values.
+Warning: lavaan->lav_fit_rmsea_lavobject():  
+   computation of robust RMSEA resulted in NA values.
+Warning: lavaan->lav_fit_cfi_lavobject():  
+   computation of robust CFI resulted in NA values.
+Warning: lavaan->lav_fit_rmsea_lavobject():  
+   computation of robust RMSEA resulted in NA values.
+Warning: lavaan->lav_fit_cfi_lavobject():  
+   computation of robust CFI resulted in NA values.
+Warning: lavaan->lav_fit_rmsea_lavobject():  
+   computation of robust RMSEA resulted in NA values.

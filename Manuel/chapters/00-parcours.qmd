@@ -19,33 +19,45 @@ Ce manuel s'utilise avec [l'application simPath](https://shiny.dcstats.org/simPa
 
 ## Le besoin : par quels chemins le milieu familial mène-t-il à la réussite ? {#sec-parcours-besoin}
 
-Une enquête auprès de `r N0` élèves du secondaire a mesuré cinq variables : le **statut socio-économique** de la famille (SSE), le **soutien parental** perçu, la **motivation** scolaire, l'**effort** (heures d'étude) et la **réussite** (moyenne générale). Une équipe propose une explication simple : le milieu familial (SSE et soutien) nourrit la motivation, la motivation entraîne l'effort, et l'effort produit la réussite. Autrement dit, le milieu familial n'agirait sur la réussite **que** par cette chaîne.
+Un scénario synthétique représente une enquête auprès de `r N0` élèves du secondaire, avec cinq variables : le **statut socio-économique** de la famille (SSE), le **soutien parental** perçu, la **motivation** scolaire, l'**effort** (heures d'étude) et la **réussite** (moyenne générale). Une équipe propose une explication simple : le milieu familial (SSE et soutien) nourrit la motivation, la motivation entraîne l'effort, et l'effort produit la réussite. Autrement dit, le milieu familial n'agirait sur la réussite **que** par cette chaîne.
 
 Notre tâche : dire si les données soutiennent cette explication et, sinon, ce qui lui manque. Prévoyez 45 à 60 minutes.
 
 ## Étape 1 — Ouvrir le scénario {#sec-parcours-ouvrir}
 
-Ouvrez simPath. L'onglet **Introduction** résume la démarche; passez à **Construire et évaluer**. Le scénario **Réussite scolaire** est déjà choisi, avec N = 400 et la graine 2026 : gardez ces réglages pour retrouver les nombres du manuel.
+Ouvrez simPath. L'onglet **Introduction** résume la démarche; passez à **Construire et évaluer** et gardez l'origine **Scénarios pédagogiques**. Le scénario **Réussite scolaire** est déjà choisi, avec N = 400 et la graine 2026 : gardez ces réglages pour retrouver les nombres du manuel.
 
-![L'onglet **Construire et évaluer** au démarrage : le scénario, la barre latérale et le modèle de départ proposé par l'équipe.](../images/app/ch00_depart.png){#fig-app-ch00-depart width=100%}
+::: {.callout-note title="Reproduire le tirage et les calculs"}
+Après modification de N ou de la graine, **Appliquer N et graine** génère les données correspondant exactement à ces réglages. **Tirer un nouvel échantillon** choisit au contraire une nouvelle graine, qui est affichée et enregistrée. Le bootstrap et les réplications ont chacun une graine distincte. Un bandeau signale les réglages non appliqués; un résultat devenu périmé doit être recalculé avant d'être cité.
+:::
 
 Le diagramme reprend l'explication de l'équipe : quatre flèches, de SSE et Soutien vers Motivation, puis de Motivation vers Effort et d'Effort vers Réussite. Chaque flèche porte un **coefficient standardisé** (β). L'arc gris pointillé entre SSE et Soutien rappelle que ces deux variables, qui ne reçoivent aucune flèche, sont simplement corrélées (r = `r v(cor(D$d)["SSE", "Soutien"])`). Les petits cercles sont les **termes d'erreur** : tout ce qui influence une variable sans figurer dans le modèle. Les chapitres 1 et 2 détaillent cette lecture.
 
 Sous le diagramme, les résultats sont rangés dans une série d'onglets : **Données** (statistiques descriptives et corrélations observées), **Ajustement et coefficients**, **Résidus et pistes**, **Décomposition**, **Missions** et **Historique**. Le diagramme reste ainsi à l'écran pendant que vous passez d'un groupe de résultats à l'autre, et chaque modification du modèle se répercute aussitôt dans l'onglet ouvert.
 
-![Les onglets de résultats sous le diagramme; l'onglet **Ajustement et coefficients** est ouvert par défaut.](../images/app/ch00_onglets.png){#fig-app-ch00-onglets width=100%}
+::: {.callout-important title="Avant de regarder les indices"}
+Écrivez votre prédiction : quelle association le modèle de départ devrait-il expliquer le moins bien, et pourquoi ? Consignez aussi votre hypothèse sur les voies directes du milieu familial. Après lecture des résultats, séparez ce que vous aviez prévu de ce que les diagnostics vous ont appris. Le parcours qui suit illustre une exploration guidée; il ne transforme pas ces ajouts en hypothèses préspécifiées.
+:::
+
+```{r}
+#| label: fig-modele-depart
+#| fig-cap: "Le modèle de départ : chaque variable endogène possède son équation. L'arc entre SSE et Soutien représente une covariance libre."
+#| fig-alt: "SSE et Soutien prédisent Motivation, qui prédit Effort, qui prédit Réussite; SSE et Soutien covarient."
+#| fig-height: 4.8
+diagramme_simple(SC$reussite$depart, SC$reussite$vars$nom,
+ labels=c(SSE="SSE",Soutien="Soutien",Motivation="Motivation",Effort="Effort",Reussite="Réussite"),
+ covs=CV("SSE","Soutien"))
+```
 
 ## Étape 2 — Le verdict d'ajustement {#sec-parcours-verdict}
 
 L'onglet **Ajustement et coefficients**, ouvert par défaut, donne à gauche l'**Ajustement global**. Le modèle de l'équipe obtient `r ajust(D)`. L'application conclut : *le modèle reproduit mal les corrélations observées*.
 
-Que veut dire « reproduire » ? Un modèle de chemins fait des **prédictions** sur les corrélations : si la réussite ne dépend que de l'effort, alors la corrélation entre SSE et réussite doit être faible, puisqu'elle ne passe que par une longue chaîne de coefficients modestes. Le χ² mesure l'écart entre les corrélations observées et celles que le modèle prédit. Ici, l'écart est trop grand pour être un simple hasard d'échantillonnage (chapitre 3).
+Que veut dire « reproduire » ? Un modèle de chemins fait des **prédictions** sur les corrélations : si la réussite ne dépend que de l'effort, alors la corrélation entre SSE et réussite doit être faible, puisqu'elle ne passe que par une longue chaîne de coefficients modestes. Le χ² évalue l'écart entre les moments observés et ceux que le modèle reproduit. Sous les hypothèses du test, un écart au moins aussi grand serait peu probable si les restrictions étaient exactes dans la population (chapitre 3).
 
 ## Étape 3 — Où le modèle échoue-t-il ? {#sec-parcours-residus}
 
 Ouvrez l'onglet **Résidus et pistes**. Le tableau des résidus affiche, pour chaque paire, *corrélation observée − corrélation reproduite* sous la diagonale, et la version standardisée de ce résidu (*z*, en italique) au-dessus. Une case orange vif signale une corrélation que le modèle sous-estime.
-
-![L'onglet **Résidus et pistes** du modèle de départ. La case la plus foncée relie le statut socio-économique et la réussite.](../images/app/ch04_residus_mi.png){#fig-app-ch00-residus width=100%}
 
 Le plus grand résidu concerne **SSE et Réussite** : `r v(rc["SSE", "Reussite"])`. Le modèle reproduit une corrélation de `r v(REF$re_dec$r_rep)` là où les données en montrent `r v(REF$re_dec$r_obs)`. Le milieu familial est donc beaucoup plus lié à la réussite que ne le permet la seule chaîne motivation → effort. Juste à côté, le tableau **Pistes d'amélioration** propose les flèches qui feraient le plus baisser le χ² : en tête, **`r lib("reussite", m1$rhs)` → `r lib("reussite", m1$lhs)`** (baisse estimée de `r v(m1$mi, 1)`), puis `r lib("reussite", m2$rhs)` → `r lib("reussite", m2$lhs)` (`r v(m2$mi, 1)`).
 
@@ -55,13 +67,9 @@ Ces deux sources pointent dans la même direction. Mais une flèche ne s'ajoute 
 
 Dans le diagramme, **cliquez sur la boîte Statut socio-économique, puis sur la boîte Réussite**. La flèche apparaît; tout se recalcule.
 
-![Le modèle après l'ajout de la flèche SSE → Réussite.](../images/app/ch00_plus.png){#fig-app-ch00-plus width=100%}
-
 L'ajustement devient `r ajust(P)`. Le χ² a chuté de `r v(fm(D, "chisq") - fm(P, "chisq"), 1)` pour un seul degré de liberté; le verdict passe à *ajustement mitigé* : CFI et SRMR sont bons, le RMSEA (`r v(fm(P, "rmsea"), 3)`) dépasse légèrement le repère de 0,06. Le nouveau chemin vaut β = `r v(beta(P, "SSE", "Reussite"))` et la part de variance expliquée de la réussite passe de `r v(D$r2[["Reussite"]])` à `r v(P$r2[["Reussite"]])`.
 
-L'onglet **Missions** vient de cocher deux défis (son compteur l'indique dans le titre de l'onglet), et l'onglet **Historique** garde la trace du changement. Le bouton **Annuler la dernière modification** permet de revenir en arrière à tout moment.
-
-![Les missions du scénario : chaque mission réussie affiche ce qu'il faut en retenir.](../images/app/ch00_missions.png){#fig-app-ch00-missions width=100%}
+L'onglet **Missions** vient de cocher deux défis (son compteur l'indique dans le titre de l'onglet), et l'onglet **Historique** garde la trace du changement. Le bouton **Annuler la dernière modification** permet de revenir sur les changements du graphe. Le journal sert à expliquer la démarche, et non à choisir après coup le résultat le plus favorable.
 
 ## Étape 5 — Conclure sans dépasser les données {#sec-parcours-conclure}
 
@@ -73,5 +81,6 @@ Remarquez les précautions : « contredite » plutôt que « fausse », « accep
 - Le **chapitre 1** fixe le vocabulaire des diagrammes; les **chapitres 2 à 4** détaillent ce que vous venez de faire : estimer, juger l'ajustement, diagnostiquer.
 - Les **chapitres 5 à 8** élargissent : effets indirects, comparaison de modèles, variables oubliées, réplication de l'étude.
 - Le **chapitre 9** introduit le mode avancé (erreurs corrélées), le **chapitre 10** la rédaction d'un rapport.
-- L'annexe C décrit les cinq scénarios simulés de l'application; l'annexe D présente les deux études publiées (Schumacker et Lomax, Keith) dont simPath reproduit exactement les résultats.
+- Les annexes décrivent les scénarios simulés et les deux exemples publiés (Schumacker et Lomax, Keith), reproduits à partir de leurs matrices. Les limites de cette reconstruction sont explicitées.
+- Trois modules pratiques prolongent le parcours : question et protocole, données et décisions, puis étude reproductible.
 :::

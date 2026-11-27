@@ -26,20 +26,18 @@ kM <- M$decomposer_correlation(P, "Motivation", "Reussite")
 :::
 
 ::: {.callout-tip title="Idée centrale"}
-L'ajustement global dit **si** le modèle échoue; les résidus disent **où**; la règle de traçage dit **pourquoi**; les indices de modification proposent **quoi** changer. Seule la théorie dit si le changement a un sens.
+L'ajustement global résume les écarts; les résidus les localisent; le traçage explique comment le modèle produit ses corrélations; les indices suggèrent des paramètres à examiner. Aucun de ces diagnostics ne découvre à lui seul le mécanisme réel. Le plan de recherche et la théorie déterminent ce qu'on peut proposer et tester.
 :::
 
 ## Les résidus de corrélation {#sec-ch4-residus}
 
 Pour chaque paire de variables, le **résidu** est la différence *corrélation observée − corrélation reproduite par le modèle*. Un résidu positif signale un lien que le modèle **sous-estime**; un résidu négatif, un lien qu'il **surestime**. Un résidu dont la valeur absolue dépasse environ 0,10 mérite attention [@kline2023].
 
-Dans le modèle de départ du scénario Réussite scolaire, trois résidus se détachent, tous sur la ligne de la réussite : avec SSE (`r v(D$rc["SSE", "Reussite"])`), avec Motivation (`r v(D$rc["Motivation", "Reussite"])`) et avec Soutien (`r v(D$rc["Soutien", "Reussite"])`). Tous positifs : le modèle sous-estime ce qui relie la réussite à ses causes lointaines. Les corrélations entre variables exogènes, ou entre une variable et ses causes directes, ont un résidu nul par construction.
+Dans le modèle de départ du scénario Réussite scolaire, trois résidus se détachent, tous sur la ligne de la réussite : avec SSE (`r v(D$rc["SSE", "Reussite"])`), avec Motivation (`r v(D$rc["Motivation", "Reussite"])`) et avec Soutien (`r v(D$rc["Soutien", "Reussite"])`). Tous positifs : le modèle sous-estime ce qui relie la réussite à ses causes lointaines. Les covariances libres des exogènes sont reprises dans le modèle. En revanche, ne supposez pas que toute corrélation d'une paire reliée par une flèche est exactement reproduite : dans un système mal spécifié, la standardisation et les contraintes sur les autres équations peuvent compter.
 
 ::: {.callout-note title="Dans l'application"}
 L'onglet **Résidus et pistes** présente les résidus dans un seul tableau. **Sous la diagonale**, le résidu brut (observée − reproduite), coloré du bleu (surestimation) à l'orange (sous-estimation), en gras au-delà de 0,10. **Au-dessus de la diagonale**, en italique, le résidu **standardisé** *z* : le résidu divisé par son erreur-type, en gras au-delà de 1,96. Un résidu brut modeste peut être significatif dans un grand échantillon, et un résidu brut important peut ne pas l'être dans un petit : lire les deux triangles ensemble évite de surinterpréter l'un ou l'autre. **Cliquez une case** (d'un triangle ou de l'autre) : l'onglet **Décomposition** s'ouvre sur cette paire.
 :::
-
-![L'onglet **Résidus et pistes** du modèle de départ : résidus bruts sous la diagonale, résidus standardisés (*z*) au-dessus, indices de modification à droite.](../images/app/ch04_residus_mi.png){#fig-app-ch04-res width=100%}
 
 ## La règle de traçage {#sec-ch4-tracage}
 
@@ -58,6 +56,7 @@ Leur somme, `r v(t1 + t2, 3)`, est la corrélation reproduite. L'observée vaut 
 
 ```{r}
 #| label: fig-decomp
+#| fig-alt: "Barres de contributions directes, indirectes et non causales et du résidu, avant et après ajout du chemin SSE vers Réussite."
 #| fig-cap: "Décomposition de la corrélation entre SSE et Réussite, avant et après l'ajout de la flèche SSE → Réussite. Le résidu (gris) est presque entièrement absorbé par le nouvel effet direct."
 #| fig-height: 2.8
 dd <- rbind(
@@ -78,8 +77,6 @@ ggplot(dd, aes(val, m, fill = part)) + geom_col(width = .55) +
 ::: {.callout-note title="Dans l'application"}
 L'onglet **Décomposition** affiche, sur toute la largeur, le diagramme de la paire choisie avec ses chemins en couleur — vert foncé pour l'effet direct, vert pour les effets indirects, orange pour les chemins non causaux — puis, côte à côte, une phrase de lecture et un tableau : corrélation observée, effet direct, effets indirects, part non causale, corrélation reproduite et résidu.
 :::
-
-![La décomposition de la paire SSE–Réussite dans le modèle de départ : un chemin indirect (vert) et un chemin non causal passant par la corrélation entre exogènes (orange).](../images/app/ch04_decomposition.png){#fig-app-ch04-dec width=85%}
 
 ## Les indices de modification {#sec-ch4-im}
 
@@ -107,7 +104,7 @@ Scénario **Réussite scolaire**, N = 400, graine 2026 : à partir du modèle de
 
 Cliquez cette case. La corrélation observée entre motivation et réussite (`r v(kM$r_obs, 3)`) est reproduite à `r v(kM$r_rep, 3)` : `r v(kM$indirect, 3)` d'effet indirect, par l'effort, et `r v(kM$non_causal, 3)` de part non causale (les causes communes SSE et Soutien). Le modèle suppose que la motivation n'agit sur la réussite **que** par les heures d'étude.
 
-Cette hypothèse est-elle plausible ? On peut en douter : une élève motivée écoute mieux en classe, s'organise mieux, persévère face à une difficulté, autant de mécanismes qui ne passent pas par le nombre d'heures d'étude. La flèche a donc une justification théorique, indépendante de l'indice.
+Cette hypothèse est-elle plausible ? On peut en douter : une élève motivée écoute mieux en classe, s'organise mieux, persévère face à une difficulté, autant de mécanismes qui ne passent pas par le nombre d'heures d'étude. Cette explication rend la flèche plausible; formulée après la lecture de l'indice, elle reste cependant une justification exploratoire. On la consigne et on cherche une confirmation indépendante, sans la faire passer pour une prédiction préalable.
 
 ### Conclusion et activité de transfert
 
@@ -134,7 +131,7 @@ Le χ² baisse encore un peu, mais il était déjà non significatif et les indi
 4. Pourquoi ajouter toutes les flèches proposées par les indices est-il une mauvaise stratégie ?
 
 ::: {.callout-tip title="Réponses" collapse="true"}
-1. Parce que SSE est une cause directe de Motivation : le coefficient est estimé précisément pour reproduire ce lien.
+1. Dans ce sous-modèle, Motivation est régressée sur les deux exogènes dont la covariance est libre : la relation observée est reproduite. Il ne faut pas transformer ce cas en une règle universelle pour toute paire munie d'une flèche.
 2. Non : on descendrait vers Réussite puis on remonterait vers Effort, ce que la règle 2 interdit. Deux flèches qui se rejoignent sur une même variable (un « point de collision ») ne créent pas de corrélation entre leurs origines.
 3. Il surestime le lien entre ces deux variables : il prédit une corrélation plus forte que celle observée.
 4. Parce qu'on s'ajuste au hasard de l'échantillon (capitalisation sur le hasard), qu'on finit par le modèle saturé, et que les flèches ajoutées sans théorie ne se répliquent pas.

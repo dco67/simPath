@@ -1,0 +1,86 @@
+[
+  {
+    "title": "simPath — Cahier étudiant",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "bodyFont": "17px",
+    "headings": [
+      "simPath — Cahier étudiant",
+      "Commencer le projet",
+      "Fichiers de travail",
+      "Projet intégrateur — Travail, stress et intention de quitter",
+      "Situation",
+      "Question principale",
+      "Étapes",
+      "Livrables",
+      "Questions pour l’évaluateur",
+      "Protocole à compléter avant les résultats",
+      "Question et quantité principale",
+      "Modèle initial",
+      "Données et estimation",
+      "Effectif et précision",
+      "Diagnostics et sensibilités",
+      "Exploration et validation",
+      "Conclusions possibles",
+      "Dictionnaire des variables",
+      "Exécuter le script après la première analyse"
+    ],
+    "tables": [
+      {
+        "i": 0,
+        "rows": 6,
+        "columns": 7,
+        "width": 1000,
+        "client": 1000,
+        "scroll": 1000,
+        "headers": [
+          "variable",
+          "libelle",
+          "moment",
+          "unite",
+          "type",
+          "sens",
+          "valeur_manquante"
+        ],
+        "font": "15.3px"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "title": "simPath — Cahier enseignant",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "bodyFont": "17px",
+    "headings": [
+      "simPath — Cahier enseignant",
+      "Utiliser ce dossier enseignant",
+      "Corrigé enseignant — à ouvrir après la remise",
+      "Ce que le générateur définit",
+      "Attentes par étape",
+      "Variantes recevables",
+      "Erreurs révélatrices à reprendre",
+      "Débriefing",
+      "Grille de correction — 100 points"
+    ],
+    "tables": [
+      {
+        "i": 0,
+        "rows": 8,
+        "columns": 5,
+        "width": 1000,
+        "client": 1000,
+        "scroll": 1000,
+        "headers": [
+          "Dimension",
+          "Points",
+          "Travail abouti",
+          "Travail partiel",
+          "Erreur majeure"
+        ],
+        "font": "15.3px"
+      }
+    ],
+    "errors": []
+  }
+]

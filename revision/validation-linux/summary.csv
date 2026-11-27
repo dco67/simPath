@@ -1,0 +1,7 @@
+"suite","statut","code","log"
+"tests/test-statistics.R","PASS",0,"test-statistics.log"
+"tests/test-workflow.R","PASS",0,"test-workflow.log"
+"tests/test-recherche.R","PASS",0,"test-recherche.log"
+"revision/verifier-livraison.R","PASS",0,"verifier-livraison.log"
+"Manuel/valider-manuel.R","PASS",0,"valider-manuel.log"
+"quarto render Manuel","PASS",0,"quarto.log"

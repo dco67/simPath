@@ -19,11 +19,11 @@ RE <- REF$re_eff; sr <- ef(RE, "SSE", "Reussite")
 - Calculer un effet indirect comme produit des coefficients le long d'un chemin.
 - Additionner effet direct et effets indirects pour obtenir l'effet total.
 - Juger un effet indirect avec un intervalle de confiance bootstrap.
-- Parler de médiation complète ou partielle sans oublier que ces mots décrivent un **modèle**.
+- Distinguer un direct fixé à zéro d'un direct estimé avec incertitude, et discuter les hypothèses d'une interprétation causale.
 :::
 
 ::: {.callout-tip title="Idée centrale"}
-Une cause peut agir directement, ou par l'intermédiaire d'autres variables. L'effet total est la somme de toutes ces voies. Comme un effet indirect est un **produit**, sa distribution d'échantillonnage est asymétrique : on le juge avec un intervalle bootstrap plutôt qu'avec un test z.
+Une cause peut agir directement, ou par l'intermédiaire d'autres variables. L'effet total est la somme de toutes ces voies. Comme un effet indirect est un **produit**, sa distribution d'échantillonnage peut être asymétrique, particulièrement à faible effectif. Le bootstrap offre ici une méthode d'intervalle adaptée; il ne corrige ni une mauvaise spécification ni un défaut d'identification causale.
 :::
 
 ## Trois effets pour une même paire {#sec-ch5-trois}
@@ -45,7 +45,7 @@ L'effet total est aussi ce qu'on estimerait par une régression simple de Y sur 
 
 ## Tester un effet indirect : le bootstrap {#sec-ch5-bootstrap}
 
-Le produit de deux coefficients n'a pas une distribution normale, surtout dans les petits échantillons : un test z ou un intervalle symétrique est inadéquat. La solution recommandée [@shrout2002; @preacher2008] est le **bootstrap** :
+L'approximation normale d'un produit peut être médiocre, surtout dans les petits échantillons ou près de zéro. Une méthode recommandée dans ce contexte [@shrout2002; @preacher2008] est le **bootstrap**. Elle suppose que le rééchantillonnage représente le plan d'échantillonnage; des observations dépendantes demanderaient une autre procédure :
 
 1. on tire, avec remise, un échantillon de même taille parmi les observations;
 2. on réestime le modèle et on calcule l'effet indirect;
@@ -58,7 +58,7 @@ Si l'intervalle exclut zéro, l'effet indirect est considéré comme distinct de
 #| label: tbl-effets-fo
 #| tbl-cap: "Effets standardisés du modèle Programme de prévention (chaîne + Heures → Attitude), intervalles bootstrap percentile à 95 % (1 000 rééchantillonnages, graine 2026)."
 e <- FE[order(-abs(FE$total)), ]
-ic <- function(lo, hi, ok) ifelse(ok, sprintf("[%s ; %s]", v(lo, 3), v(hi, 3)), "—")
+ic <- format_ic
 tab(data.frame(Cause = lib("formation", e$cause), Effet = lib("formation", e$effet), Direct = e$direct,
   Indirect = e$indirect, `IC 95 % indirect` = ic(e$ind_lo, e$ind_hi, e$indirect != 0), Total = e$total,
   `IC 95 % total` = ic(e$tot_lo, e$tot_hi, TRUE), check.names = FALSE), digits = 3)
@@ -68,23 +68,42 @@ tab(data.frame(Cause = lib("formation", e$cause), Effet = lib("formation", e$eff
 L'onglet **Effets indirects** calcule ce tableau pour le modèle affiché dans **Construire et évaluer**. Choisissez le nombre de **rééchantillonnages bootstrap**, cliquez **Calculer les effets**, puis **cliquez une ligne** : le diagramme surligne l'effet direct (vert foncé) et les chemins indirects (vert). La carte **Lecture** qualifie chaque effet indirect.
 :::
 
-![L'onglet **Effets indirects** pour le scénario Programme de prévention : la ligne Heures de formation → Attitude est sélectionnée.](../images/app/ch05_effets.png){#fig-app-ch05-eff width=100%}
+::: {.callout-important title="Le calcul appartient à un état précis"}
+Le bootstrap utilise le modèle, les données, l'estimateur, le traitement des manquants et sa propre graine au moment du lancement. Si l'un de ces éléments change, l'ancien résultat est périmé : recalculez-le avant de l'interpréter ou de l'exporter. Consultez le nombre de tirages tentés, réussis et échoués; un intervalle basé sur de nombreux échecs n'a pas la même garantie qu'un calcul valide dans tous les tirages.
+:::
 
-## Médiation complète ou partielle {#sec-ch5-mediation}
+## Ce que l'on peut conclure d'une médiation {#sec-ch5-mediation}
 
-Lorsqu'un effet indirect est distinct de zéro, on parle de **médiation**. Elle est dite **partielle** s'il existe aussi un effet direct, **complète** s'il n'y en a pas. Deux précautions s'imposent.
+La décomposition statistique répond à une question définie **dans le modèle**. Un effet indirect estimé et son IC ne prouvent pas que le mécanisme existe dans le monde. Pour une interprétation causale, il faut défendre l'ordre temporel, les ensembles d'ajustement et l'absence des confusions pertinentes, ainsi que les hypothèses de mesure, de forme fonctionnelle et de sélection [@agrema2021]. Randomiser X ne randomise pas automatiquement le médiateur.
 
-D'abord, « complète » décrit le modèle choisi : si l'on n'a pas dessiné de flèche directe, l'effet direct vaut zéro **par construction**. Pour pouvoir parler de médiation complète, il faut vérifier que les données ne réclament pas cette flèche (résidus faibles, indice de modification non significatif). Dans le scénario Programme de prévention, la chaîne seule s'ajuste correctement (`r ajust(FD)`), mais l'indice de modification de Heures → Attitude (`r v(mi_top(FD)$mi, 1)`) est significatif : la médiation n'est que partielle.
+Les expressions historiques « médiation complète » et « partielle » sont commodes mais risquent de masquer l'incertitude. Si la flèche directe est absente, le direct vaut zéro **par restriction**. Si elle est estimée et non significative, les données peuvent encore être compatibles avec un effet scientifiquement important. Un indice de modification non significatif n'est pas une preuve d'absence. Nous préférons donc décrire séparément l'estimation du direct, de l'indirect et leurs IC, puis expliquer la restriction éventuellement retenue.
 
-Ensuite, un « effet direct » regroupe **tous les mécanismes non mesurés**. Si l'on avait mesuré, par exemple, la peur des accidents suscitée par le programme, une partie de l'effet direct Heures → Attitude serait devenue indirecte. La part directe n'est donc pas une propriété de la nature : elle dépend des variables incluses (chapitre 7).
+Dans le scénario Programme de prévention, on compare la chaîne sans Heures → Attitude au modèle avec cette flèche. Le premier impose un direct nul; le second permet de l'estimer. Le test de comparaison, l'ampleur de l'effet, sa précision et la justification scientifique répondent ensemble à la question. Une conclusion prudente serait : « Le modèle avec direct estimé présente un effet indirect compatible avec un passage par les connaissances, sous les hypothèses du modèle. »
 
-Enfin, une médiation est un processus qui se déroule **dans le temps**. Des données transversales, recueillies au même moment, ne permettent qu'une approximation, parfois très biaisée, des effets longitudinaux [@maxwell2007].
+Un direct représente les voies que le modèle ne décompose pas; il n'est pas une propriété immuable de la nature. Ajouter un médiateur mesuré peut changer cette décomposition. Enfin, les données transversales ne garantissent pas l'ordre du mécanisme et peuvent donner une image très biaisée d'un processus longitudinal [@maxwell2007].
 
 ## Un effet indirect négatif {#sec-ch5-negatif}
 
 Un effet indirect prend le signe du produit de ses coefficients. Dans le scénario **Stress au travail**, l'autonomie réduit le stress (β = `r v(beta(TR, "Autonomie", "Stress"))`), le stress augmente l'épuisement (`r v(beta(TR, "Stress", "Epuisement"))`), et l'épuisement augmente l'intention de quitter (`r v(beta(TR, "Epuisement", "Quitter"))`). Le produit est négatif : `r v(aq$indirect, 3)`. Avec la flèche directe Autonomie → Quitter (`r v(aq$direct, 3)`), l'effet total vaut `r v(aq$total, 3)`. Les deux voies vont dans le même sens : plus d'autonomie, moins d'envie de partir.
 
-Quand un effet direct et un effet indirect sont de **signes opposés**, ils peuvent se compenser jusqu'à donner un effet total presque nul : on parle d'**effet de suppression**. L'absence de corrélation simple entre deux variables n'exclut donc pas des effets réels qui s'annulent.
+Quand un effet direct et un effet indirect sont de **signes opposés**, ils peuvent se compenser jusqu'à donner un effet total presque nul : on parle ici de **médiation incohérente**; certaines configurations correspondent aussi à la suppression au sens de la régression. L'absence de corrélation simple entre deux variables n'exclut donc pas des effets réels qui s'annulent.
+
+### Expérience déclic 3 — Un total nul peut cacher deux voies {#sec-declic-3}
+
+Considérons le modèle linéaire X→M de coefficient 0,60, M→Y de coefficient 0,50 et X→Y de coefficient −0,30. Ces valeurs sont les paramètres **définis pour l'expérience**, non des estimations tirées d'un article. L'indirect vaut 0,30 et le total vaut zéro. Prévoyez la corrélation marginale X–Y lorsque X est indépendant des perturbations, puis ce que révélera la régression Y sur X et M.
+
+```{r}
+#| label: fig-annulation-effets
+#| fig-cap: "Une annulation dans la population : −0,30 + (0,60 × 0,50) = 0. Les deux voies doivent rester présentées."
+#| fig-alt: "X prédit M avec 0,60, M prédit Y avec 0,50, et X prédit directement Y avec −0,30."
+#| fig-height: 3.8
+diagramme_simple(E(c("X","M","X"),c("M","Y","Y")),c("X","M","Y"),
+ valeurs=c("0,60","0,50","−0,30"))
+```
+
+Exécutez `experiences/03-annulation.R` pour générer des observations, estimer les trois effets et leurs IC. L'effet total échantillonnal ne sera généralement pas exactement nul. Le tableau doit conserver cette paire de variables même si le total est nul ou très petit : sélectionner les lignes sur la valeur du total ferait disparaître précisément le phénomène étudié.
+
+**Transfert.** Pourquoi une analyse qui examine seulement la corrélation simple peut-elle manquer cette structure ? Pourquoi la proportion indirect/total est-elle ici peu informative ? Corrigé : le total combine des voies opposées; près de zéro, son utilisation comme dénominateur donne une proportion instable et parfois sans interprétation utile. La présence des deux voies reste une hypothèse de modèle, non une preuve causale fournie par l'annulation.
 
 ## Atelier guidé 5 — Le programme agit-il directement sur l'attitude ? {#sec-atelier-5}
 
@@ -100,7 +119,7 @@ Ouvrez l'onglet **Effets indirects**, gardez 1 000 rééchantillonnages et cliqu
 
 ### Lire pour décider
 
-L'effet indirect vaut `r v(ha$indirect, 3)` [`r v(ha$ind_lo, 3)` ; `r v(ha$ind_hi, 3)`] : il est nettement distinct de zéro. L'effet direct vaut `r v(ha$direct, 3)` (`r pe(pval(FO, "Heures", "Attitude"))`). La médiation est donc **partielle** : environ `r pct(ha$indirect / ha$total)` de l'effet total des heures sur l'attitude passe par les connaissances.
+L'effet indirect vaut `r v(ha$indirect, 3)` [`r v(ha$ind_lo, 3)` ; `r v(ha$ind_hi, 3)`] : il est nettement distinct de zéro. L'effet direct vaut `r v(ha$direct, 3)` (`r pe(pval(FO, "Heures", "Attitude"))`). Le modèle contient donc un direct estimé et un indirect. Dans cet exemple, les deux estimations ont le même signe et le total est éloigné de zéro : environ `r pct(ha$indirect / ha$total)` de l'effet total estimé est attribué à la voie par les connaissances. Cette proportion peut être instable lorsque le total est faible ou lorsque les voies ont des signes opposés; elle ne doit pas être utilisée mécaniquement.
 
 ### Conclusion et activité de transfert
 
@@ -114,8 +133,8 @@ Deux chemins : Heures → Connaissances → Attitude → Comportement (`r v(beta
 
 ::: {.callout-important title="À retenir"}
 - Effet indirect = produit des coefficients le long d'un chemin; effet total = direct + somme des indirects.
-- On juge un effet indirect par un intervalle bootstrap percentile, pas par un test z.
-- « Médiation complète » ou « partielle » qualifie le **modèle** : l'effet direct regroupe tout ce qui n'est pas mesuré.
+- Dans ce parcours, on utilise un IC bootstrap percentile; on vérifie sa méthode, le nombre de tirages réussis et l'estimand auquel il correspond.
+- Un direct fixé à zéro est une restriction; un direct non significatif n'est pas une preuve d'absence. Rapporter les estimations et leurs incertitudes.
 - Des effets de signes opposés peuvent se compenser : une corrélation nulle n'exclut pas des effets.
 :::
 
@@ -128,9 +147,9 @@ Deux chemins : Heures → Connaissances → Attitude → Comportement (`r v(beta
 
 ::: {.callout-tip title="Réponses" collapse="true"}
 1. Indirect = 0,6 × 0,5 = 0,30; total = 0,30 + 0,10 = 0,40.
-2. Parce qu'un produit de deux coefficients estimés n'a pas une distribution normale; le bootstrap en reproduit la forme réelle.
+2. Parce qu'un produit de deux coefficients estimés n'a pas une distribution normale; le bootstrap en approxime la distribution d'échantillonnage, sous les conditions de la méthode.
 3. L'effet indirect n'est pas distinct de zéro dans cet échantillon; on ne peut conclure ni à sa présence ni à son absence.
-4. Non : sans flèche, l'effet direct vaut zéro par construction. Il faut que les données ne réclament pas cette flèche (résidus, indices de modification).
+4. Non : le direct est fixé à zéro par construction. Même une absence de rejet de cette restriction ne prouve pas que le direct est négligeable; on examine son estimation libre, son IC, la puissance et l'ampleur scientifiquement pertinente.
 :::
 
 ## Exercices {.unnumbered}

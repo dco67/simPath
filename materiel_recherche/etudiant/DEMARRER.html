@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>simPath — Cahier étudiant</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  :root{color-scheme:light}body{font:17px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#203246;max-width:1000px;margin:40px auto;padding:0 24px}h1,h2,h3{line-height:1.18;color:#153d57}h1{font-size:2.3rem;border-bottom:5px solid #167d8d;padding-bottom:20px}h2{margin-top:2.3em}a{color:#006b88;text-decoration-thickness:1px;text-underline-offset:3px}p,li{max-width:86ch}table{border-collapse:collapse;width:100%;font-size:.9em;margin:24px 0}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #cbd5df;padding:10px}th{background:#edf4f6}pre{white-space:pre-wrap;padding:18px;background:#f0f4f7;border-radius:6px;font-size:.85em}code{font-family:Consolas,monospace}blockquote{border-left:4px solid #167d8d;background:#edf6f7;padding:12px 20px;margin:24px 0}#TOC{background:#f4f6f8;padding:16px 28px;border-radius:8px}#TOC ul{margin:0}header p{color:#526675} @media print{body{font-size:11pt;max-width:none;margin:0;padding:0}#TOC{display:none}h1{font-size:24pt}h2,h3{break-after:avoid}table,pre,blockquote{break-inside:avoid}a{color:inherit} @page{margin:19mm}}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">simPath — Cahier étudiant</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#commencer-le-projet"
+id="toc-commencer-le-projet">Commencer le projet</a>
+<ul>
+<li><a href="#fichiers-de-travail" id="toc-fichiers-de-travail">Fichiers
+de travail</a></li>
+</ul></li>
+<li><a href="#projet-intégrateur-travail-stress-et-intention-de-quitter"
+id="toc-projet-intégrateur-travail-stress-et-intention-de-quitter">Projet
+intégrateur — Travail, stress et intention de quitter</a>
+<ul>
+<li><a href="#situation" id="toc-situation">Situation</a></li>
+<li><a href="#question-principale" id="toc-question-principale">Question
+principale</a></li>
+<li><a href="#étapes" id="toc-étapes">Étapes</a></li>
+<li><a href="#livrables" id="toc-livrables">Livrables</a></li>
+<li><a href="#questions-pour-lévaluateur"
+id="toc-questions-pour-lévaluateur">Questions pour l’évaluateur</a></li>
+</ul></li>
+<li><a href="#protocole-à-compléter-avant-les-résultats"
+id="toc-protocole-à-compléter-avant-les-résultats">Protocole à compléter
+avant les résultats</a>
+<ul>
+<li><a href="#question-et-quantité-principale"
+id="toc-question-et-quantité-principale">Question et quantité
+principale</a></li>
+<li><a href="#modèle-initial" id="toc-modèle-initial">Modèle
+initial</a></li>
+<li><a href="#données-et-estimation"
+id="toc-données-et-estimation">Données et estimation</a></li>
+<li><a href="#effectif-et-précision"
+id="toc-effectif-et-précision">Effectif et précision</a></li>
+<li><a href="#diagnostics-et-sensibilités"
+id="toc-diagnostics-et-sensibilités">Diagnostics et
+sensibilités</a></li>
+<li><a href="#exploration-et-validation"
+id="toc-exploration-et-validation">Exploration et validation</a></li>
+<li><a href="#conclusions-possibles"
+id="toc-conclusions-possibles">Conclusions possibles</a></li>
+</ul></li>
+<li><a href="#dictionnaire-des-variables"
+id="toc-dictionnaire-des-variables">Dictionnaire des variables</a></li>
+<li><a href="#exécuter-le-script-après-la-première-analyse"
+id="toc-exécuter-le-script-après-la-première-analyse">Exécuter le script
+après la première analyse</a></li>
+</ul>
+</nav>
+<h1 id="commencer-le-projet">Commencer le projet</h1>
+<p>Ce cahier accompagne les chapitres 11 à 13 du <a
+href="../../Manuel/_book/Manuel_simPath.pdf">manuel simPath</a>.
+L’objectif est de préparer une analyse argumentée, d’en examiner les
+limites et de la rendre reproductible.</p>
+<blockquote>
+<p>Travaillez d’abord sur le protocole, puis sur le développement. Le
+fichier de validation reste fermé jusqu’à ce que le modèle et les
+analyses à vérifier soient fixés.</p>
+</blockquote>
+<p>Ouvrez la version révisée de simPath fournie par votre enseignant.
+Dans <strong>Construire et évaluer</strong>, choisissez <strong>Mes
+données (CSV)</strong>. Pour les fichiers de ce kit : séparateur
+<strong>Virgule</strong>, décimales <strong>Point</strong>, puis
+<strong>Importer les données</strong>. Discutez vos options
+d’estimation; le script d’exemple utilise MLR et FIML et examine les cas
+complets en sensibilité.</p>
+<h2 id="fichiers-de-travail">Fichiers de travail</h2>
+<ul>
+<li><a href="developpement.csv">Développement :
+developpement.csv</a></li>
+<li><a href="validation.csv">Validation : validation.csv</a>, à ouvrir
+seulement après la décision fixée</li>
+<li><a href="dictionnaire.csv">Dictionnaire : dictionnaire.csv</a></li>
+<li><a href="protocole.md">Protocole à compléter</a></li>
+<li><a href="journal-decisions.csv">Journal des décisions</a></li>
+<li><a href="modele-initial.lav">Modèle initial</a></li>
+<li><a href="analyser-projet.R">Script d’analyse reproductible</a></li>
+</ul>
+<p>La construction du graphe et l’analyse dans simPath se font sans
+écrire de syntaxe. Le script est fourni pour examiner et reproduire les
+calculs hors interface. Les six expériences se trouvent dans le dossier
+voisin <code>experiences/</code>.</p>
+<h1
+id="projet-intégrateur-travail-stress-et-intention-de-quitter">Projet
+intégrateur — Travail, stress et intention de quitter</h1>
+<h2 id="situation">Situation</h2>
+<p>Une organisation souhaite comprendre comment charge de travail et
+autonomie initiales sont associées à l’intention de quitter plusieurs
+mois plus tard. Deux cohortes indépendantes ont été préparées pour cet
+exercice : 600 personnes dans le développement, 600 dans la validation.
+Ces données sont entièrement synthétiques; elles représentent une étude
+observationnelle simplifiée, avec quelques valeurs manquantes.</p>
+<p>À T1, charge et autonomie sont mesurées. Le stress est mesuré à T2,
+l’épuisement à T3 et l’intention de quitter à T4. Les personnes ne sont
+pas randomisées à un niveau d’autonomie ou de charge. Les scores sont
+traités comme continus pour l’exercice; il n’existe pas de modèle latent
+dans le fichier. Une ligne correspond à une personne, indépendante des
+autres dans ce cas didactique.</p>
+<h2 id="question-principale">Question principale</h2>
+<p>Comment l’autonomie à T1 est-elle associée à l’intention de quitter à
+T4, et quelle composante de cette relation est représentée par la chaîne
+stress à T2 puis épuisement à T3, après prise en compte de la charge
+initiale ? Une question secondaire concerne la relation entre charge et
+intention de quitter.</p>
+<p>Le modèle initial de travail propose
+Charge/Autonomie→Stress→Épuisement→Intention, avec un lien direct
+Autonomie→Intention et une covariance Charge↔︎Autonomie. Il est fourni
+comme point de départ à discuter; il ne constitue pas la réponse. Vous
+pouvez proposer une autre spécification initiale si elle est justifiée
+avant de consulter les résultats.</p>
+<h2 id="étapes">Étapes</h2>
+<ol type="1">
+<li>Lire le dictionnaire et compléter le protocole. Définir effet
+principal, population, unités, covariables, hypothèses et plan de
+validation.</li>
+<li>Importer <code>developpement.csv</code>. Vérifier types, plages,
+manquants et relations. Consigner les exclusions et transformations
+éventuelles.</li>
+<li>Estimer le modèle initial avec les options annoncées. Examiner
+identification, convergence, admissibilité et incertitude avant les
+conclusions.</li>
+<li>Évaluer ajustement et diagnostics. Toute modification doit être
+notée avec sa raison, son statut exploratoire et ce qu’elle change dans
+la quantité visée.</li>
+<li>Examiner au moins une sensibilité portant sur une hypothèse
+importante, par exemple cas complets/FIML ou la présence d’un chemin
+substantiellement plausible.</li>
+<li>Fixer le modèle et les effets à vérifier. Sauvegarder cette décision
+avant d’ouvrir <code>validation.csv</code>.</li>
+<li>Réestimer sur la validation. Présenter concordances et divergences
+sans recommencer la sélection des chemins.</li>
+<li>Rédiger le rapport, fournir les fichiers de reproduction et répondre
+à deux objections d’un évaluateur.</li>
+</ol>
+<h2 id="livrables">Livrables</h2>
+<p>Un protocole d’une à deux pages; le journal; un rapport de 2 500 à 4
+000 mots; tableaux des estimations et IC; graphe initial et final;
+dossier reproductible et script; réponse de 500 mots à deux objections.
+Mentionner versions, méthodes et graines. Le code peut être adapté;
+chaque modification pertinente doit être compréhensible.</p>
+<h2 id="questions-pour-lévaluateur">Questions pour l’évaluateur</h2>
+<ul>
+<li>Le plan longitudinal suffit-il à interpréter les chemins causalement
+?</li>
+<li>Pourquoi ajuster la charge et pourquoi ne pas ajuster chaque
+variable de la même façon pour tous les effets ?</li>
+<li>Une absence de significativité du direct prouve-t-elle une médiation
+complète ?</li>
+<li>Les données manquantes peuvent-elles menacer vos conclusions ?</li>
+<li>Pourquoi la validation apporte-t-elle une information différente
+d’une amélioration de l’ajustement sur le développement ?</li>
+</ul>
+<p>La note porte sur le raisonnement, la validité des méthodes,
+l’incertitude et la transparence. Le nombre de flèches significatives et
+la concordance exacte avec un générateur caché ne sont pas des critères
+suffisants.</p>
+<h1 id="protocole-à-compléter-avant-les-résultats">Protocole à compléter
+avant les résultats</h1>
+<p>Nom / date / version :</p>
+<h2 id="question-et-quantité-principale">Question et quantité
+principale</h2>
+<p>Population visée, X, Y, quantité totale/directe/indirecte, unités,
+interprétation descriptive ou causale visée :</p>
+<h2 id="modèle-initial">Modèle initial</h2>
+<p>Graphe et équations; justification de chaque chemin important et de
+ses absences; rôle de Charge; calendrier et limites de mesure :</p>
+<h2 id="données-et-estimation">Données et estimation</h2>
+<p>Vérifications de codage; exclusions prévues; traitement des manquants
+et hypothèses; estimateur; type d’IC; calcul indirect;
+logiciels/versions :</p>
+<h2 id="effectif-et-précision">Effectif et précision</h2>
+<p>Effet minimal pertinent; hypothèses de simulation de planification;
+précision ou puissance recherchée; limitations de l’effectif fourni
+:</p>
+<h2 id="diagnostics-et-sensibilités">Diagnostics et sensibilités</h2>
+<p>Quelles vérifications décideront qu’une sortie peut être interprétée
+? Quelle sensibilité répond à quelle menace ?</p>
+<h2 id="exploration-et-validation">Exploration et validation</h2>
+<p>Ce qui peut être exploré dans A; informations conservées dans le
+journal; modèle et effets fixés avant B; règle de présentation des
+divergences :</p>
+<h2 id="conclusions-possibles">Conclusions possibles</h2>
+<p>Que direz-vous si l’effet est précis mais faible ? Imprécis ? De
+signe différent dans B ? Si le modèle est saturé ? Quelles conclusions
+causales ne seraient pas justifiées ?</p>
+<h1 id="dictionnaire-des-variables">Dictionnaire des variables</h1>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>variable</th>
+<th>libelle</th>
+<th>moment</th>
+<th>unite</th>
+<th>type</th>
+<th>sens</th>
+<th>valeur_manquante</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Charge_T1</td>
+<td>Charge de travail</td>
+<td>T1</td>
+<td>points</td>
+<td>continu</td>
+<td>score élevé = charge élevée</td>
+<td>cellule vide</td>
+</tr>
+<tr class="even">
+<td>Autonomie_T1</td>
+<td>Autonomie perçue</td>
+<td>T1</td>
+<td>points</td>
+<td>continu</td>
+<td>score élevé = autonomie élevée</td>
+<td>cellule vide</td>
+</tr>
+<tr class="odd">
+<td>Stress_T2</td>
+<td>Stress perçu</td>
+<td>T2</td>
+<td>points</td>
+<td>continu</td>
+<td>score élevé = stress élevé</td>
+<td>cellule vide</td>
+</tr>
+<tr class="even">
+<td>Epuisement_T3</td>
+<td>Épuisement</td>
+<td>T3</td>
+<td>points</td>
+<td>continu</td>
+<td>score élevé = épuisement élevé</td>
+<td>cellule vide</td>
+</tr>
+<tr class="odd">
+<td>Intention_T4</td>
+<td>Intention de quitter</td>
+<td>T4</td>
+<td>points</td>
+<td>continu</td>
+<td>score élevé = intention élevée</td>
+<td>cellule vide</td>
+</tr>
+</tbody>
+</table>
+<h1 id="exécuter-le-script-après-la-première-analyse">Exécuter le script
+après la première analyse</h1>
+<p>Depuis le dossier <code>materiel_recherche</code> :</p>
+<pre class="text"><code>Rscript etudiant/analyser-projet.R</code></pre>
+<p>Le développement est analysé par défaut. Pour la validation, préparez
+d’abord <code>etudiant/modele-retenu.lav</code> et consignez la
+décision. Ensuite seulement :</p>
+<pre class="text"><code>Rscript etudiant/analyser-projet.R --validation</code></pre>
+<p>Si Rscript n’est pas dans le PATH de Windows, utilisez le chemin
+complet de votre installation, comme indiqué dans le manuel. Les
+résultats vont dans <code>sorties/</code>; examinez les avertissements
+et les versions.</p>
+</body>
+</html>

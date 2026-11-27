@@ -26,37 +26,54 @@ Chaque coefficient est un effet **partiel** : l'effet d'une cause sur une variab
 
 ## Estimer, c'est faire une régression par équation {#sec-ch2-estimation}
 
-simPath estime les modèles par maximum de vraisemblance avec lavaan [@rosseel2012]. Pour un modèle récursif, le résultat est le même qu'une série de régressions ordinaires : on régresse chaque variable endogène sur les variables qui pointent vers elle [@kline2023]. Le modèle du mode d'emploi, avec la flèche SSE → Réussite ajoutée, revient à trois régressions :
+simPath estime les modèles par maximum de vraisemblance avec lavaan [@rosseel2012]. Pour un modèle récursif linéaire, sur données complètes et sous les hypothèses d'exogénéité, les pentes non standardisées coïncident avec celles d'une série de régressions ordinaires : on régresse chaque variable endogène sur les variables qui pointent vers elle [@kline2023]. Le modèle du mode d'emploi, avec la flèche SSE → Réussite ajoutée, revient à trois régressions :
 
 - Motivation sur SSE et Soutien;
 - Effort sur Motivation;
 - Réussite sur Effort et SSE.
 
-C'est pour cette raison que l'indépendance des termes d'erreur compte : elle garantit que chaque régression peut être menée séparément sans biais. En mode avancé, lorsque des erreurs sont corrélées, cette équivalence se perd et l'estimation devient véritablement simultanée (chapitre 9).
+C'est pour cette raison que l'indépendance des termes d'erreur compte : avec l'exogénéité des prédicteurs et les autres hypothèses du modèle, elle permet cette estimation équation par équation. L'indépendance des seules erreurs entre elles ne suffit pas à prouver l'absence de biais causal. En mode avancé, lorsque des erreurs sont corrélées, cette équivalence n'est plus garantie et l'estimation du modèle complet est nécessaire (chapitre 9).
 
 ## Coefficients non standardisés et standardisés {#sec-ch2-coefs}
 
-Dans l'onglet **Ajustement et coefficients**, le tableau **Coefficients** (à droite) donne, pour chaque flèche, cinq nombres.
+Le coefficient **b** conserve les unités des données : pour une unité de X supplémentaire, la valeur moyenne de Y diffère de b unités, à valeurs égales des autres prédicteurs de la même équation. Une heure, un point d'échelle et un millier de dollars ne sont pas interchangeables. Le coefficient **β** exprime une variation en écarts-types. Dans simPath, il suit la convention `std.all` de lavaan : la standardisation utilise les variances du modèle ajusté, qui peuvent différer légèrement des variances observées lorsque le modèle ne les reproduit pas exactement.
 
-- **b**, le coefficient non standardisé : variation attendue de la variable d'arrivée pour une unité de la variable de départ. Dans simPath, les variables sont centrées réduites avant l'estimation; b s'exprime donc en écarts-types et reste proche de β.
-- **E.-T.**, l'erreur-type de b, qui mesure son imprécision d'échantillonnage.
-- **z** = b / E.-T., et **p**, la valeur p du test de l'hypothèse « ce coefficient vaut zéro dans la population ».
-- **β**, le coefficient **standardisé** : variation attendue, en écarts-types de la variable d'arrivée, pour un écart-type de la variable de départ, les autres causes de la variable d'arrivée étant tenues constantes.
+Le tableau associe à b son **erreur-type**, le rapport **z** et la valeur **p** du test de coefficient nul. On complète la lecture par un **intervalle de confiance** : il montre quelles valeurs restent compatibles avec les données et la méthode d'inférence. Une petite valeur p n'indique ni un effet important ni une identification causale.
 
 ```{r}
 #| label: tbl-coefs
-#| tbl-cap: "Coefficients du modèle de départ augmenté de SSE → Réussite (N = 400, graine 2026), tels qu'affichés dans le tableau **Coefficients**."
+#| tbl-cap: "Coefficients en unités originales et standardisés, pour le modèle de départ augmenté de SSE → Réussite. Les IC présentés ici sont les IC de Wald à 95 % des coefficients b."
 tab(data.frame(Chemin = paste(lib("reussite", cfP$de), "→", lib("reussite", cfP$vers)),
-               b = cfP$b, `E.-T.` = cfP$se, z = cfP$z, p = vp(cfP$p), `β` = cfP$beta, check.names = FALSE))
+ b = cfP$b, `E.-T.` = cfP$se, `IC b bas` = cfP$b - qnorm(.975)*cfP$se,
+ `IC b haut` = cfP$b + qnorm(.975)*cfP$se, p = vp(cfP$p), `β` = cfP$beta,
+ check.names = FALSE), digits=3)
 ```
 
-Le β permet de comparer des chemins entre eux à l'intérieur d'un même échantillon. Ici, l'effet de l'effort sur la réussite (β = `r v(beta(P, "Effort", "Reussite"))`) est environ deux fois plus fort que l'effet direct du statut socio-économique (β = `r v(beta(P, "SSE", "Reussite"))`). Le b, lui, est préférable pour comparer des échantillons ou des études, parce qu'il ne dépend pas des écarts-types propres à chaque échantillon.
+β facilite certaines comparaisons descriptives **dans une même équation**, mais une différence entre deux β n'est pas à elle seule un test de différence entre effets. Leur précision, la fiabilité des mesures et la variabilité des prédicteurs comptent. Comparer des b entre études exige des unités et des définitions de variables comparables, ainsi qu'un modèle et un ensemble d'ajustement défendables.
 
 ::: {.callout-note title="Dans l'application"}
-Le bouton **Coefficients affichés** de la barre latérale fait porter au diagramme soit les β (par défaut), soit les b. L'épaisseur d'une flèche suit la valeur absolue de son coefficient; une flèche bleue est positive, une flèche rouge est négative, et une flèche pointillée marquée « (ns) » n'est pas significative au seuil de 0,05.
+**Coefficients affichés** choisit b ou β sur le diagramme. Le nombre affiché doit toujours être interprété dans l'échelle indiquée. Les versions antérieures de simPath estimaient sur données centrées-réduites : leur colonne b n'était pas dans les unités originales. Les rapports de ces versions ne doivent pas être mélangés aux rapports de la présente révision.
 :::
 
-![Le tableau **Coefficients** du modèle de la @tbl-coefs, avec sa phrase de lecture.](../images/app/ch02_coefs.png){#fig-app-ch02-coefs width=60%}
+### Expérience déclic 1 — La même relation, trois écritures {#sec-declic-1}
+
+Avant de calculer, prévoyez ce qui changera si l'on exprime un prédicteur en dizaines d'unités : le graphe ? b ? β ? R² ? Le code ci-dessous reprend les mêmes observations et la même équation. Il constitue aussi un pont explicite avec la régression multiple que vous connaissez.
+
+```{r}
+#| label: tbl-pont-regression
+#| tbl-cap: "Une équation locale, sur les mêmes données. Le changement d'unité multiplie b par dix; l'ajustement de cette régression ne change pas."
+dd <- P$d
+lm1 <- lm(Reussite ~ Effort + SSE, data=dd)
+dd$Effort_dizaines <- dd$Effort / 10
+lm2 <- lm(Reussite ~ Effort_dizaines + SSE, data=dd)
+tab(data.frame(Analyse=c("Régression, Effort", "Régression, Effort / 10"),
+ b=c(coef(lm1)["Effort"],coef(lm2)["Effort_dizaines"]),
+ R2=c(summary(lm1)$r.squared,summary(lm2)$r.squared)),digits=4)
+```
+
+**À expliquer.** Le coefficient b change parce que l'unité change; aucune observation ni hypothèse n'a changé. Dans le modèle récursif linéaire complet et sans erreurs corrélées, les pentes ML non standardisées coïncident avec les pentes des régressions équation par équation. Les estimations de variance, erreurs-types et tests peuvent employer des conventions différentes (ML, correction des degrés de liberté, z ou t); on ne déduit donc pas l'identité de tous les nombres de l'identité des pentes.
+
+**Transfert.** Rédigez une phrase avec b, une avec β et une avec l'IC de b. Aucune ne doit assimiler le coefficient à un effet causal démontré.
 
 ## R² et termes d'erreur {#sec-ch2-r2}
 
@@ -91,7 +108,7 @@ Dans **Construire et évaluer**, scénario **Réussite scolaire**, N = 400, grai
 ### Lire pour rédiger
 
 - *Statut socio-économique → Motivation* (β = `r v(beta(P, "SSE", "Motivation"))`) : à soutien parental égal, les élèves d'un milieu plus favorisé d'un écart-type sont en moyenne plus motivés de `r v(beta(P, "SSE", "Motivation"))` écart-type.
-- *Soutien parental → Motivation* (β = `r v(beta(P, "Soutien", "Motivation"))`) : à SSE égal, le soutien parental est le prédicteur le plus fort de la motivation.
+- *Soutien parental → Motivation* (β = `r v(beta(P, "Soutien", "Motivation"))`) : à SSE égal, une différence d'un écart-type de soutien s'accompagne de cette différence standardisée de motivation. Ce β est descriptivement plus élevé que celui du SSE; ce constat ne teste pas leur différence.
 - *Motivation → Effort* (β = `r v(beta(P, "Motivation", "Effort"))`) et *Effort → Réussite* (β = `r v(beta(P, "Effort", "Reussite"))`) : les deux maillons de la chaîne sont forts.
 - *Statut socio-économique → Réussite* (β = `r v(beta(P, "SSE", "Reussite"))`) : à effort égal, le milieu familial reste associé à la réussite.
 
@@ -109,7 +126,7 @@ SSE devient la seule cause de la réussite : son β devient égal à la corréla
 
 ::: {.callout-important title="À retenir"}
 - Un modèle récursif s'estime comme une suite de régressions, une par variable endogène.
-- β compare les chemins dans un échantillon; b compare les échantillons entre eux.
+- b s'interprète dans les unités originales; β dans les écarts-types définis par la convention retenue. Toute comparaison d'effets demande des conditions et une incertitude explicites.
 - R² + variance d'erreur = 1 (en standardisé). L'erreur regroupe tout ce que le modèle ignore.
 - Un coefficient est un effet partiel : sa valeur dépend des autres flèches qui arrivent à la même variable.
 :::
@@ -132,7 +149,7 @@ SSE devient la seule cause de la réussite : son β devient égal à la corréla
 
 []{#ex-2-1}
 
-**2.1** — Avec le modèle de la @tbl-coefs, basculez l'affichage sur **Non standardisés (b)**. Pourquoi les nombres changent-ils si peu ? Dans quelle situation b et β différeraient-ils nettement ?
+**2.1** — Avec le modèle de la @tbl-coefs, basculez l'affichage sur **Non standardisés (b)**. Interprétez Effort → Réussite dans les unités d'origine. Pourquoi b et β diffèrent-ils ? Que deviendrait b si l'effort était exprimé en dizaines d'unités ?
 
 [Lire le corrigé 2.1](B-solutionnaire.qmd#sol-2-1).
 

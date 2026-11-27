@@ -1,0 +1,17 @@
+[
+  {
+    "action": "horizontal-table-scroll",
+    "before": {
+      "scrollLeft": 0,
+      "scrollWidth": 491,
+      "clientWidth": 339,
+      "overflow": "auto"
+    },
+    "after": {
+      "scrollLeft": 151,
+      "scrollWidth": 491,
+      "clientWidth": 339
+    },
+    "ok": true
+  }
+]

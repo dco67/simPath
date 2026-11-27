@@ -39,7 +39,7 @@ L'absence de flèche est une hypothèse : le modèle affirme que le soutien pare
 
 ### 2.1 {.unnumbered #sol-2-1}
 
-Les variables sont centrées réduites avant l'estimation : une unité vaut un écart-type, et b est donc très proche de β. Les petites différences (par exemple `r v(P$cf$b[4], 3)` contre `r v(P$cf$beta[4], 3)` pour Effort → Réussite) viennent de ce que β utilise les variances **reproduites** par le modèle, légèrement différentes des variances observées quand le modèle ne s'ajuste pas parfaitement. Sur des données brutes (points d'examen, heures, dollars), b et β différeraient nettement : b serait exprimé dans les unités d'origine.
+b mesure la différence de points de réussite par unité d'effort, à SSE constant. β exprime la pente dans les écarts-types du modèle. Si l'effort est divisé par dix, une unité de la nouvelle variable représente dix unités anciennes : b est multiplié par dix, ainsi que son erreur-type; z, p, β et les valeurs ajustées restent invariants dans les conditions de l'expérience. Ce n'est pas le mécanisme qui s'est renforcé, seulement l'unité qui a changé.
 
 [Revenir à l'énoncé 2.1](02-estimer.qmd#ex-2-1).
 
@@ -59,7 +59,7 @@ Charge → Stress (β = `r v(beta(TD, "Charge", "Stress"))`) : à autonomie éga
 
 ### 3.1 {.unnumbered #sol-3-1}
 
-Quatre variables, une exogène (Heures) : 4 × 5 / 2 − 1 = 9 informations. Paramètres : 3 flèches + 3 variances d'erreur = 6. ddl = 3, ce que confirme l'application (`r chi(FD)`). Avec quatre variables dans un ordre fixé, il y a 6 flèches possibles : il faut en ajouter 3 pour saturer le modèle.
+Quatre variables et une exogène (Heures) : dix moments de covariance. Paramètres de covariance : trois pentes, trois variances résiduelles et une variance exogène, soit sept. Les quatre moyennes sont libres et ajoutent quatre informations et quatre paramètres. ddl = 3, ce que confirme l'application (`r chi(FD)`). Avec quatre variables dans un ordre fixé, il y a 6 flèches possibles : il faut en ajouter 3 pour saturer le modèle.
 
 [Revenir à l'énoncé 3.1](03-ajustement.qmd#ex-3-1).
 
@@ -141,7 +141,9 @@ Avec la graine 2026, l'arc et la flèche SSE → Soutien donnent tous deux χ²(
 
 ### 6.3 {.unnumbered #sol-6-3}
 
-M1 (X → M → Y) et M2 (X → M ← Y) ne sont pas emboîtés : chacun a une flèche que l'autre n'a pas. Ils ne sont pas équivalents non plus. On peut l'essayer avec le scénario Programme de prévention en décochant Comportement : la chaîne Heures → Connaissances → Attitude obtient `r chi(S$chaine3)`, alors que la « collision » Heures → Connaissances ← Attitude est saturée (`r chi(S$collision3)`) : dans simPath, ses deux variables exogènes sont librement corrélées. Si l'on supposait au contraire X et Y indépendants, la collision imposerait r(X, Y) = 0, une prédiction très différente de celle de la chaîne, r(X, Y) = r(X, M) × r(M, Y).
+Il faut préciser les arcs implicites. La chaîne X→M→Y impose, dans le modèle linéaire gaussien, une indépendance conditionnelle $X \perp Y \mid M$. Dans simPath, le second dessin X→M←Y laisse X et Y librement corrélés : il est saturé. Il autorise donc toutes les covariances de la chaîne et davantage; les familles de covariances sont emboîtées, malgré des paramétrisations graphiques différentes. Un test automatique fondé sur les seules flèches serait insuffisant. Il faut aussi s'assurer que les vraisemblances comparées portent sur le même ensemble de variables et le même traitement des exogènes.
+
+Si l'on impose au contraire $X \perp Y$ dans le second modèle, il devient un véritable collider à racines indépendantes. Il impose une autre restriction, marginale, et n'est généralement ni équivalent ni emboîté dans la chaîne. La distinction est scientifique : le dessin n'est complet qu'avec ses covariances libres ou nulles.
 
 [Revenir à l'énoncé 6.3](06-comparer.qmd#ex-6-3).
 
@@ -180,12 +182,9 @@ Sur 500 réplications, la chaîne est rejetée dans `r pct(rej(f4))` des cas ave
 
 ### 8.2 {.unnumbered #sol-8-2}
 
-```{r}
-#| include: false
-bH <- RP$fo_vrai100$beta[, 4]
-```
+L'histogramme décrit les estimations, mais ne contient pas leurs erreurs-types propres. Le script de l'expérience 5 ajuste le même modèle à chaque réplication, conserve estimation, erreur-type, p bilatéral, IC et statut de validité. La puissance estimée est la proportion de p < 0,05 parmi les réplications valides; le taux d'échec est rapporté séparément. L'erreur Monte-Carlo d'une proportion estimée p̂ est approximativement √[p̂(1−p̂)/R_valide]. On interprète le résultat avec cette incertitude et les paramètres générateurs, qui sont des hypothèses de planification.
 
-Avec N = 100, la moyenne des β de Heures → Attitude est `r v(mean(bH))` (vraie valeur 0,20), avec un écart-type de `r v(sd(bH), 3)` d'une réplication à l'autre. Environ `r pct(mean(bH / sd(bH) > 1.96))` des estimations dépassent deux écarts-types : c'est, approximativement, la puissance de détecter cet effet. Une étude sur deux conclurait donc, à tort, à une médiation complète.
+Diviser tous les coefficients par leur écart-type global entre réplications ne reproduit pas ces tests. Il est également incorrect de déduire une « médiation complète » d'un direct non significatif : son IC peut encore contenir une valeur substantielle.
 
 [Revenir à l'énoncé 8.2](08-repliquer.qmd#ex-8-2).
 
@@ -205,7 +204,9 @@ Avec les erreurs de Motivation et de Réussite corrélées (r = `r v(S$re_cov$er
 
 ### 9.2 {.unnumbered #sol-9-2}
 
-L'activité physique est exogène : elle n'a pas de terme d'erreur, puisque le modèle n'explique pas ses variations. Ses liens avec les erreurs des autres variables sont supposés nuls par construction (c'est l'hypothèse qui permet d'interpréter ses flèches). Qualité du sommeil et Concentration sont reliées par une flèche : corréler leurs erreurs formerait un *bow pattern*, et le modèle devrait tirer de la même information à la fois l'effet du sommeil et la corrélation des erreurs.
+Activité physique est exogène dans le modèle retenu : l'application ne représente pas d'équation de régression ni de perturbation pour elle. Ce choix n'établit pas qu'elle est causalement exogène dans une recherche réelle.
+
+La covariance des perturbations Sommeil–Concentration forme un *bow* avec Sommeil→Concentration, mais ce graphe peut être identifié. Dans ce scénario, Activité prédit Sommeil et n'a pas d'effet direct sur Concentration; avec les autres restrictions, elle fournit une information instrumentale. Le rang doit être vérifié pour le modèle complet et la force de l'instrument examinée. Ce cas diffère du *bow* Sommeil→Humeur avec covariance Sommeil–Humeur : Activité prédit directement les deux, et le modèle illustré au chapitre ne dispose pas de l'exclusion nécessaire. La règle est donc « examiner l'identification », jamais « tout bow est interdit ».
 
 [Revenir à l'énoncé 9.2](09-erreurs.qmd#ex-9-2).
 
@@ -214,6 +215,10 @@ L'activité physique est exogène : elle n'a pas de terme d'erreur, puisque le m
 Le modèle à erreurs corrélées est rejeté dans `r pct(rej(RP$be_cov400))` des réplications, comme le vrai modèle : c'est le risque α. L'onglet **La vérité** montre pourquoi : les quatre flèches sont vertes et la ligne *Erreurs Qualité du sommeil ↔ Humeur* est « présente dans les deux », avec r = 0,45 dans le vrai modèle. Votre modèle est le vrai modèle — ce que, dans une recherche réelle, rien ne permettrait de distinguer du modèle équivalent avec une flèche Sommeil → Humeur.
 
 [Revenir à l'énoncé 9.3](09-erreurs.qmd#ex-9-3).
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
 
 ## Chapitre 10 {.unnumbered}
 

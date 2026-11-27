@@ -1,0 +1,58 @@
+{
+  "browser": "156.0.8078.79",
+  "checks": [
+    {
+      "test": "Démarrage et rendu desktop",
+      "status": "PASS",
+      "detail": "156.0.8078.79"
+    },
+    {
+      "test": "Graine en attente, application au clavier et reproduction exacte",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Nouveau tirage et graine réellement renvoyée au client",
+      "status": "PASS",
+      "detail": "39423"
+    },
+    {
+      "test": "Bootstrap dans le navigateur et tableau courant",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Téléchargement HTML et ZIP avec bootstrap et provenance",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Effets périmés masqués et exclus du téléchargement HTML",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "CSV avec NA : import contrôlé et modèle MLR/FIML",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Restauration ZIP depuis l’interface et réestimation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Parcours import sans générateur ni ancien résultat réattribué",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Aucune exception JavaScript ni erreur de sortie Shiny visible",
+      "status": "PASS",
+      "detail": "404 favicon seulement : 0"
+    }
+  ],
+  "js_errors": [],
+  "console_errors": [],
+  "http_errors": []
+}

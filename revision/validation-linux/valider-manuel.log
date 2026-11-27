@@ -1,0 +1,11 @@
+Validation du manuel — profil full 
+PASS copie du moteur identique à celle de l'application 
+PASS 22 fichiers du livre présents et blocs R syntaxiquement valides 
+PASS aucune insertion d'ancienne capture d'interface 
+PASS 14 analyses de référence valides 
+PASS IC vectoriels du tableau des effets : chaque ligne conserve ses bornes 
+PASS comptage conjoint des moments, paramètres et degrés de liberté 
+PASS pentes b du tableau dans les unités originales, concordance avec la régression 
+PASS kit de transfert : deux échantillons distincts et six expériences présentes 
+R 4.5.0 ; lavaan 0.7.3 
+Validation des sources et références terminée. La compilation Quarto et la vérification visuelle restent distinctes.

@@ -11,7 +11,7 @@ vrai_tab <- function(cle) { x <- SC[[cle]]$vrai
 corx <- function(cle) { r <- SC[[cle]]$cor_exo; if (!length(r)) "aucune" else paste(sapply(r, function(z) sprintf("%s ↔ %s : r = %s", lib(cle, z[1]), lib(cle, z[2]), v(as.numeric(z[3])))), collapse = "; ") }
 ```
 
-Les données de chaque scénario sont simulées à partir d'un modèle standardisé (le « vrai » modèle), puis remises à l'échelle avec les moyennes et écarts-types indiqués ci-dessous. La taille d'échantillon (50 à 2 000) et la graine se règlent dans la barre latérale; le bouton **Générer de nouvelles données** tire un nouvel échantillon. Chaque scénario propose un modèle de départ et quatre missions. Les deux scénarios tirés d'études publiées sont présentés à l'annexe suivante (@sec-etudes).
+Les données de chaque scénario sont simulées à partir d'un modèle standardisé (le « vrai » modèle), puis remises à l'échelle avec les moyennes et écarts-types indiqués ci-dessous. La taille d'échantillon (50 à 2 000) et la graine se règlent dans la barre latérale; le bouton **Tirer un nouvel échantillon** tire un nouvel échantillon. Chaque scénario propose un modèle de départ et quatre missions. Les deux scénarios tirés d'études publiées sont présentés à l'annexe suivante (@sec-etudes).
 
 ::: {.callout-warning title="Les vrais modèles"}
 Les vrais modèles sont donnés dans des encadrés repliés. Ne les ouvrez qu'après avoir fait votre propre analyse : c'est la condition pour que l'exercice ait un sens.
@@ -81,6 +81,10 @@ Modèle de départ : `r fl("travail", SC$travail$depart)`. Corrélation entre ex
 vrai_tab("travail")
 ```
 :::
+
+```{=latex}
+\Needspace{35\baselineskip}
+```
 
 ## Sommeil et humeur : une cause cachée (mode avancé) {.unnumbered}
 

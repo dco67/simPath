@@ -30,13 +30,14 @@ eff <- data.frame(Cause = lib("keith", vK[1:4]), Direct = BK["Reussite", vK[1:4]
                   Indirect = TK["Reussite", vK[1:4]] - BK["Reussite", vK[1:4]], Total = TK["Reussite", vK[1:4]])
 ```
 
-Deux scénarios de simPath ne sont pas simulés : ils reprennent des exemples classiques de manuels d'analyse des chemins. Les données y sont **reconstituées** à partir de la matrice publiée. L'application génère un échantillon dont la matrice de covariances est *exactement* celle du livre, avec le même N. Tous les résultats coïncident donc avec ceux des auteurs. L'enseignant qui suit l'un de ces manuels peut faire retrouver ses chiffres en quelques clics.
+Deux scénarios reprennent des matrices publiées dans des manuels d'analyse des chemins. L'application crée des **données synthétiques calibrées sur les moments publiés**, avec le même N. Ce ne sont pas les observations individuelles de l'étude. Sous ML normal et avec les mêmes conventions, les résultats qui dépendent de ces moments peuvent être reproduits. La concordance exacte doit cependant être vérifiée : arrondis des matrices, dénominateurs de covariance, tests z ou t et options du logiciel peuvent différer. Un bootstrap sur ces observations synthétiques ne reproduit pas le bootstrap des données originales.
 
 ::: {.callout-note title="Ce qui change pour une étude publiée"}
 - La taille d'échantillon et la graine ne se règlent plus : N est celui de l'étude.
 - Aucune vérité n'est connue. L'onglet **La vérité** compare votre modèle au **modèle de l'auteur**, estimé sur les données de l'étude, et **Répliquer l'étude** tire de nouveaux échantillons de ce modèle, comme s'il était juste.
 - Le modèle de départ est celui de l'auteur. Les missions portent sur ce qu'on peut en dire : flèches utiles ou superflues, médiateurs, modèles équivalents.
-- simPath met les variables à l'échelle avant l'estimation. Les **β**, les **z**, les valeurs **p** et le **χ²** sont ceux du livre; la colonne **b** est exprimée en écarts-types et diffère donc des coefficients non standardisés publiés.
+- La colonne **b** est dans les unités des données fournies au modèle. Lorsque les moyennes et écarts-types originaux ne sont pas disponibles et qu'une échelle pédagogique est utilisée, ces unités ne sont pas celles de l'étude. Les β et les statistiques fondées sur les moments sont comparables seulement sous les mêmes conventions.
+- Les distributions, valeurs atypiques et éventuels mécanismes de données manquantes de l'étude originale ne sont pas retrouvés par cette reconstruction.
 :::
 
 ## Sentiment syndical (Schumacker et Lomax) {#sec-etude-syndicat}
@@ -44,8 +45,6 @@ Deux scénarios de simPath ne sont pas simulés : ils reprennent des exemples cl
 `r SC$syndicat$histoire`
 
 Source : `r SC$syndicat$publie$source`. L'étude originale est celle de McDonald et Clelland (1984).
-
-![Le modèle de l'auteur dans simPath.](../images/app/ch_pub_syndicat.png){#fig-app-pub-synd width=100%}
 
 Le modèle de l'auteur s'ajuste très bien : `r ajust(U)`. Il est suridentifié (`r as.integer(fm(U, "df"))` ddl) : il exclut notamment toute flèche directe de l'âge vers le sentiment syndical et de l'ancienneté vers la déférence ou le soutien.
 
@@ -67,7 +66,7 @@ La corrélation entre âge et ancienneté peut enfin devenir une flèche Âge �
 
 `r SC$keith$histoire`
 
-Source : `r SC$keith$publie$source`. La matrice de corrélations, les moyennes et les écarts-types sont ceux de l'exemple (N = 1 000).
+Source : `r SC$keith$publie$source`. La matrice de corrélations est celle fournie pour cet exemple (N = 1 000). Les moyennes et écarts-types du scénario définissent les échelles des pseudo-observations; leur concordance avec les unités de l'étude originale n'est pas établie ici. On ne présente donc pas les b comme les pentes originales publiées.
 
 Le modèle de l'auteur est **saturé** (0 ddl) : il reproduit exactement les corrélations, et son intérêt n'est pas l'ajustement mais la décomposition des effets.
 

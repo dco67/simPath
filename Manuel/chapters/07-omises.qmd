@@ -34,15 +34,13 @@ Avec les quatre variables, l'erreur se voit. Le modèle de départ (Température
 
 ## Une étude qui n'aurait mesuré que deux variables {#sec-ch7-deux}
 
-Imaginons maintenant une étude qui n'aurait relevé que les ventes de glaces et les sauvetages. Le seul modèle possible relie directement les deux variables. Il est **saturé** (0 ddl) : il s'ajuste parfaitement, et le coefficient vaut β = `r v(beta(P2, "Glaces", "Sauvetages"))` (`r pe(pval(P2, "Glaces", "Sauvetages"))`). Tout semble démontrer un effet causal fort. Rien, dans les résultats, ne signale le problème : ni l'ajustement (parfait par construction), ni les résidus (nuls), ni les indices de modification (aucune flèche à ajouter).
+Imaginons maintenant une étude qui n'aurait relevé que les ventes de glaces et les sauvetages. Un modèle possible relie directement les deux variables; une covariance libre ou la flèche inverse reproduirait aussi leur association. Il est **saturé** (0 ddl) : il s'ajuste parfaitement, et le coefficient vaut β = `r v(beta(P2, "Glaces", "Sauvetages"))` (`r pe(pval(P2, "Glaces", "Sauvetages"))`). Tout semble démontrer un effet causal fort. Rien, dans les résultats, ne signale le problème : ni l'ajustement (parfait par construction), ni les résidus (nuls), ni les indices de modification (aucune flèche à ajouter).
 
 ::: {.callout-note title="Dans l'application"}
 Dans la barre latérale, la liste **Variables mesurées dans l'étude** permet de **décocher** des variables. Une variable décochée devient une boîte grise pointillée marquée « (non mesurée) » : elle disparaît des données et de l'analyse, ainsi que ses flèches (qui reviennent si l'on recoche la variable). Il faut garder au moins deux variables mesurées.
 :::
 
-![Le scénario de la plage avec Température et Fréquentation des plages décochées : le modèle saturé Glaces → Sauvetages s'ajuste parfaitement.](../images/app/ch07_masque.png){#fig-app-ch07-masque width=100%}
-
-Le seul garde-fou est **théorique** : avant toute analyse, se demander quelles causes communes pourraient relier les variables, et les mesurer. C'est la raison d'être, en recherche non expérimentale, des listes de « variables de contrôle » — et la raison pour laquelle l'expérience randomisée, qui coupe toute cause commune entre le traitement et le résultat, reste la référence pour établir un effet causal [@pearl2009].
+Le seul garde-fou est **théorique** : avant toute analyse, se demander quelles causes communes pourraient relier les variables, et les mesurer. C'est la raison d'être, en recherche non expérimentale, des listes de « variables de contrôle » — et la raison pour laquelle l'affectation aléatoire du traitement rompt en moyenne son association avec les causes prétraitement. Cela ne dispense pas d'examiner pertes au suivi, non-observance, interférence et mesure [@pearl2009].
 
 ## Le médiateur omis : un indirect déguisé en direct {#sec-ch7-mediateur}
 
@@ -52,6 +50,7 @@ Le même phénomène apparaît dans le scénario Programme de prévention. Avec 
 
 ```{r}
 #| label: fig-omises
+#| fig-alt: "Trois paires de barres comparent les coefficients avec toutes les variables et après omission d'une variable; l'omission change la relation représentée."
 #| fig-cap: "Le coefficient d'une même flèche selon les variables mesurées. Barres claires : estimation avec toutes les variables mesurées (proche de la vraie valeur, nulle pour les deux premières flèches). Barres orange : la même flèche quand une variable est décochée."
 #| fig-height: 3
 d <- data.frame(
@@ -68,7 +67,25 @@ ggplot(d, aes(val, fl, fill = quoi)) + geom_col(position = position_dodge(.7), w
 
 ## Variables omises et ajustement {#sec-ch7-ajustement}
 
-Une variable omise ne passe pas toujours inaperçue. Lorsqu'il reste des ddl, l'omission peut laisser des traces dans les résidus. Dans le scénario Réussite scolaire, décocher **Effort** et garder les autres flèches du modèle de départ laisse Réussite sans aucune cause : le modèle s'effondre (`r chi(RS)`, CFI = `r v(fm(RS, "cfi"), 3)`). Mais ce cas est favorable : l'oubli d'une cause commune entre deux variables reliées par une flèche, lui, ne laisse aucune trace, car la flèche absorbe toute la corrélation. C'est la configuration la plus fréquente, et la plus dangereuse.
+Une variable omise ne passe pas toujours inaperçue. Lorsqu'il reste des ddl, l'omission peut laisser des traces dans les résidus. Dans le scénario Réussite scolaire, décocher **Effort** et garder les autres flèches du modèle de départ laisse Réussite sans aucune cause : le modèle s'effondre (`r chi(RS)`, CFI = `r v(fm(RS, "cfi"), 3)`). Mais ce cas est favorable : l'oubli d'une cause commune entre deux variables reliées par une flèche, lui, ne laisse aucune trace, car la flèche absorbe toute la corrélation. Une flèche peut donc absorber une association liée à une cause commune; l'ajustement ne garantit pas que l'ensemble d'ajustement causal est suffisant.
+
+### Expérience déclic 4 — Ajouter un contrôle peut créer un biais {#sec-declic-4}
+
+Dans une population fictive, X et Y sont indépendants; tous deux influencent Z. Le graphe X→Z←Y contient un **collider**. Il ne crée pas d'association marginale entre X et Y. Mais comparer les personnes à Z égal, ou sélectionner celles dont Z est élevé, peut rendre X et Y associés. Un candidat ayant moins de X doit alors souvent avoir plus de Y pour atteindre le même Z : ce n'est pas un effet de X sur Y.
+
+```{r}
+#| label: fig-collider
+#| fig-cap: "X et Y sont des causes indépendantes de Z dans cette expérience. Conditionner sur Z change l'association que l'on étudie."
+#| fig-alt: "Deux flèches, de X vers Z et de Y vers Z; aucun lien entre X et Y."
+#| fig-height: 3.2
+diagramme_simple(E(c("X","Y"),c("Z","Z")),c("X","Y","Z"))
+```
+
+Le script `experiences/04-collider.R` compare Y~X, Y~X+Z et la relation X–Y dans un sous-échantillon sélectionné sur Z. Il indique les paramètres générateurs et conserve les trois résultats. Dans le graphe de simPath, les exogènes sont librement corrélés par convention : il faut distinguer ce paramètre statistique de l'indépendance que nous avons imposée dans cette expérience de génération.
+
+**À décider avant l'analyse.** Pour estimer l'effet total de X sur Y dans cette expérience, faut-il ajuster Z ? Non : Z est un effet commun, pas une cause commune. Cela n'implique pas qu'aucun ajustement n'est jamais nécessaire; le rôle dépend du graphe et de l'effet visé. Le même vocabulaire « variable de contrôle » recouvre donc des opérations aux conséquences opposées [@pearl2009].
+
+**Critère de réussite.** Pour trois covariables proposées — cause commune, médiateur, collider — expliquer laquelle ajuster pour un effet total, laquelle modifie l'effet visé et laquelle peut ouvrir un chemin d'association. Justifier sans utiliser leurs p.
 
 ## Atelier guidé 7 — Les glaces causent-elles des noyades ? {#sec-atelier-7}
 
@@ -111,7 +128,7 @@ Décochez ensuite Température et Fréquentation des plages, et rétablissez la 
 ::: {.callout-tip title="Réponses" collapse="true"}
 1. Il est saturé : une flèche pour une corrélation, 0 ddl. Il reproduit n'importe quelle corrélation.
 2. Parce que, sans médiateur, la seule voie entre Heures et Attitude est la flèche directe : elle absorbe l'effet direct et l'effet indirect.
-3. Oui, si le modèle garde des ddl et que l'omission produit des corrélations que les flèches présentes ne peuvent pas reproduire. Elle n'en laisse aucune quand une flèche relie déjà les deux variables concernées.
+3. Oui, si le modèle garde des ddl et que l'omission produit des corrélations que les flèches présentes ne peuvent pas reproduire. Elle peut être absorbée par des paramètres libres et devenir invisible aux diagnostics; la présence d'une flèche ne fournit pas une règle universelle pour tous les systèmes.
 4. Décocher retire la variable de l'étude (comme si elle n'avait pas été mesurée). Lui retirer ses flèches la garde dans le modèle, avec l'hypothèse qu'elle n'est corrélée à rien, ce qui dégrade l'ajustement si c'est faux.
 :::
 

@@ -95,3 +95,9 @@ $Rscript = "C:\Program Files\R\R-4.6.0\bin\Rscript.exe"
 ~~~
 
 Le bilan `revision/VALIDATION.md` précise l'environnement réellement utilisé, les vérifications effectuées et celles qui restent à réaliser, notamment la recette Windows et l'essai pédagogique avec des étudiants.
+
+## Licence
+
+Code de l’application : GPL-3.0. Voir le fichier `LICENSE`.
+
+Manuel (dossier `Manuel/`) : [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr). Vous pouvez le copier, l’adapter et le distribuer à des fins non commerciales, en citant l’auteur et en partageant vos adaptations sous la même licence.

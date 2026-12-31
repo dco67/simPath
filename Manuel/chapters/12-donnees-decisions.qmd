@@ -6,7 +6,7 @@ Les scénarios pédagogiques simplifient volontairement le monde : le générate
 Un journal d'analyse qui relie chaque décision aux données et au protocole : codage, exclusions, traitement des manquants, estimateur, diagnostics et sensibilités. Utilisez `materiel_recherche/etudiant/journal-decisions.csv`.
 :::
 
-## Importer sans perdre le sens des variables
+## Importer sans perdre le sens des variables {#sec-importer}
 
 Dans simPath, choisissez **Mes données (CSV)**, réglez séparateur et symbole décimal, puis **Importer les données**. Le graphe doit être construit pour ces variables. Les onglets fondés sur un générateur connu, comme La vérité et les missions des scénarios, n'apportent pas de réponse sur vos données. Les données du projet accompagnent ce module; elles sont synthétiques, mais l'étudiant ne consulte pas le générateur pendant l'exercice.
 
@@ -16,6 +16,10 @@ Dans simPath, choisissez **Mes données (CSV)**, réglez séparateur et symbole 
 Une ligne représente une unité d'observation et une colonne une variable. Ne placez pas un identifiant numérique parmi les prédicteurs. Conservez un dictionnaire : définition, unités, sens de l'échelle, codes de valeurs manquantes, transformations et moment de mesure. Une corrélation négative peut être normale ou révéler un score inversé mal codé; le logiciel ne peut pas le décider à votre place.
 
 Vérifiez les dimensions, les types, les plages, les valeurs manquantes, les doublons et les distributions. Une variable codée 1–5 peut être une catégorie ordonnée, pas une mesure continue. Les modèles décrits ici traitent des variables observées continues; ni ML ni MLR ne transforment automatiquement un résultat binaire ou un comptage en variable continue appropriée.
+
+Regardez aussi les unités. Si la variance d'une variable est des milliers de fois plus grande que celle d'une autre, par exemple un revenu en dollars à côté d'une échelle de 1 à 5, l'estimation peut échouer : lavaan ne parvient plus à calculer les erreurs-types. simPath le signale dès l'import et propose de diviser les plus grandes variables par une puissance de 10 (@fig-app-ch12-echelles). Le bouton **Changer ces unités** conserve le modèle, le réestime et inscrit le changement dans le journal des décisions. Les β, le χ² et les R² ne changent pas; seuls les b et les moyennes changent d'unité : un b par millier de dollars vaut 1 000 fois le b par dollar. Mentionnez ce changement d'unité dans le rapport.
+
+![L’avertissement affiché sous **Importer les données** quand les variances diffèrent trop : la variance du revenu vaut environ 260 millions de fois celle de la motivation. simPath propose d’exprimer le revenu en milliers de dollars.](images/app/ch12_echelles.png){#fig-app-ch12-echelles width="45%" fig-alt="Capture d’écran de simPath : l’encadré jaune Échelles très différentes, qui propose de diviser le revenu par 1 000 (en milliers), avec le bouton Changer ces unités"}
 
 ## Décrire avant d'estimer
 

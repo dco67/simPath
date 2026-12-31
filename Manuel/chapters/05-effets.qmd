@@ -65,10 +65,10 @@ tab(data.frame(Cause = lib("formation", e$cause), Effet = lib("formation", e$eff
 ```
 
 ::: {.callout-note title="Dans l'application"}
-L'onglet **Effets indirects** calcule ce tableau pour le modèle affiché dans **Construire et évaluer**. Choisissez le nombre de **rééchantillonnages bootstrap**, cliquez **Calculer les effets**, puis **cliquez une ligne** : le diagramme surligne l'effet direct (vert foncé) et les chemins indirects (vert). La carte **Lecture** qualifie chaque effet indirect.
+L'onglet **Effets indirects** affiche les effets direct, indirect et total dès que le modèle de **Construire et évaluer** est estimé. Les paires reliées par au moins un chemin indirect viennent en tête, de l'effet indirect le plus fort au plus faible; un tiret signale une paire sans chemin indirect. Pour obtenir les intervalles de confiance du tableau ci-dessus, choisissez le nombre de **rééchantillonnages bootstrap** et cliquez **Calculer les intervalles (bootstrap)**. **Cliquez une ligne** : le diagramme surligne l'effet direct (vert foncé) et les chemins indirects (vert). La carte **Lecture** qualifie chaque effet indirect.
 :::
 
-![L’onglet **Effets indirects** pour la chaîne du scénario Programme de prévention, après **Calculer les effets** et un clic sur la ligne Heures de formation → Comportement : le diagramme surligne le seul chemin indirect, et la carte **Lecture** qualifie chaque effet.](images/app/ch5_effets.png){#fig-app-ch5-effets fig-alt="Capture d’écran de simPath : L’onglet Effets indirects pour la chaîne du scénario Programme de prévention, après Calculer les effets et un clic sur la ligne Heures de formation → Comportement : le diagramme surligne le seul chemin indirect, et la carte Lecture qualifie chaque effet"}
+![L’onglet **Effets indirects** pour la chaîne du scénario Programme de prévention, après **Calculer les intervalles (bootstrap)** et un clic sur la ligne Heures de formation → Comportement : le diagramme surligne le seul chemin indirect, et la carte **Lecture** qualifie chaque effet.](images/app/ch5_effets.png){#fig-app-ch5-effets fig-alt="Capture d’écran de simPath : L’onglet Effets indirects pour la chaîne du scénario Programme de prévention, après Calculer les intervalles (bootstrap) et un clic sur la ligne Heures de formation → Comportement : le diagramme surligne le seul chemin indirect, et la carte Lecture qualifie chaque effet"}
 
 
 ::: {.callout-important title="Le calcul appartient à un état précis"}
@@ -118,7 +118,7 @@ Le responsable du programme veut savoir si les heures de formation changent les 
 
 Choisissez le scénario **Programme de prévention**. Le modèle de départ est la chaîne Heures → Connaissances → Attitude → Comportement. Notez son ajustement (`r chi(FD)`) et l'indice de modification de Heures → Attitude. Ajoutez cette flèche (clic sur Heures de formation, puis sur Attitude) : `r ajust(FO)`.
 
-Ouvrez l'onglet **Effets indirects**, gardez 1 000 rééchantillonnages et cliquez **Calculer les effets**. Cliquez la ligne **Heures de formation → Attitude**.
+Ouvrez l'onglet **Effets indirects**, gardez 1 000 rééchantillonnages et cliquez **Calculer les intervalles (bootstrap)**. Cliquez la ligne **Heures de formation → Attitude**.
 
 ### Lire pour décider
 

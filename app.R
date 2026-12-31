@@ -10,6 +10,12 @@ source("global.R", local = FALSE, encoding = "UTF-8")
 source("recherche.R", local = FALSE, encoding = "UTF-8")
 options(shiny.maxRequestSize = 100 * 1024^2)
 
+# Gras et italique sans espace parasite autour : les textes portent déjà leurs
+# espaces (« un », strong("modèle"), " . ») ; sans .noWS, Shiny en ajoutait
+# une de part et d'autre (« ( path analysis ) », « un modèle . Ce »).
+strong <- function(...) htmltools::tags$strong(..., .noWS = "outside")
+em <- function(...) htmltools::tags$em(..., .noWS = "outside")
+
 # Helpers purs : signatures de provenance et gestion des mémoires.
 signature_workflow <- function(x) digest::digest(x, algo = "sha256", serialize = TRUE)
 canonique_liens <- function(x, cols) {
@@ -62,6 +68,7 @@ LARG <- 180; HAUT <- 64
 bord <- function(x1, y1, x2, y2, w = LARG, h = HAUT) {
   # point où le segment centre→centre quitte la boîte centrée en (x1, y1)
   dx <- x2 - x1; dy <- y2 - y1
+  if (dx == 0 && dy == 0) return(c(x1 + w / 2 + 4, y1))
   t <- min(if (dx != 0) (w / 2 + 4) / abs(dx) else Inf, if (dy != 0) (h / 2 + 4) / abs(dy) else Inf)
   c(x1 + t * dx, y1 + t * dy)
 }
@@ -81,7 +88,7 @@ lignes_libelle <- function(txt, max = 17) {
 # ── Termes d'erreur : position automatique de chaque cercle ─────────────
 # On essaie huit emplacements autour de la boîte et on garde celui qui est le
 # plus loin des autres boîtes et des flèches (et qui reste dans le cadre).
-R_ERR <- 22
+R_ERR <- 24
 dist_seg <- function(px, py, x1, y1, x2, y2) {
   dx <- x2 - x1; dy <- y2 - y1; l2 <- dx^2 + dy^2
   t <- if (l2 == 0) 0 else max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / l2))
@@ -137,11 +144,11 @@ svg_diagramme <- function(vars, edges, coefs = NULL, r2 = NULL, exo_cor = TRUE,
       p1 <- c(a[1] - LARG / 2, a[2]); p2 <- c(b[1] - LARG / 2, b[2])
       ka <- paste(sort(c(exo[i], exo[j])), collapse = "~")
       cl <- if (is.null(hl)) "" else if (ka %in% hl$arcs) " hl-nc" else " dim"
-      el <- c(el, sprintf('<path d="M%.0f,%.0f Q%.0f,%.0f %.0f,%.0f" class="pcor%s" marker-start="url(#%s2)" marker-end="url(#%s)"/>',
-                          p1[1], p1[2], cx, cy, p2[1], p2[2], cl, uid, uid))
+      el <- c(el, sprintf('<path d="M%.0f,%.0f Q%.0f,%.0f %.0f,%.0f" class="pcor%s" data-de="%s" data-vers="%s" marker-start="url(#%s2)" marker-end="url(#%s)"/>',
+                          p1[1], p1[2], cx, cy, p2[1], p2[2], cl, exo[i], exo[j], uid, uid))
       if (!is.null(rexo) && all(c(exo[i], exo[j]) %in% rownames(rexo)))
-        el <- c(el, sprintf('<text x="%.0f" y="%.0f" class="pcoef pcorlab%s">r = %s</text>', (p1[1] + 2 * cx + p2[1]) / 4 - 6,
-                            (p1[2] + 2 * cy + p2[2]) / 4, sub("hl-nc", "", cl), fr(rexo[exo[i], exo[j]])))
+        el <- c(el, sprintf('<text x="%.0f" y="%.0f" class="pcoef pcorlab%s" data-de="%s" data-vers="%s">r = %s</text>', (p1[1] + 2 * cx + p2[1]) / 4 - 6,
+                            (p1[2] + 2 * cy + p2[2]) / 4, sub("hl-nc", "", cl), exo[i], exo[j], fr(rexo[exo[i], exo[j]])))
     }
   }
   # Flèches
@@ -155,8 +162,8 @@ svg_diagramme <- function(vars, edges, coefs = NULL, r2 = NULL, exo_cor = TRUE,
         bv <- coefs$val[k]; sig <- isTRUE(coefs$p[k] < .05)
         larg <- 1.5 + 5 * min(abs(bv), 1)
         classe <- paste(classe, if (bv < 0) "neg" else "pos", if (!sig) "ns" else "")
-        lab <- sprintf('<text x="%.0f" y="%.0f" class="pcoef">%s%s</text>',
-                       (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2 - 8, fr(bv), if (sig) "" else " (ns)")
+        lab <- sprintf('<text x="%.0f" y="%.0f" class="pcoef" data-de="%s" data-vers="%s">%s%s</text>',
+                       (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2 - 8, edges$de[i], edges$vers[i], fr(bv, if (is.null(coefs$d)) 2 else coefs$d[k]), if (sig) "" else " (ns)")
       }
     }
     if (!is.null(vrai)) classe <- paste(classe, vrai[i])
@@ -165,8 +172,8 @@ svg_diagramme <- function(vars, edges, coefs = NULL, r2 = NULL, exo_cor = TRUE,
       classe <- paste(classe, if (ke %in% hl$dir) "hl-dir" else if (ke %in% hl$ind) "hl-ind" else if (ke %in% hl$nc) "hl-nc" else "dim")
       if (!ke %in% c(hl$dir, hl$ind, hl$nc)) lab <- sub('class="pcoef"', 'class="pcoef dim"', lab, fixed = TRUE)
     }
-    el <- c(el, sprintf('<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f" class="%s" style="stroke-width:%.1f" marker-end="url(#%s)"/>',
-                        p1[1], p1[2], p2[1], p2[2], classe, larg, uid))
+    el <- c(el, sprintf('<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f" class="%s" data-de="%s" data-vers="%s" style="stroke-width:%.1f" marker-end="url(#%s)"/>',
+                        p1[1], p1[2], p2[1], p2[2], classe, edges$de[i], edges$vers[i], larg, uid))
     if (interactif)
       el <- c(el, sprintf('<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f" class="parrow-hit" data-de="%s" data-vers="%s"><title>Cliquer pour retirer la flèche %s → %s</title></line>',
                           p1[1], p1[2], p2[1], p2[2], edges$de[i], edges$vers[i], edges$de[i], edges$vers[i]))
@@ -189,13 +196,13 @@ svg_diagramme <- function(vars, edges, coefs = NULL, r2 = NULL, exo_cor = TRUE,
       cl <- paste0(if (!is.null(cov_vrai)) paste0(" ", cov_vrai[k]) else "",
                    if (!is.null(hl)) (if (ka %in% hl$arcs) " hl-nc" else " dim") else "")
       d <- sprintf("M%.0f,%.0f Q%.0f,%.0f %.0f,%.0f", p1[1], p1[2], cpt[1], cpt[2], p2[1], p2[2])
-      el <- c(el, sprintf('<path d="%s" class="pcov%s" marker-start="url(#%s2)" marker-end="url(#%s2)"/>', d, cl, uid, uid))
+      el <- c(el, sprintf('<path d="%s" class="pcov%s" data-a="%s" data-b="%s" marker-start="url(#%s2)" marker-end="url(#%s2)"/>', d, cl, covs$a[k], covs$b[k], uid, uid))
       if (clic_err) el <- c(el, sprintf('<path d="%s" class="pcov-hit" data-a="%s" data-b="%s"><title>Cliquer pour retirer cette corrélation d\'erreurs</title></path>',
                                         d, covs$a[k], covs$b[k]))
       if (!is.null(covs$r) && !is.na(covs$r[k])) {
         lp <- (p1 + 2 * cpt + p2) / 4
-        el <- c(el, sprintf('<text x="%.0f" y="%.0f" class="pcoef pcovlab%s">r = %s%s</text>', lp[1], lp[2],
-                            if (!is.null(hl) && !ka %in% hl$arcs) " dim" else "", fr(covs$r[k]),
+        el <- c(el, sprintf('<text x="%.0f" y="%.0f" class="pcoef pcovlab%s" data-a="%s" data-b="%s">r = %s%s</text>', lp[1], lp[2],
+                            if (!is.null(hl) && !ka %in% hl$arcs) " dim" else "", covs$a[k], covs$b[k], fr(covs$r[k]),
                             if (!is.null(covs$p) && !is.na(covs$p[k]) && covs$p[k] >= .05) " (ns)" else ""))
       }
     }
@@ -204,7 +211,7 @@ svg_diagramme <- function(vars, edges, coefs = NULL, r2 = NULL, exo_cor = TRUE,
       p2 <- bord(b[1], b[2], cc[1], cc[2]); u <- (p2 - cc) / sqrt(sum((p2 - cc)^2)); p1 <- cc + u * R_ERR
       val <- if (!is.null(erreurs) && v %in% names(erreurs) && !is.na(erreurs[[v]])) fr(erreurs[[v]]) else "e"
       cl <- if (!is.null(hl)) " dim" else ""
-      el <- c(el, sprintf('<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f" class="perr-fl%s" marker-end="url(#%s)"/>', p1[1], p1[2], p2[1], p2[2], cl, uid),
+      el <- c(el, sprintf('<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f" class="perr-fl%s" data-var="%s" marker-end="url(#%s)"/>', p1[1], p1[2], p2[1], p2[2], cl, v, uid),
               sprintf('<g class="perr%s%s" data-var="%s"><circle cx="%.0f" cy="%.0f" r="%d"/><text x="%.0f" y="%.0f" class="perr-txt">%s</text><title>Terme d\'erreur de %s%s</title></g>',
                       if (clic_err) " clic-err" else "", cl, v, cc[1], cc[2], R_ERR, cc[1], cc[2] + 5, val,
                       vars$libelle[vars$nom == v], if (val != "e") " : variance non expliquée (1 − R²)" else ""))
@@ -222,33 +229,55 @@ svg_diagramme <- function(vars, edges, coefs = NULL, r2 = NULL, exo_cor = TRUE,
                    if (length(lg) == 1) y0 <- y - 4 else y0 <- y - 14 }
     cls <- paste0(if (interactif && !fantome) " clic" else "", if (fantome) " ghost" else "",
                   if (!is.null(hl) && v %in% hl$noeuds) " hl-node" else "")
-    el <- c(el, sprintf('<g class="pnode%s" data-var="%s"><rect x="%.0f" y="%.0f" width="%d" height="%d" rx="8"/><text x="%.0f" y="%.0f" class="plab">%s</text>%s</g>',
-                        cls, v, x - LARG / 2, y - HAUT / 2, LARG, HAUT, x, y0, txt, r2t))
+    el <- c(el, sprintf('<g class="pnode%s" data-var="%s" data-x="%.0f" data-y="%.0f"><rect x="%.0f" y="%.0f" width="%d" height="%d" rx="8"/><text x="%.0f" y="%.0f" class="plab">%s</text>%s%s</g>',
+                        cls, v, x, y, x - LARG / 2, y - HAUT / 2, LARG, HAUT, x, y0, txt, r2t,
+                        if (interactif && !fantome) '<title>Cliquez pour créer une flèche; maintenez et glissez pour déplacer cette variable.</title>' else ''))
   }
   HTML(sprintf(
-    '<svg viewBox="-60 0 1060 %d" class="pdiag" xmlns="http://www.w3.org/2000/svg">
+    '<svg viewBox="-60 0 1060 %d" class="pdiag%s" xmlns="http://www.w3.org/2000/svg">
      <defs><marker id="%s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#34495e"/></marker>
      <marker id="%s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a949c"/></marker></defs>
-     %s</svg>', hauteur, uid, uid, paste(el, collapse = "\n")))
+     %s</svg>', hauteur, if (interactif) " pdiag-editable" else "", uid, uid, paste(el, collapse = "\n")))
 }
 
 CSS <- "
+/* Barre de navigation et panneau latéral collants : le panneau défile dans son
+   propre cadre, la page (diagramme et résultats) reste là où on la regarde. */
+.navbar {position:sticky; top:0; z-index:1030;}
+@media (min-width: 768px) {
+  .bslib-sidebar-layout {overflow:visible !important;}
+  .bslib-sidebar-layout > .sidebar {position:sticky; top:calc(var(--nav-h, 76px) + .5rem); align-self:start;
+    max-height:calc(100vh - var(--nav-h, 76px) - 1rem); overflow-y:auto; overscroll-behavior:contain;}
+  .bslib-sidebar-layout > .sidebar > .sidebar-content {overflow:visible;}
+}
 .pdiag {width:100%; height:auto; background:#fbfcfd; border:1px solid #e3e8ee; border-radius:8px;}
 .pnode rect {fill:#eaf2fb; stroke:#2c7fb8; stroke-width:2;}
 .pnode.clic {cursor:pointer;}
+/* Un appui court garde le clic; un déplacement maintenu repositionne la boîte. */
+.pdiag-editable .pnode.clic {touch-action:none; user-select:none; -webkit-user-select:none;}
+.pdiag-editable .pnode.clic.en-deplacement rect {fill:#fff0d4; stroke:#d95f02; stroke-width:3;}
 .pnode.clic:hover rect {fill:#d6e8f7;}
 .pnode.sel rect {fill:#fde9d9; stroke:#d95f02; stroke-width:4;}
 .plab {font-size:19px; font-weight:600; text-anchor:middle; fill:#173d61; pointer-events:none;}
-.pr2 {font-size:15px; text-anchor:middle; fill:#1b9e77; pointer-events:none;}
+.pr2 {font-size:17px; text-anchor:middle; fill:#1b9e77; pointer-events:none;}
 .parrow {stroke:#34495e;}
 .parrow.pos {stroke:#2c7fb8;} .parrow.neg {stroke:#c0392b;}
 .parrow.ns {stroke-dasharray:7 5; opacity:.65;}
 .parrow.juste {stroke:#1b9e77;} .parrow.superflue {stroke:#d95f02; stroke-dasharray:7 5;}
 .parrow.manquante {stroke:#c0392b; stroke-dasharray:3 4;}
-.parrow-hit {stroke:transparent; stroke-width:18; cursor:pointer;}
+.parrow.distincte {stroke:#7b3fa0 !important; stroke-width:5px !important; stroke-dasharray:none !important;}
+.leg-distincte {color:#7b3fa0; font-weight:700;}
+.cmp-diag {width:100%; max-width:820px; margin:0 auto;}
+#coefs, #rep_param, #rep_ind {overflow-x:auto;}
+#rep_param td:not(:first-child), #rep_param th:not(:first-child), #rep_ind td:not(:first-child), #rep_ind th:not(:first-child) {text-align:right;}
+/* Suppression accessible sur le trait ET sur le coefficient, y compris après déplacement. */
+.parrow-hit {stroke:transparent; stroke-width:24; pointer-events:stroke; cursor:pointer;}
 .parrow-hit:hover {stroke:rgba(192,57,43,.18);}
+.pdiag-editable line.parrow[data-de][data-vers] {cursor:pointer; pointer-events:stroke;}
+.pdiag-editable text.pcoef[data-de][data-vers] {cursor:pointer; pointer-events:all;}
+.pdiag-editable text.pcoef[data-de][data-vers]:hover {fill:#c0392b;}
 .perr circle {fill:#ffffff; stroke:#6b7a88; stroke-width:1.8;}
-.perr-txt {font-size:14px; text-anchor:middle; fill:#45596b; pointer-events:none;}
+.perr-txt {font-size:16px; text-anchor:middle; fill:#45596b; pointer-events:none;}
 .perr-fl {stroke:#6b7a88; stroke-width:2;}
 .perr.clic-err {cursor:pointer;} .perr.clic-err circle {stroke:#7b3fa0; stroke-width:2.4;}
 .perr.clic-err:hover circle {fill:#f3eaf8;} .perr.sel circle {fill:#e8d5f2; stroke:#7b3fa0; stroke-width:4;}
@@ -257,7 +286,7 @@ CSS <- "
 .pcov.dim {opacity:.15;} .pcov.hl-nc {stroke:#e08214; stroke-width:3.5;}
 .pcov.juste {stroke:#1b9e77;} .pcov.superflue {stroke:#d95f02; stroke-dasharray:7 5;} .pcov.manquante {stroke:#c0392b; stroke-dasharray:3 4;}
 .pcov-hit {fill:none; stroke:transparent; stroke-width:16; cursor:pointer;} .pcov-hit:hover {stroke:rgba(192,57,43,.18);}
-.pcovlab {font-size:15px; fill:#7b3fa0;}
+.pcovlab {font-size:17px; fill:#7b3fa0;}
 .pcor {fill:none; stroke:#8a949c; stroke-width:1.6; stroke-dasharray:5 4;}
 .pcoef {font-size:17px; font-weight:700; text-anchor:middle; fill:#173d61; paint-order:stroke; stroke:#fbfcfd; stroke-width:5px;}
 .aide-clic {font-size:1rem; color:#45596b;}
@@ -275,7 +304,7 @@ table.table-sm td, table.table-sm th {padding:.35rem .6rem;}
 .parrow.hl-ind {stroke:#1b9e77 !important; stroke-dasharray:none !important; opacity:1;}
 .parrow.hl-nc {stroke:#e08214 !important; stroke-dasharray:none !important; opacity:1;}
 .pcor.hl-nc {stroke:#e08214; stroke-width:3.5; stroke-dasharray:none;}
-.pcorlab {font-size:15px; fill:#6b747c;}
+.pcorlab {font-size:17px; fill:#6b747c;}
 .leg-hl span {font-weight:600; margin-right:1rem;}
 .mission {display:flex; gap:.7rem; align-items:flex-start; padding:.55rem 0; border-bottom:1px solid #eef1f4;}
 .mission .puce {flex:0 0 2rem; height:2rem; border-radius:50%; background:#e7ebef; color:#45596b; font-weight:700;
@@ -298,15 +327,238 @@ table.table-sm td, table.table-sm th {padding:.35rem .6rem;}
 "
 
 JS <- "
+function spHauteurNav() {
+  var n = document.querySelector('.navbar');
+  if (n) document.documentElement.style.setProperty('--nav-h', n.getBoundingClientRect().height + 'px');
+}
+$(window).on('load resize', spHauteurNav); $(document).on('shiny:connected', spHauteurNav);
 $(document).on('click', '.pnode.clic', function() {
   var v = $(this).attr('data-var');
+  // La fin d'un déplacement génère aussi un clic : ne pas créer de flèche.
+  if (window.spIgnorerClic && window.spIgnorerClic.variable === v &&
+      Date.now() < window.spIgnorerClic.jusqua) {
+    window.spIgnorerClic = null;
+    return;
+  }
   if (!window.pSel) { window.pSel = v; $(this).addClass('sel'); }
   else if (window.pSel === v) { window.pSel = null; $('.pnode').removeClass('sel'); }
   else { Shiny.setInputValue('fleche_clic', {de: window.pSel, vers: v, n: Math.random()}, {priority: 'event'});
          window.pSel = null; $('.pnode').removeClass('sel'); }
 });
+
+// === Déplacement des boîtes sur le diagramme principal ===
+// Coordonnées réelles du SVG : indépendantes du zoom et de la largeur de la page.
+var spGlissement = null;
+function spPointSVG(svg, ev) {
+  var matrix = svg.getScreenCTM();
+  if (!matrix) return null;
+  var pt = svg.createSVGPoint();
+  pt.x = ev.clientX; pt.y = ev.clientY;
+  return pt.matrixTransform(matrix.inverse());
+}
+function spLimiter(x, min, max) { return Math.max(min, Math.min(max, x)); }
+function spCentreBord(a, b) {
+  var dx = b.x - a.x, dy = b.y - a.y;
+  if (dx === 0 && dy === 0) return {x:a.x+94,y:a.y};
+  var t = Math.min(dx !== 0 ? 94 / Math.abs(dx) : Infinity,
+                   dy !== 0 ? 36 / Math.abs(dy) : Infinity);
+  return {x:a.x + t*dx, y:a.y + t*dy};
+}
+function spPositionsNoeuds(svg, modif) {
+  var p = {};
+  svg.querySelectorAll('.pnode[data-var]').forEach(function(el) {
+    p[el.dataset.var] = {x:Number(el.dataset.x), y:Number(el.dataset.y)};
+  });
+  if (modif) p[modif.variable] = {x:modif.x, y:modif.y};
+  return p;
+}
+function spPositionErreur(svg, v, modif) {
+  var nodes = svg.querySelectorAll('g.perr[data-var]');
+  for (var k=0; k<nodes.length; k++) {
+    if (nodes[k].dataset.var !== v) continue;
+    var c = nodes[k].querySelector('circle');
+    if (!c) return null;
+    var x = Number(c.getAttribute('cx')), y = Number(c.getAttribute('cy'));
+    if (modif && modif.variable === v) {
+      x += modif.x - modif.ancienX;
+      y += modif.y - modif.ancienY;
+    }
+    return {x:x, y:y};
+  }
+  return null;
+}
+function spRafraichirFleches(svg, modif) {
+  var pos = spPositionsNoeuds(svg, modif);
+  svg.querySelectorAll('line.parrow[data-de], line.parrow-hit[data-de]').forEach(function(el) {
+    var a = pos[el.dataset.de], b = pos[el.dataset.vers];
+    if (!a || !b) return;
+    var p1 = spCentreBord(a,b), p2 = spCentreBord(b,a);
+    el.setAttribute('x1',p1.x); el.setAttribute('y1',p1.y);
+    el.setAttribute('x2',p2.x); el.setAttribute('y2',p2.y);
+  });
+  svg.querySelectorAll('text.pcoef[data-de]:not(.pcorlab)').forEach(function(el) {
+    var a=pos[el.dataset.de], b=pos[el.dataset.vers];
+    if (!a || !b) return;
+    var p1=spCentreBord(a,b), p2=spCentreBord(b,a);
+    el.setAttribute('x',(p1.x+p2.x)/2); el.setAttribute('y',(p1.y+p2.y)/2-8);
+  });
+  svg.querySelectorAll('path.pcor[data-de], text.pcorlab[data-de]').forEach(function(el) {
+    var a=pos[el.dataset.de], b=pos[el.dataset.vers];
+    if (!a || !b) return;
+    var cx=Math.min(a.x,b.x)-160, cy=(a.y+b.y)/2;
+    var p1={x:a.x-90,y:a.y}, p2={x:b.x-90,y:b.y};
+    if (el.classList.contains('pcorlab')) {
+      el.setAttribute('x',(p1.x+2*cx+p2.x)/4-6);
+      el.setAttribute('y',(p1.y+2*cy+p2.y)/4);
+    } else {
+      el.setAttribute('d','M'+p1.x+','+p1.y+' Q'+cx+','+cy+' '+p2.x+','+p2.y);
+    }
+  });
+  // La boîte et son cercle d'erreur se déplacent ensemble pendant le geste.
+  // Au lâcher, R recalcule les positions optimales des erreurs et des arcs.
+  if (modif) {
+    var dx=modif.x-modif.ancienX, dy=modif.y-modif.ancienY;
+    svg.querySelectorAll('g.perr[data-var], line.perr-fl[data-var]').forEach(function(el) {
+      if (el.dataset.var===modif.variable)
+        el.setAttribute('transform','translate('+dx+' '+dy+')');
+    });
+  }
+  svg.querySelectorAll('path.pcov[data-a], path.pcov-hit[data-a], text.pcovlab[data-a]').forEach(function(el) {
+    var a=spPositionErreur(svg,el.dataset.a,modif);
+    var b=spPositionErreur(svg,el.dataset.b,modif);
+    if (!a || !b) return;
+    var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    var dx=b.x-a.x, dy=b.y-a.y, len=Math.max(Math.hypot(dx,dy),1);
+    var nx=-dy/len, ny=dx/len, centre={x:500,y:svg.viewBox.baseVal.height/2};
+    if (nx*(mx-centre.x)+ny*(my-centre.y)<0) {nx=-nx;ny=-ny;}
+    var dist=Math.max(45,0.3*len), cx=mx+nx*dist, cy=my+ny*dist;
+    var d1=Math.max(Math.hypot(cx-a.x,cy-a.y),1), d2=Math.max(Math.hypot(cx-b.x,cy-b.y),1);
+    var p1={x:a.x+(cx-a.x)/d1*26,y:a.y+(cy-a.y)/d1*26};
+    var p2={x:b.x+(cx-b.x)/d2*26,y:b.y+(cy-b.y)/d2*26};
+    if (el.classList.contains('pcovlab')) {
+      el.setAttribute('x',(p1.x+2*cx+p2.x)/4);
+      el.setAttribute('y',(p1.y+2*cy+p2.y)/4);
+    } else {
+      el.setAttribute('d','M'+p1.x+','+p1.y+' Q'+cx+','+cy+' '+p2.x+','+p2.y);
+    }
+  });
+}
+$(document).on('pointerdown', 'svg.pdiag-editable .pnode.clic', function(ev) {
+  if (ev.button !== 0 || spGlissement) return;
+  var svg = this.closest('svg.pdiag-editable'), pt = spPointSVG(svg,ev);
+  if (!pt) return;
+  spGlissement = {node:this, svg:svg, pointerId:ev.pointerId,
+    variable:this.dataset.var, ancienX:Number(this.dataset.x), ancienY:Number(this.dataset.y),
+    debutX:pt.x, debutY:pt.y, clientX:ev.clientX, clientY:ev.clientY,
+    x:Number(this.dataset.x), y:Number(this.dataset.y), bouge:false};
+  try { this.setPointerCapture(ev.pointerId); } catch(err) {}
+});
+document.addEventListener('pointermove', function(ev) {
+  var g=spGlissement;
+  if (!g || ev.pointerId !== g.pointerId) return;
+  if (!document.contains(g.node)) {spGlissement=null;return;}
+  if (!g.bouge && Math.hypot(ev.clientX-g.clientX,ev.clientY-g.clientY)<7) return;
+  var pt=spPointSVG(g.svg,ev);
+  if (!pt) return;
+  if (!g.bouge) {
+    g.bouge=true;
+    window.pSel=null;
+    g.svg.querySelectorAll('.pnode.sel').forEach(function(n){n.classList.remove('sel');});
+    g.node.classList.add('en-deplacement');
+  }
+  ev.preventDefault();
+  var h=g.svg.viewBox.baseVal.height;
+  g.x=spLimiter(Math.round(g.ancienX+pt.x-g.debutX),38,902);
+  g.y=spLimiter(Math.round(g.ancienY+pt.y-g.debutY),40,h-90);
+  g.node.setAttribute('transform','translate('+(g.x-g.ancienX)+' '+(g.y-g.ancienY)+')');
+  spRafraichirFleches(g.svg,g);
+}, {passive:false});
+function spTerminerGlissement(ev, annuler) {
+  var g=spGlissement;
+  if (!g || ev.pointerId !== g.pointerId) return;
+  spGlissement=null;
+  try {g.node.releasePointerCapture(g.pointerId);} catch(err) {}
+  if (!g.bouge) return; // Laisser les clics courts créer les flèches.
+  g.node.classList.remove('en-deplacement');
+  window.spIgnorerClic={variable:g.variable,jusqua:Date.now()+180};
+  if (annuler) {
+    g.node.removeAttribute('transform');
+    g.svg.querySelectorAll('g.perr[data-var], line.perr-fl[data-var]').forEach(function(el) {
+      if (el.dataset.var===g.variable) el.removeAttribute('transform');
+    });
+    spRafraichirFleches(g.svg,null);
+    return;
+  }
+  if (g.x===g.ancienX && g.y===g.ancienY) return;
+  Shiny.setInputValue('deplacer_variable',{variable:g.variable,x:g.x,y:g.y,n:Math.random()},
+                      {priority:'event'});
+}
+// Détecter aussi les clics sur les flèches par leurs coordonnées SVG.
+// Dans certains navigateurs, un trait transparent ou un coefficient de SVG
+// ne produit pas de clic sur son élément exact : pointerup reste fiable.
+function spDistanceSegment(px,py,x1,y1,x2,y2) {
+  var dx=x2-x1, dy=y2-y1, d2=dx*dx+dy*dy;
+  var t=d2===0 ? 0 : spLimiter(((px-x1)*dx+(py-y1)*dy)/d2,0,1);
+  return Math.hypot(px-x1-t*dx,py-y1-t*dy);
+}
+function spTrouverFleche(svg, ev) {
+  var pt=spPointSVG(svg,ev);
+  if (!pt) return null;
+  var cible=ev.target;
+  if (cible && cible.closest && cible.closest('.pnode, .perr, .perr-fl, .pcov, .pcov-hit, .pcovlab, .pcor, .pcorlab'))
+    return null;
+  // Si le navigateur reconnaît le trait ou son coefficient, utiliser
+  // directement ses deux identifiants : aucun risque de prendre l'arc voisin.
+  var exact=cible && cible.closest ? cible.closest('line.parrow-hit[data-de][data-vers], line.parrow[data-de][data-vers], text.pcoef[data-de][data-vers]:not(.pcorlab)') : null;
+  if (exact && svg.contains(exact))
+    return {de:exact.dataset.de,vers:exact.dataset.vers};
+  // Certains moteurs SVG rapportent le conteneur même lorsque le clic se
+  // trouve exactement sur le coefficient. Tester donc aussi les boîtes de texte.
+  var labels=svg.querySelectorAll('text.pcoef[data-de][data-vers]:not(.pcorlab)');
+  for (var i=0;i<labels.length;i++) {
+    var bb;
+    try { bb=labels[i].getBBox(); } catch(err) { continue; }
+    if (pt.x>=bb.x-5 && pt.x<=bb.x+bb.width+5 && pt.y>=bb.y-5 && pt.y<=bb.y+bb.height+5)
+      return {de:labels[i].dataset.de,vers:labels[i].dataset.vers};
+  }
+  // Enfin, tester géométriquement la distance aux segments dirigés. Un seuil
+  // de 14 unités SVG tolère le redimensionnement du diagramme.
+  var lines=svg.querySelectorAll('line.parrow-hit[data-de][data-vers]');
+  var meilleur=null, distance=14;
+  for (var j=0;j<lines.length;j++) {
+    var ln=lines[j];
+    var d=spDistanceSegment(pt.x,pt.y,Number(ln.getAttribute('x1')),Number(ln.getAttribute('y1')),
+                            Number(ln.getAttribute('x2')),Number(ln.getAttribute('y2')));
+    if (d<distance) {distance=d;meilleur={de:ln.dataset.de,vers:ln.dataset.vers};}
+  }
+  return meilleur;
+}
+document.addEventListener('pointerup',function(ev){
+  var vientGlisser=!!(spGlissement && spGlissement.pointerId===ev.pointerId && spGlissement.bouge);
+  spTerminerGlissement(ev,false);
+  if (vientGlisser || ev.button!==0) return;
+  var cible=ev.target, svg=cible && cible.closest ? cible.closest('svg.pdiag-editable') : null;
+  if (!svg) return;
+  var a=spTrouverFleche(svg,ev);
+  if (!a || !a.de || !a.vers) return;
+  window.pSel=null;
+  svg.querySelectorAll('.pnode.sel').forEach(function(n){n.classList.remove('sel');});
+  // Même circuit Shiny que l'ajout d'une flèche, mais action explicite :
+  // retirer est idempotent, même si l'utilisateur double-clique.
+  Shiny.setInputValue('fleche_clic', {de:a.de,vers:a.vers,action:'supprimer',n:Math.random()}, {priority:'event'});
+});
+document.addEventListener('pointercancel',function(ev){spTerminerGlissement(ev,true);});
+
 Shiny.addCustomMessageHandler('defiler', function(id) {
   var el = document.getElementById(id); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+// Une sélection en attente ne doit pas être réutilisée après l'import de nouvelles variables.
+Shiny.addCustomMessageHandler('simpath_reinitialiser_selection', function() {
+   window.pSel = null;
+   window.eSel = null;
+   spGlissement = null;
+   window.spIgnorerClic = null;
+   $('.pnode, .perr').removeClass('sel');
 });
 $(document).on('click', '.perr.clic-err', function(ev) {
   ev.stopPropagation();
@@ -322,9 +574,8 @@ $(document).on('click', '.pcov-hit', function() {
 $(document).on('click', '.rescell', function() {
   Shiny.setInputValue('res_paire', {a: $(this).attr('data-a'), b: $(this).attr('data-b'), n: Math.random()}, {priority: 'event'});
 });
-$(document).on('click', '.parrow-hit', function() {
-  Shiny.setInputValue('fleche_suppr', {de: $(this).attr('data-de'), vers: $(this).attr('data-vers'), n: Math.random()}, {priority: 'event'});
-});
+// Le retrait des flèches est traité dans le gestionnaire pointerup ci-dessus.
+// Les clics sur les boîtes restent gérés par le gestionnaire .pnode.clic.
 "
 
 lien_manuel <- function() tags$a(href = MANUEL, target = "_blank", class = "small", "Manuel")
@@ -350,9 +601,10 @@ ui <- page_navbar(
       tags$ol(
         tags$li("Choisissez un ", strong("scénario"), " dans ", strong("Construire et évaluer"),
                 ". Lisez son histoire : elle fixe les questions de recherche."),
-        tags$li("Modifiez le modèle à la souris : cliquez sur une variable (la ", em("cause"),
-                "), puis sur une autre (l'", em("effet"), ") pour ajouter une flèche. Cliquez
-                sur une flèche pour la retirer. Le modèle est réestimé aussitôt."),
+         tags$li("Modifiez le modèle à la souris : cliquez sur une variable (la ", em("cause"),
+                 "), puis sur une autre (l'", em("effet"), ") pour ajouter une flèche. Cliquez
+                sur une flèche pour la retirer. Maintenez le bouton sur une variable et glissez-la
+                 pour la déplacer : la disposition change, mais pas les estimations."),
         tags$li("Lisez les coefficients, les R², l'ajustement et surtout les ", strong("résidus"),
                 " : ils montrent quelles corrélations le modèle reproduit mal."),
         tags$li("Chaque variable qui reçoit une flèche a son ", strong("terme d'erreur"), " (petit cercle) :
@@ -400,11 +652,13 @@ ui <- page_navbar(
           selectInput("csv_sep", "Séparateur", c("Point-virgule" = ";", "Virgule" = ",", "Tabulation" = "\t")),
           selectInput("csv_dec", "Décimales", c("Virgule" = ",", "Point" = ".")),
           actionButton("appliquer_import", "Importer les données", class = "btn-primary w-100"),
+          uiOutput("ui_echelles"),
           p(class = "small text-muted", "Une ligne par observation, une colonne numérique par variable, au plus 12 variables. Retirez les identifiants. Les accents et espaces des noms sont normalisés, avec indication des changements.")),
         tags$details(class = "mt-2", tags$summary("Restaurer un dossier (ZIP)"),
           fileInput("projet_zip", "Dossier reproductible simPath (ZIP, 100 Mo maximum)", accept = ".zip"),
           actionButton("restaurer_projet", "Restaurer le dossier", class = "btn-outline-primary w-100")),
         uiOutput("etat_donnees"),
+        uiOutput("ui_import_fleche"),
         tags$details(class = "mt-2", tags$summary("Options d'estimation"),
           selectInput("estimateur", "Estimateur", c("ML" = "ML", "MLR (erreurs-types et test robustes)" = "MLR"), "ML"),
           selectInput("manquants", "Valeurs manquantes", c("Supprimer les cas incomplets" = "listwise", "Maximum de vraisemblance (FIML)" = "fiml"), "listwise"),
@@ -415,7 +669,8 @@ ui <- page_navbar(
           actionButton("m_depart", "Modèle de départ du scénario", class = "btn-sm btn-outline-primary"),
           actionButton("m_sature", "Modèle saturé (toutes les flèches)", class = "btn-sm btn-outline-primary"),
           actionButton("m_vide", "Effacer toutes les flèches", class = "btn-sm btn-outline-primary"),
-          actionButton("annuler", "Annuler la dernière modification", icon = icon("rotate-left"), class = "btn-sm btn-outline-secondary")),
+          actionButton("annuler", "Annuler la dernière modification", icon = icon("rotate-left"), class = "btn-sm btn-outline-secondary"),
+          actionButton("positions_depart", "Replacer les variables", class = "btn-sm btn-outline-secondary")),
         tags$details(class = "mt-3", tags$summary("Ajouter une flèche sans la souris"),
           uiOutput("ui_ajout"), uiOutput("ui_cov")),
         div(class = "mt-3 p-2", style = "background:#f6f0fa;border-radius:6px;",
@@ -435,7 +690,7 @@ ui <- page_navbar(
            uiOutput("histoire"),
            uiOutput("diagramme"),
            div(class = "aide-clic", icon("hand-pointer"),
-               " Cliquez une variable (cause), puis une autre (effet) pour ajouter la flèche ; recliquez une flèche pour la retirer. Cliquer B après A quand A → B existe déjà retire la flèche ; B → A l'inverse.")),
+               " Deux clics successifs créent une flèche (cause → effet). Maintenez le bouton sur une variable et glissez-la pour la déplacer. Cliquez sur une flèche pour la retirer.")),
       # Résultats regroupés en onglets, juste sous le diagramme : on voit
       # l'effet d'une modification sans faire défiler la page.
       div(id = "carte_res", navset_card_tab(id = "res_onglets", selected = "ajust",
@@ -445,9 +700,10 @@ ui <- page_navbar(
             div(strong("Corrélations observées"), tableOutput("cor_obs")),
             div(strong("Statistiques descriptives"), tableOutput("desc")))),
         nav_panel("Ajustement et coefficients", value = "ajust",
-          layout_columns(col_widths = c(5, 7),
-            div(h5("Ajustement global"), uiOutput("ajustement")),
-            div(h5("Coefficients"), tableOutput("coefs"), uiOutput("lect_coefs")))),
+          # Ajustement en haut, coefficients en pleine largeur dessous : les noms de
+          # chemins et les intervalles tiennent sur une ligne.
+          div(style = "max-width:820px;", h5("Ajustement global"), uiOutput("ajustement")),
+          h5(class = "mt-4", "Coefficients"), tableOutput("coefs"), uiOutput("lect_coefs")),
         nav_panel("Résidus et pistes", value = "residus",
           layout_columns(col_widths = c(7, 5),
             div(h5("Résidus"), uiOutput("residus"),
@@ -475,9 +731,9 @@ ui <- page_navbar(
            la somme du direct et des indirects."),
         sliderInput("nboot", "Rééchantillonnages bootstrap", 200, 2000, 1000, 100, sep = " "),
         numericInput("graine_boot", "Graine du bootstrap", 2026, 1, 99999),
-        actionButton("go_eff", "Calculer les effets", class = "btn-primary w-100"),
-        p(class = "small text-muted mt-2", "Intervalles à 95 % par bootstrap percentile.
-          Calculés sur le modèle actuellement affiché dans Construire et évaluer.")),
+        actionButton("go_eff", "Calculer les intervalles (bootstrap)", class = "btn-primary w-100"),
+        p(class = "small text-muted mt-2", "Les effets s'affichent dès qu'un modèle est estimé. Le bouton ajoute
+          leurs intervalles à 95 % par bootstrap percentile, calculés sur le modèle actuellement affiché dans Construire et évaluer.")),
       uiOutput("etat_eff"),
       card(card_header("Effets standardisés : direct, indirect, total"),
            p(class = "small text-muted", "Cliquez une ligne pour voir ses chemins dans le diagramme."),
@@ -501,7 +757,8 @@ ui <- page_navbar(
           emboîtés au sens de leurs contraintes complètes, estimés sur les mêmes données avec des options compatibles.")),
       card(card_header("Modèles mémorisés"), tableOutput("tab_memo"), uiOutput("lect_memo")),
       card(card_header("Comparaison de deux modèles"), uiOutput("cmp_res"),
-           layout_columns(col_widths = c(6, 6), uiOutput("cmp_d1"), uiOutput("cmp_d2"))),
+           uiOutput("cmp_legende"),
+           div(class = "cmp-diag", uiOutput("cmp_d1")), div(class = "cmp-diag", uiOutput("cmp_d2"))),
       card(card_header("Modèles équivalents : une leçon de prudence"),
            p("Dans le scénario courant, inversez une flèche entre deux variables sans autre lien
               (par exemple la première flèche d'une chaîne, quand elle part d'une variable exogène vers
@@ -528,10 +785,11 @@ ui <- page_navbar(
       card(card_header("Fréquences d'ajustement sur les réplications valides"), uiOutput("rep_tab")),
       card(card_header("Les coefficients de votre modèle d'une réplication à l'autre"),
            plotOutput("rep_plot", height = "auto"), uiOutput("rep_lect")),
-      card(card_header("Précision, couverture et taux de rejet des chemins"), tableOutput("rep_param"),
-           p(class = "small text-muted", "Le taux de rejet de H₀ : b = 0 mesure la puissance si la cible est différente de zéro, et une erreur de première espèce si la cible vaut zéro.")),
-      card(card_header("Effets indirects dans les réplications"), tableOutput("rep_ind"),
-           p(class = "small text-muted", "Les intervalles de simulation utilisent l'approximation indiquée dans le tableau. Ils ne remplacent pas le bootstrap d'une analyse individuelle."))
+      card(card_header("Précision, couverture et taux de rejet des chemins"),
+           checkboxInput("rep_details", "Afficher les détails techniques (b, biais, erreurs Monte-Carlo, échecs)", FALSE),
+           tableOutput("rep_param"),
+           p(class = "small text-muted", "Rejet de H₀ : proportion des réplications où le chemin est significatif à 5 %. C'est la puissance si la cible est différente de zéro, et l'erreur de première espèce si la cible vaut zéro. Couverture : proportion des IC à 95 % qui contiennent la cible (idéalement près de 0,95).")),
+      card(card_header("Effets indirects dans les réplications"), tableOutput("rep_ind"), uiOutput("rep_ind_methode"))
     )),
 
   nav_panel("La vérité", value = "verite",
@@ -609,6 +867,37 @@ server <- function(input, output, session) {
     import_cache(list(data = x$data, metadata = meta, scenario = scenario_import_workflow(x$data)))
     showNotification(x$message, type = "message", duration = 8)
   })
+  # Échelles très différentes : proposer un changement d'unité (puissance de 10)
+  output$ui_echelles <- renderUI({
+    x <- import_cache(); if (is.null(x)) return(NULL)
+    de <- diagnostic_echelles(x$data)
+    if (!de$probleme || !length(de$diviseurs)) return(NULL)
+    div(class = "alert alert-warning small mt-2",
+      strong("Échelles très différentes. "),
+      sprintf("La variance de %s vaut environ %s fois celle de %s : l'estimation risque d'échouer (erreurs-types indisponibles). ",
+              de$plus_grande, formatC(signif(de$ratio, 2), format = "fg", big.mark = "\u00a0"), de$plus_petite),
+      paste0("Proposition : ", texte_diviseurs(de$diviseurs), ". Les β, le χ² et les R² ne changent pas."),
+      actionButton("reechelonner", "Changer ces unités", icon = icon("ruler"), class = "btn-sm btn-warning w-100 mt-2"))
+  })
+  observeEvent(input$reechelonner, {
+    x <- import_cache(); req(x)
+    de <- diagnostic_echelles(x$data); req(length(de$diviseurs))
+    d <- x$data
+    for (v in names(de$diviseurs)) d[[v]] <- d[[v]] / de$diviseurs[[v]]
+    meta <- x$metadata
+    meta$data_id <- empreinte_donnees_simpath(d)
+    meta$rescaling <- c(meta$rescaling, as.list(de$diviseurs))
+    scn <- x$scenario
+    # Le changement d'unités ne doit pas effacer la disposition choisie.
+    scn$vars <- vars_diagramme()
+    scn$vars$moy <- vapply(d[scn$vars$nom], mean, numeric(1), na.rm = TRUE)
+    scn$vars$et <- vapply(d[scn$vars$nom], stats::sd, numeric(1), na.rm = TRUE)
+    note <- sprintf("Changement d'unité avant l'analyse (rapport des variances ≈ %s) : %s.",
+                    formatC(signif(de$ratio, 2), format = "fg", big.mark = "\u00a0"), texte_diviseurs(de$diviseurs))
+    import_cache(list(data = d, metadata = meta, scenario = scn,
+                      garder = list(edges = edges(), covs = covs(), decisions = decisions()), note = note))
+    showNotification(paste(note, "Le modèle est conservé et réestimé."), type = "message", duration = 10)
+  })
   observeEvent(input$restaurer_projet, {
     req(input$projet_zip)
     x <- importer_projet_simpath(input$projet_zip$datapath)
@@ -676,6 +965,19 @@ server <- function(input, output, session) {
   })
   donnees <- reactive({ x <- donnees_appliquees(); req(x); x$data })
   edges <- reactiveVal(SCENARIOS[[1]]$depart)
+  # Coordonnées graphiques : aucun effet sur les paramètres du modèle.
+  positions_variables <- reactiveVal(NULL)
+  vars_diagramme <- reactive({
+    v <- sc()$vars
+    p <- positions_variables()
+    if (!is.null(p) && all(v$nom %in% p$nom)) {
+      k <- match(v$nom,p$nom)
+      if (all(is.finite(p$x[k])) && all(is.finite(p$y[k]))) {
+        v$x <- p$x[k]; v$y <- p$y[k]
+      }
+    }
+    v
+  })
   memo <- reactiveVal(list())
   vide <- data.frame(de = character(0), vers = character(0), stringsAsFactors = FALSE)
 
@@ -733,21 +1035,48 @@ server <- function(input, output, session) {
     if (import_mode()) {
       x <- import_cache(); req(x)
       appliquer_jeu(x$data, x$metadata)
-      a <- x$restore
-      edges(if (!is.null(a$model$edges)) a$model$edges else sc()$depart)
-      covs(if (!is.null(a$model$covs)) a$model$covs else COV_VIDE)
+      a <- x$restore; g <- x$garder
+      edges(if (!is.null(a$model$edges)) a$model$edges else if (!is.null(g)) g$edges else sc()$depart)
+      covs(if (!is.null(a$model$covs)) a$model$covs else if (!is.null(g)) g$covs else COV_VIDE)
       if (!is.null(a$options$estimator)) updateSelectInput(session, "estimateur", selected = a$options$estimator)
       if (!is.null(a$options$missing)) updateSelectInput(session, "manquants", selected = a$options$missing)
       if (!is.null(a$decisions) && is.data.frame(a$decisions)) decisions(a$decisions)
+      else if (!is.null(g$decisions)) decisions(g$decisions)
       else decisions(decisions()[0, , drop = FALSE])
+      if (!is.null(x$note)) decisions(rbind(decisions(), data.frame(date = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"),
+        decision = x$note, data_id = x$metadata$data_id, model_id = "", stringsAsFactors = FALSE)))
       if (!is.null(a$model$variables)) session$onFlushed(function() updateCheckboxGroupInput(session, "mesurees", selected = a$model$variables), once = TRUE)
       updateCheckboxInput(session, "avance", value = nrow(covs()) > 0)
     } else {
       appliquer_simulation(); edges(sc()$depart); covs(COV_VIDE)
       decisions(decisions()[0, , drop = FALSE])
     }
+    # Un nouveau scénario / jeu de données retrouve sa propre disposition.
+    positions_variables(sc()$vars[, c("nom", "x", "y"), drop = FALSE])
     memo(list()); pile(list()); journal(NULL); derniere_cle(""); etiquette("Modèle initial")
+    session$sendCustomMessage("simpath_reinitialiser_selection", list())
     updateCheckboxInput(session, "montrer_vrai", value = FALSE)
+  })
+  # Le glisser-déposer ne change jamais les flèches, le journal ou l'estimation.
+  observeEvent(input$deplacer_variable, {
+    g <- input$deplacer_variable
+    v <- sc()$vars$nom
+    if (!is.list(g) || !is.character(g$variable) || length(g$variable) != 1L ||
+        !g$variable %in% v || !g$variable %in% actives()) return()
+    x <- suppressWarnings(as.numeric(g$x)); y <- suppressWarnings(as.numeric(g$y))
+    if (length(x) != 1L || length(y) != 1L ||
+        !is.finite(x) || !is.finite(y)) return()
+    # Même zone dessinable que celle prévue côté navigateur.
+    ancien <- vars_diagramme()
+    hauteur <- as.integer(ceiling(max(460, max(ancien$y, 0) + 90)))
+    if (x < 38 || x > 902 || y < 40 || y > hauteur - 90) return()
+    j <- match(g$variable, ancien$nom)
+    ancien$x[j] <- round(x); ancien$y[j] <- round(y)
+    positions_variables(ancien[, c("nom", "x", "y"), drop = FALSE])
+  })
+  observeEvent(input$positions_depart, {
+    positions_variables(sc()$vars[, c("nom", "x", "y"), drop = FALSE])
+    session$sendCustomMessage("simpath_reinitialiser_selection", list())
   })
   observeEvent(input$m_depart, set_edges(sc()$depart, "Modèle de départ", COV_VIDE))
   observeEvent(input$m_vide, set_edges(vide, "Toutes les flèches effacées", COV_VIDE))
@@ -793,6 +1122,18 @@ server <- function(input, output, session) {
   observeEvent(input$cv_go, { req(input$cv_a != input$cv_b); basculer_cov(input$cv_a, input$cv_b) })
 
   basculer <- function(de, vers) {
+    valides <- actives()
+    if (length(de) != 1L || length(vers) != 1L ||
+        !de %in% valides || !vers %in% valides) {
+      showNotification("Sélection de variable périmée ou non mesurée. Recommencez sur le diagramme actuel.",
+                       type = "warning", duration = 6)
+      return()
+    }
+    if (identical(de, vers)) {
+      showNotification("Choisissez deux variables distinctes pour tracer une flèche.",
+                       type = "warning", duration = 5)
+      return()
+    }
     e <- edges()
     if (any(e$de == de & e$vers == vers)) { set_edges(e[!(e$de == de & e$vers == vers), ], paste("−", fl(de, vers))); return() }
     inverse <- e$de == vers & e$vers == de
@@ -805,17 +1146,78 @@ server <- function(input, output, session) {
     set_edges(rbind(e2, data.frame(de = de, vers = vers, stringsAsFactors = FALSE)),
               paste(if (any(inverse)) "⇄" else "+", fl(de, vers)))
   }
-  observeEvent(input$fleche_clic, basculer(input$fleche_clic$de, input$fleche_clic$vers))
-  observeEvent(input$fleche_suppr, {
-    e <- edges(); d <- input$fleche_suppr$de; v <- input$fleche_suppr$vers
-    set_edges(e[!(e$de == d & e$vers == v), ], paste("−", fl(d, v)))
+  # Clics sur les boîtes et sur les flèches : même entrée Shiny.
+  # Une suppression explicite ne peut jamais réajouter une flèche.
+  retirer_fleche <- function(de, vers) {
+    v <- sc()$vars$nom
+    if (length(de) != 1L || length(vers) != 1L ||
+        !is.character(de) || !is.character(vers) ||
+        !de %in% v || !vers %in% v) return(invisible(FALSE))
+    e <- edges()
+    a_retirer <- e$de == de & e$vers == vers
+    if (!any(a_retirer)) return(invisible(FALSE))
+    set_edges(e[!a_retirer, , drop = FALSE], paste("−", fl(de, vers)))
+    invisible(TRUE)
+  }
+  observeEvent(input$fleche_clic, {
+    msg <- input$fleche_clic
+    if (isTRUE(getOption("simPath.traceClics", FALSE)))
+      message(sprintf("[simPath] Geste reçu : %s | %s → %s | présente : %s",
+        if (identical(msg$action, "supprimer")) "suppression" else "création/inversion",
+        as.character(msg$de), as.character(msg$vers),
+        any(edges()$de == msg$de & edges()$vers == msg$vers)))
+    if (identical(msg$action, "supprimer")) retirer_fleche(msg$de, msg$vers)
+    else basculer(msg$de, msg$vers)
   })
+  # Compatibilité avec un ancien navigateur encore ouvert pendant la mise à jour.
+  observeEvent(input$fleche_suppr, retirer_fleche(input$fleche_suppr$de, input$fleche_suppr$vers))
   output$ui_ajout <- renderUI({
     v <- setNames(actives(), lib(actives()))
     tagList(selectInput("aj_de", "De (cause)", v), selectInput("aj_vers", "Vers (effet)", v, v[2]),
             actionButton("aj_go", "Ajouter / retirer", class = "btn-sm btn-outline-primary w-100"))
   })
   observeEvent(input$aj_go, basculer(input$aj_de, input$aj_vers))
+
+  # Avec un CSV importé, le modèle est initialement sans flèche. Un formulaire
+  # visible permet de spécifier un effet sans devoir trouver un menu replié.
+  # Les coefficients restent estimés par lavaan, jamais supposés connus.
+  output$ui_import_fleche <- renderUI({
+    if (!import_mode() || is.null(import_cache())) return(NULL)
+    v <- actives()
+    if (length(v) < 2L) return(NULL)
+    choix <- setNames(v, lib(v))
+    div(class = "mt-2 p-2 border rounded", style = "background:#f5f9fd;",
+      strong("Ajouter un effet hypothétique"),
+      p(class = "small text-muted mb-2",
+        "Choisissez la cause supposée et la variable à expliquer. Une flèche est une hypothèse, pas une preuve de causalité."),
+      selectInput("import_de", "De (cause)", choix, selected = v[1]),
+      selectInput("import_vers", "Vers (effet)", choix, selected = v[2]),
+      actionButton("import_aj_go", "Ajouter la flèche →", class = "btn-primary w-100"),
+      p(class = "small text-muted mb-0 mt-2",
+        "Pour calculer un effet indirect, construisez une chaîne, par exemple A → M → Y."))
+  })
+  observeEvent(input$import_aj_go, {
+    if (!import_mode() || is.null(import_cache())) return()
+    de <- input$import_de; vers <- input$import_vers
+    autorisees <- actives()
+    if (length(de) != 1L || length(vers) != 1L ||
+        !de %in% autorisees || !vers %in% autorisees || identical(de, vers)) {
+      showNotification("Choisissez deux variables distinctes et actuellement mesurées.",
+                       type = "warning", duration = 6)
+      return()
+    }
+    e <- edges()
+    if (any(e$de == de & e$vers == vers)) {
+      showNotification("Cette flèche est déjà présente. Cliquez dessus dans le diagramme pour la retirer.",
+                       type = "message", duration = 5)
+      return()
+    }
+    basculer(de, vers)
+    if (any(edges()$de == de & edges()$vers == vers)) {
+      showNotification(sprintf("Flèche ajoutée : %s. Les coefficients seront estimés à partir du CSV.", fl(de, vers)),
+                       type = "message", duration = 5)
+    }
+  })
 
   res <- reactive({
     validate(need(nrow(edges_eff()) > 0, "Ajoutez au moins une flèche : cliquez une variable, puis une autre."))
@@ -912,7 +1314,8 @@ server <- function(input, output, session) {
     }
     cv
   }
-  coefs_aff <- function(cf, std = TRUE) data.frame(de = cf$de, vers = cf$vers, val = if (std) cf$beta else cf$b, p = cf$p)
+  coefs_aff <- function(cf, std = TRUE) data.frame(de = cf$de, vers = cf$vers, val = if (std) cf$beta else cf$b, p = cf$p,
+                                                    d = if (std) 2L else dec_se(cf$se))
   output$diagramme <- renderUI({
     e <- edges_eff(); co <- NULL; r2 <- NULL
     r <- res_ou_null()
@@ -920,13 +1323,15 @@ server <- function(input, output, session) {
       co <- coefs_aff(coefs(), input$aff == "std")
       if (input$aff_r2) r2 <- r$r2
     }
-    svg_diagramme(sc()$vars, e, co, r2, masques = masques(), rexo = cor_modele_workflow(r),
+    svg_diagramme(vars_diagramme(), e, co, r2, masques = masques(), rexo = cor_modele_workflow(r),
                   erreurs = erreurs_aff(r), covs = covs_aff(r), clic_err = isTRUE(input$avance))
   })
 
   output$ajustement <- renderUI({
     r <- res()
-    if (!r$ok) return(div(class = "alert alert-danger", r$msg))
+    if (!r$ok) return(div(class = "alert alert-danger", r$msg,
+      if (isTRUE(r$echelles$probleme) && import_mode()) p(class = "mb-0 mt-2", strong("Remède : "),
+        "cliquez sur « Changer ces unités » dans le panneau de gauche, sous « Importer les données ».")))
     fm <- r$fm; lec <- lecture_ajustement(fm)
     tagList(
       tags$table(class = "table table-sm",
@@ -952,13 +1357,14 @@ server <- function(input, output, session) {
     cf <- coefs(); r2 <- res()$r2
     fr <- function(x, d = 2) ifelse(is.na(x), "—", get("fr", envir = globalenv())(x, d))
     fp <- function(x) ifelse(is.na(x), "—", get("fp", envir = globalenv())(x))
-    out <- data.frame(Chemin = paste(lib(cf$de), "→", lib(cf$vers)), b = fr(cf$b), `IC 95 % de b` = sprintf("[%s ; %s]", fr(cf$ci_lower), fr(cf$ci_upper)),
-               `E.-T.` = fr(cf$se), z = fr(cf$z), p = fp(cf$p), `β` = fr(cf$beta), check.names = FALSE)
+    d <- dec_se(cf$se)   # décimales selon l'erreur-type : 0,013 (0,003) plutôt que 0,01 (0,00)
+    out <- data.frame(Chemin = paste(lib(cf$de), "→", lib(cf$vers)), b = frd(cf$b, d), `IC 95 % de b` = sprintf("[%s ; %s]", frd(cf$ci_lower, d), frd(cf$ci_upper, d)),
+               `E.-T.` = frd(cf$se, d), z = fr(cf$z), p = fp(cf$p), `β` = fr(cf$beta), check.names = FALSE)
     pe <- res()$pe; pe <- pe[pe$op == "~~" & pe$lhs != pe$rhs & pe$lhs %in% unique(cf$vers) & pe$rhs %in% unique(cf$vers), ]
     if (nrow(pe)) out <- rbind(out, data.frame(Chemin = paste("Erreurs", lib(pe$lhs), "↔", lib(pe$rhs)),
-      b = fr(pe$est), `IC 95 % de b` = sprintf("[%s ; %s]", fr(pe$ci.lower), fr(pe$ci.upper)), `E.-T.` = fr(pe$se), z = fr(pe$z), p = fp(pe$pvalue), `β` = paste("r =", fr(pe$std.all)), check.names = FALSE))
+      b = frd(pe$est, dec_se(pe$se)), `IC 95 % de b` = sprintf("[%s ; %s]", frd(pe$ci.lower, dec_se(pe$se)), frd(pe$ci.upper, dec_se(pe$se))), `E.-T.` = frd(pe$se, dec_se(pe$se)), z = fr(pe$z), p = fp(pe$pvalue), `β` = paste("r =", fr(pe$std.all)), check.names = FALSE))
     out
-  }, align = "lrrrrrr", sanitize.text.function = identity)
+  }, align = "lrrrrrr", sanitize.text.function = identity, width = "100%")
   output$lect_coefs <- renderUI({
     cf <- coefs(); r2 <- res()$r2
     i <- which.max(abs(cf$beta)); ns <- cf[!is.na(cf$p) & cf$p >= .05, ]
@@ -991,7 +1397,7 @@ server <- function(input, output, session) {
       } else {
         x <- if (is.null(rz)) NA else rz[v[i], v[j]]
         if (is.na(x)) return(tags$td(class = "rescell resz", `data-a` = a, `data-b` = b, "—"))
-        txt <- fr(x, 1); st <- sprintf("background:%s;%s", couleur(x, 4), if (abs(x) > 1.96) "font-weight:700;" else "")
+        txt <- fr(x, 2); st <- sprintf("background:%s;%s", couleur(x, 4), if (abs(x) > 1.96) "font-weight:700;" else "")
       }
       tags$td(class = paste("rescell", if (i < j) "resz"), `data-a` = a, `data-b` = b, style = st,
               title = sprintf("Décomposer %s – %s", lib(a), lib(b)), txt)
@@ -1002,7 +1408,7 @@ server <- function(input, output, session) {
         tags$tr(tags$th(), lapply(1:k, function(j) tags$th(class = "clab", lib(v[j])))))),
       p(class = "small mt-1", strong("Sous la diagonale : "), "résidus de corrélation (observée − reproduite) ; à signaler au-delà de ±0,10. ",
         strong("Au-dessus : "), "résidus standardisés (z) ; à signaler au-delà de ±1,96. ",
-        "Un résidu nul (0,00 ou z = 0,0) concerne une paire que le modèle reproduit par construction."))
+        "Un résidu nul (0,00 ou z = 0,00) concerne une paire que le modèle reproduit par construction."))
   })
   observeEvent(input$res_paire, {
     r <- res_ou_null(); req(r)
@@ -1021,7 +1427,7 @@ server <- function(input, output, session) {
     zab <- if (is.null(r$rz)) NA else r$rz[a, b]
     tagList(p(HTML(sprintf("Le plus grand écart concerne <b>%s</b> et <b>%s</b> : la corrélation observée est %s que la corrélation reproduite par le modèle (écart de %s%s). %s",
       lib(a), lib(b), if (val[k] > 0) "plus forte" else "plus faible", fr(abs(val[k])),
-      if (!is.na(zab)) sprintf(", z = %s", fr(zab, 1)) else "",
+      if (!is.na(zab)) sprintf(", z = %s", fr(zab, 2)) else "",
       if (val[k] > 0) "Le modèle sous-estime leur lien : il manque peut-être un chemin (direct ou indirect) qui les relie." else "Le modèle surestime leur lien."))),
       if (!is.na(nz)) p(sprintf("%s. Le résidu brut dit l'ampleur de l'écart ; le résidu standardisé dit s'il dépasse ce que le hasard expliquerait. Avec un grand N, de petits écarts deviennent « significatifs ».",
         if (nz == 0) "Aucun résidu standardisé ne dépasse 1,96" else sprintf("%d résidu%s standardisé%s dépasse%s 1,96 en valeur absolue", nz, if (nz > 1) "s" else "", if (nz > 1) "s" else "", if (nz > 1) "nt" else ""))))
@@ -1046,7 +1452,7 @@ server <- function(input, output, session) {
   output$dec_diag <- renderUI({
     r <- res2(); req(r$ok, input$dec_x, input$dec_y, input$dec_x != input$dec_y, input$dec_x %in% r$vars, input$dec_y %in% r$vars)
     hl <- chemins_paire(r$edges, input$dec_x, input$dec_y, covs = r$covs)
-    svg_diagramme(sc()$vars, r$edges, coefs_aff(coefs()), interactif = FALSE, masques = masques(),
+    svg_diagramme(vars_diagramme(), r$edges, coefs_aff(coefs()), interactif = FALSE, masques = masques(),
                   hl = hl, rexo = cor_modele_workflow(r), hauteur = 470,
                   erreurs = if (nrow(r$covs)) erreurs_aff(r, TRUE) else NULL, covs = covs_aff(r))
   })
@@ -1114,19 +1520,42 @@ server <- function(input, output, session) {
     validate(need(isTRUE(attr(e, "diagnostics")$valid), "Le bootstrap n'a pas fourni assez de réplications valides. Les intervalles ne sont pas interprétables; consultez les diagnostics."))
     e
   })
+  # Effets affichés : bootstrap à jour s'il existe, sinon effets ponctuels du modèle courant
+  eff_boot_courant <- reactive({
+    e <- eff_observe()
+    if (!is.null(e) && resultat_courant_workflow(e, signature_eff()) && isTRUE(attr(e, "diagnostics")$valid)) e else NULL
+  })
+  eff_aff <- reactive({
+    e <- eff_boot_courant(); boot <- !is.null(e)
+    if (!boot) {
+      r <- res(); validate(need(isTRUE(r$ok), "Le modèle courant doit avoir une estimation valide."))
+      e <- effets_ponctuels(r)
+      validate(need(!is.null(e), "Aucune paire de variables n'est reliée par un chemin causal dans ce modèle."))
+      attr(e, "edges") <- r$edges; attr(e, "covs") <- covs_eff()
+    }
+    e <- ordonner_effets(e, attr(e, "edges")); attr(e, "boot") <- boot
+    e
+  })
   output$etat_eff <- renderUI({
+    if (import_mode() && nrow(edges_eff()) == 0L) {
+      return(div(class = "alert alert-info",
+        "Les données CSV sont importées, mais aucun chemin n'est encore défini. ",
+        "Dans « Construire et évaluer », choisissez deux variables sous « Ajouter un effet hypothétique » et ajoutez une flèche. ",
+        "Pour étudier un effet indirect, reliez au moins trois variables par une chaîne A → M → Y."))
+    }
     e <- eff_observe()
     if (is.null(e)) {
       msg <- eff_etat()$erreur
-      return(if (nzchar(msg)) div(class = "alert alert-warning", paste("Calcul des effets interrompu :", msg))
-        else p(class = "small text-muted", "Aucun résultat bootstrap calculé pour le moment."))
+      return(if (nzchar(msg)) div(class = "alert alert-warning", paste("Calcul des intervalles interrompu :", msg))
+        else div(class = "alert alert-light border", "Effets calculés à partir du modèle courant. Pour savoir s'ils se distinguent de zéro, ",
+                 "ajoutez leurs intervalles de confiance : bouton ", strong("Calculer les intervalles (bootstrap)"), " à gauche."))
     }
     meta <- attr(e, "provenance"); dg <- attr(e, "diagnostics")
     courant <- resultat_courant_workflow(e, signature_eff())
     valide <- isTRUE(dg$valid)
     tagList(
       div(class = if (courant && valide) "alert alert-info" else "alert alert-warning",
-        if (!courant) "Résultat précédent : recalcul nécessaire. Il est exclu du rapport courant. "
+        if (!courant) "Intervalles calculés pour un état précédent (données, modèle ou options) : les effets affichés sont ceux du modèle courant, sans intervalles. Relancez le bootstrap. "
           else if (!valide) "Calcul lié à l'analyse courante, mais trop de réplications sont invalides. Intervalles exclus du rapport. "
           else "Résultat à jour. ",
         sprintf("N du fichier = %d, N analysé = %d ; données sélectionnées %s ; graine du bootstrap %d ; calcul du %s.",
@@ -1137,28 +1566,34 @@ server <- function(input, output, session) {
       if (length(dg$failure_reasons)) p(class = "small text-muted", paste(names(dg$failure_reasons), unlist(dg$failure_reasons), sep = " : ", collapse = " ; ")))
   })
   output$tab_eff <- renderDT({
-    e <- eff_valide()
-    datatable(data.frame(Cause = lib(e$cause), Effet = lib(e$effet), Direct = fr(e$direct, 3),
-                         Indirect = fr(e$indirect, 3), `IC 95 % indirect` = sprintf("[%s ; %s]", fr(e$ind_lo, 3), fr(e$ind_hi, 3)),
-                         Total = fr(e$total, 3), `IC 95 % total` = sprintf("[%s ; %s]", fr(e$tot_lo, 3), fr(e$tot_hi, 3)), check.names = FALSE),
-              rownames = FALSE, selection = list(mode = "single", selected = 1),
+    e <- eff_aff(); boot <- isTRUE(attr(e, "boot"))
+    ic <- function(lo, hi, ok = TRUE) ifelse(!ok, "—", ifelse(is.finite(lo) & is.finite(hi), sprintf("[%s ; %s]", fr(lo, 3), fr(hi, 3)), "—"))
+    t <- data.frame(Cause = lib(e$cause), Effet = lib(e$effet), Direct = fr(e$direct, 3),
+                    Indirect = ifelse(e$a_indirect, fr(e$indirect, 3), "—"), check.names = FALSE)
+    if (boot) t$`IC 95 % indirect` <- ic(e$ind_lo, e$ind_hi, e$a_indirect)
+    t$Total <- fr(e$total, 3)
+    if (boot) t$`IC 95 % total` <- ic(e$tot_lo, e$tot_hi)
+    datatable(t, rownames = FALSE, selection = list(mode = "single", selected = 1),
               options = list(dom = "t", pageLength = 50, ordering = FALSE))
   })
-  ligne_eff <- reactive({ e <- eff_valide(); i <- input$tab_eff_rows_selected; if (!length(i) || i[1] > nrow(e)) i <- 1L; e[i[1], , drop = FALSE] })
+  ligne_eff <- reactive({ e <- eff_aff(); i <- input$tab_eff_rows_selected; if (!length(i) || i[1] > nrow(e)) i <- 1L; e[i[1], , drop = FALSE] })
   output$titre_eff_diag <- renderText({ x <- ligne_eff(); sprintf("Les chemins de %s vers %s", lib(x$cause), lib(x$effet)) })
   output$eff_diag <- renderUI({
-    x <- ligne_eff(); resultat <- eff_valide(); e <- attr(resultat, "edges"); cv <- attr(resultat, "covs")
-    tagList(svg_diagramme(sc()$vars, e, coefs_aff(coefs()), interactif = FALSE, masques = masques(),
+    x <- ligne_eff(); resultat <- eff_aff(); e <- attr(resultat, "edges"); cv <- attr(resultat, "covs")
+    tagList(svg_diagramme(vars_diagramme(), e, coefs_aff(coefs()), interactif = FALSE, masques = masques(),
                           hl = chemins_paire(e, x$cause, x$effet, non_causal = FALSE), hauteur = 470,
                           covs = if (nrow(cv)) cv else NULL),
       p(class = "mt-2", sprintf("Effet total %s = direct %s + indirect %s. Chaque chemin indirect vaut le produit des coefficients standardisés le long de ses flèches; plusieurs contributions peuvent se compenser.",
                                 fr(x$total, 3), fr(x$direct, 3), fr(x$indirect, 3))))
   })
   output$lect_eff <- renderUI({
-    e <- eff_valide(); liens <- attr(e, "edges")
-    a_indirect <- vapply(seq_len(nrow(e)), function(i) length(chemins_paire(liens, e$cause[i], e$effet[i], non_causal = FALSE)$ind) > 0, logical(1))
-    ind <- e[a_indirect, , drop = FALSE]
+    e <- eff_aff(); boot <- isTRUE(attr(e, "boot"))
+    ind <- e[e$a_indirect, , drop = FALSE]
     if (!nrow(ind)) return(p("Le graphe ne contient aucun chemin indirect. Un effet absent du graphe est fixé à zéro par la spécification."))
+    if (!boot) return(tagList(tags$ul(lapply(seq_len(nrow(ind)), function(i) { x <- ind[i, ]
+        tags$li(sprintf("%s → %s : indirect %s (total %s).", lib(x$cause), lib(x$effet), fr(x$indirect, 3), fr(x$total, 3))) })),
+      p("Ces valeurs décrivent le modèle estimé. Pour juger si un effet indirect se distingue de zéro, calculez ses intervalles de confiance par bootstrap."),
+      p(class = "small text-muted", "Un effet indirect statistique ne démontre pas à lui seul un mécanisme causal. L'ordre temporel, le plan d'étude et les causes communes possibles doivent être discutés.")))
     lignes <- lapply(seq_len(nrow(ind)), function(i) {
       x <- ind[i, ]; fini <- all(is.finite(c(x$ind_lo, x$ind_hi)))
       sig <- fini && (x$ind_lo > 0 || x$ind_hi < 0)
@@ -1219,12 +1654,31 @@ server <- function(input, output, session) {
     tagList(div(class = if (z$type %in% c("incomparable", "invalid", "undetermined")) "alert alert-warning" else "alert alert-info", z$message),
       if (length(z$warnings)) p(class = "small text-muted", paste(unique(z$warnings), collapse = " ")),
       if (identical(z$type, "nested") && all(is.finite(c(z$statistic, z$df, z$pvalue)))) tagList(
-        p(sprintf("Test de différence : Δχ² = %s, Δddl = %d, p %s. Méthode : %s.", fr(z$statistic), as.integer(z$df), fpe(z$pvalue), z$method)),
         p(if (z$pvalue < .05) "Les restrictions testées dégradent l'ajustement au seuil choisi. Leur interprétation dépend de la question et du plan d'analyse."
-          else "Le test ne détecte pas de dégradation au seuil choisi. Cela ne démontre pas que les paramètres restreints sont exactement nuls; examinez précision, puissance et intérêt théorique.")))
+          else "Le test ne détecte pas de dégradation au seuil choisi. Cela ne démontre pas que les paramètres restreints sont exactement nuls; examinez précision, puissance et intérêt théorique.")),
+      if (!is.null(z$method) && nzchar(z$method)) tags$details(class = "small text-muted mb-2",
+        tags$summary("Détails de la méthode"), p(class = "mt-1", z$method,
+          ". L'emboîtement est établi à partir des contraintes complètes que chaque modèle impose aux corrélations, puis le test est calculé par lavaan (lavTestLRT).")))
   })
-  output$cmp_d1 <- renderUI({ m <- memo(); req(input$cmp1 %in% names(m)); tagList(strong(input$cmp1), svg_diagramme(sc()$vars, m[[input$cmp1]]$edges, interactif = FALSE, masques = m[[input$cmp1]]$masques, covs = m[[input$cmp1]]$covs)) })
-  output$cmp_d2 <- renderUI({ m <- memo(); req(input$cmp2 %in% names(m)); tagList(strong(input$cmp2), svg_diagramme(sc()$vars, m[[input$cmp2]]$edges, interactif = FALSE, masques = m[[input$cmp2]]$masques, covs = m[[input$cmp2]]$covs)) })
+  # Flèches propres à chaque modèle : mises en évidence dans les deux diagrammes
+  cle_e <- function(e) if (is.null(e) || !nrow(e)) character(0) else paste(e$de, e$vers, sep = ">")
+  classes_diff <- function(e, autre) ifelse(cle_e(e) %in% cle_e(autre), "", "distincte")
+  output$cmp_legende <- renderUI({
+    m <- memo(); req(input$cmp1 %in% names(m), input$cmp2 %in% names(m))
+    e1 <- m[[input$cmp1]]$edges; e2 <- m[[input$cmp2]]$edges
+    n1 <- sum(!cle_e(e1) %in% cle_e(e2)); n2 <- sum(!cle_e(e2) %in% cle_e(e1))
+    p(class = "small mt-2", span(class = "leg-distincte", "━ "),
+      if (n1 + n2 == 0) "Les deux modèles ont les mêmes flèches (ils peuvent différer par les erreurs corrélées ou les variables mesurées)."
+      else "En violet épais : les flèches présentes dans un seul des deux modèles.")
+  })
+  diag_cmp <- function(nom, autre) {
+    m <- memo(); req(nom %in% names(m)); e <- m[[nom]]$edges
+    ea <- if (autre %in% names(m)) m[[autre]]$edges else e
+    tagList(h5(class = "mt-3 mb-1", nom), svg_diagramme(vars_diagramme(), e, interactif = FALSE, masques = m[[nom]]$masques,
+                                                       covs = m[[nom]]$covs, vrai = classes_diff(e, ea)))
+  }
+  output$cmp_d1 <- renderUI(diag_cmp(input$cmp1, input$cmp2))
+  output$cmp_d2 <- renderUI(diag_cmp(input$cmp2, input$cmp1))
 
   # ── Répliquer l'étude : référence et provenance explicites ──
   observeEvent(donnees_appliquees(), {
@@ -1290,7 +1744,9 @@ server <- function(input, output, session) {
     ggplot(d, aes(beta)) + geom_histogram(bins = 30, fill = COUL[["bleu"]], colour = "white", alpha = .85) +
       geom_vline(data = ref, aes(xintercept = cible), colour = COUL[["rouge"]], linewidth = 1.3) +
       geom_vline(data = ref, aes(xintercept = moy), colour = "#173d61", linetype = "dashed", linewidth = 1) +
-      facet_wrap(~chemin, scales = "free", ncol = 2) + labs(x = "Coefficient standardisé estimé", y = "Réplications valides") +
+      facet_wrap(~chemin, scales = "free", ncol = 2) + labs(x = "Coefficient standardisé estimé (β)", y = "Réplications valides") +
+      scale_x_continuous(labels = scales::label_number(decimal.mark = ",", big.mark = "\u00a0")) +
+      scale_y_continuous(labels = scales::label_number(decimal.mark = ",", big.mark = "\u00a0")) +
       theme_minimal(base_size = 16) + theme(strip.text = element_text(face = "bold", size = 15))
   }, height = function() { x <- repl_observe(); if (is.null(x)) 300 else 230 * ceiling(nrow(x$edges) / 2) + 60 })
   output$rep_lect <- renderUI({
@@ -1302,19 +1758,28 @@ server <- function(input, output, session) {
   output$rep_param <- renderTable({
     x <- repl_valide(); a <- x$parameter_summary
     validate(need(!is.null(a) && nrow(a), "Aucune synthèse de paramètres disponible."))
-    data.frame(Chemin = paste(lib(a$de), "→", lib(a$vers)), `b cible` = fr(a$target_b, 3), `b moyen` = fr(a$mean_b, 3),
-      Biais = fr(a$bias_b, 3), `Erreur MC du biais` = fr(a$mcse_bias_b, 3), `Rejet H₀ : b = 0` = fr(a$power, 3),
-      `Erreur MC du rejet` = fr(a$power_mcse, 3), `Couverture IC 95 %` = fr(a$coverage, 3),
-      `Erreur MC couverture` = fr(a$coverage_mcse, 3), Valides = a$valid, Échecs = a$failed, check.names = FALSE)
+    simple <- data.frame(Chemin = paste(lib(a$de), "→", lib(a$vers)), `β cible` = fr(a$target_beta, 3), `β moyen` = fr(a$mean_beta, 3),
+      `Rejet de H₀` = fr(a$power, 3), `Couverture IC 95 %` = fr(a$coverage, 3), check.names = FALSE)
+    if (!isTRUE(input$rep_details)) return(simple)
+    data.frame(simple, `b cible` = frd(a$target_b, dec_se(a$empirical_sd_b) + 1L), `b moyen` = frd(a$mean_b, dec_se(a$empirical_sd_b) + 1L),
+      `Biais de b` = frd(a$bias_b, dec_se(a$empirical_sd_b) + 1L), `Erreur MC du biais` = fr(a$mcse_bias_b, 3),
+      `Erreur MC du rejet` = fr(a$power_mcse, 3), `Erreur MC couverture` = fr(a$coverage_mcse, 3),
+      Valides = a$valid, Échecs = a$failed, check.names = FALSE)
   }, digits = 3)
   output$rep_ind <- renderTable({
     x <- repl_valide(); a <- x$indirect_summary
     validate(need(!is.null(a) && nrow(a), "Le modèle ne fournit pas d'effet indirect pour cette synthèse."))
-    data.frame(Paire = paste(lib(a$cause), "→", lib(a$effet)), Cible = fr(a$target, 3), Moyenne = fr(a$mean, 3),
-      Biais = fr(a$bias, 3), `Erreur MC du biais` = fr(a$mcse_bias, 3), `Rejet H₀ : indirect = 0` = fr(a$power, 3),
-      `Erreur MC du rejet` = fr(a$power_mcse, 3), `Couverture IC 95 %` = fr(a$coverage, 3),
-      Valides = a$valid, Échecs = a$failed, Méthode = a$method, check.names = FALSE)
+    simple <- data.frame(Paire = paste(lib(a$cause), "→", lib(a$effet)), `Indirect cible (b)` = fr(a$target, 3), `Indirect moyen (b)` = fr(a$mean, 3),
+      `Rejet de H₀` = fr(a$power, 3), `Couverture IC 95 %` = fr(a$coverage, 3), check.names = FALSE)
+    if (!isTRUE(input$rep_details)) return(simple)
+    data.frame(simple, Biais = fr(a$bias, 3), `Erreur MC du biais` = fr(a$mcse_bias, 3),
+      `Erreur MC du rejet` = fr(a$power_mcse, 3), Valides = a$valid, Échecs = a$failed, check.names = FALSE)
   }, digits = 3)
+  output$rep_ind_methode <- renderUI({
+    x <- repl_valide(); a <- x$indirect_summary; if (is.null(a) || !nrow(a)) return(NULL)
+    p(class = "small text-muted", paste0("Effets indirects en unités originales (b). Méthode : ", paste(unique(a$method), collapse = " ; "),
+      ". Ces intervalles de planification ne remplacent pas le bootstrap d'une analyse individuelle."))
+  })
 
   # ── Vérité ──
   comparaison_vrai <- reactive({
@@ -1336,7 +1801,7 @@ server <- function(input, output, session) {
          cnm = ctous$a %in% mq | ctous$b %in% mq)
   })
   output$diag_vrai <- renderUI({ cv <- comparaison_vrai()
-    svg_diagramme(sc()$vars, cv$tous, interactif = FALSE, vrai = cv$statut, masques = masques(),
+    svg_diagramme(vars_diagramme(), cv$tous, interactif = FALSE, vrai = cv$statut, masques = masques(),
                   covs = if (nrow(cv$ctous)) cv$ctous else NULL, cov_vrai = cv$cstat) })
   output$tab_vrai <- renderTable({
     cv <- comparaison_vrai(); cf <- tryCatch(coefs(), error = function(e) NULL)
@@ -1394,22 +1859,24 @@ server <- function(input, output, session) {
             else if (nrow(r$covs)) "sans boucle dirigée, avec covariances résiduelles" else "sans boucle dirigée, erreurs non corrélées dans la spécification"
     nar <- function(x) ifelse(is.na(x), "—", x)
     # Coefficients
-    tc <- data.frame(Chemin = paste(lib(cf$de), "→", lib(cf$vers)), b = nar(fr(cf$b)),
-                     `IC 95 % de b` = sprintf("[%s ; %s]", nar(fr(cf$ci_lower)), nar(fr(cf$ci_upper))), `E.-T.` = nar(fr(cf$se)), z = nar(fr(cf$z)),
+    dc <- dec_se(cf$se)
+    tc <- data.frame(Chemin = paste(lib(cf$de), "→", lib(cf$vers)), b = frd(cf$b, dc),
+                     `IC 95 % de b` = sprintf("[%s ; %s]", frd(cf$ci_lower, dc), frd(cf$ci_upper, dc)), `E.-T.` = frd(cf$se, dc), z = nar(fr(cf$z)),
                      p = nar(fp(cf$p)), `β` = nar(fr(cf$beta)), check.names = FALSE)
     pe_cv <- r$pe[r$pe$op == "~~" & r$pe$lhs != r$pe$rhs & r$pe$lhs %in% en & r$pe$rhs %in% en, ]
-    if (nrow(pe_cv)) tc <- rbind(tc, data.frame(Chemin = paste("Erreurs", lib(pe_cv$lhs), "↔", lib(pe_cv$rhs)), b = nar(fr(pe_cv$est)),
-      `IC 95 % de b` = sprintf("[%s ; %s]", nar(fr(pe_cv$ci.lower)), nar(fr(pe_cv$ci.upper))), `E.-T.` = nar(fr(pe_cv$se)), z = nar(fr(pe_cv$z)),
+    if (nrow(pe_cv)) tc <- rbind(tc, data.frame(Chemin = paste("Erreurs", lib(pe_cv$lhs), "↔", lib(pe_cv$rhs)), b = frd(pe_cv$est, dec_se(pe_cv$se)),
+      `IC 95 % de b` = sprintf("[%s ; %s]", frd(pe_cv$ci.lower, dec_se(pe_cv$se)), frd(pe_cv$ci.upper, dec_se(pe_cv$se))), `E.-T.` = frd(pe_cv$se, dec_se(pe_cv$se)), z = nar(fr(pe_cv$z)),
       p = nar(fp(pe_cv$pvalue)), `β` = paste("r =", nar(fr(pe_cv$std.all))), check.names = FALSE))
     # Résidus et pistes
     ix <- which(lower.tri(r$rc), arr.ind = TRUE); vr <- r$rc[ix]; o <- head(order(-abs(vr)), 3)
     rn <- rownames(r$rc)
     tres <- data.frame(Paire = paste(lib(rn[ix[o, 2]]), "–", lib(rn[ix[o, 1]])), `Résidu` = fr(vr[o]),
-                       z = if (is.null(r$rz)) "—" else nar(fr(r$rz[cbind(rn[ix[o, 1]], rn[ix[o, 2]])], 1)), check.names = FALSE)
+                       z = if (is.null(r$rz)) "—" else nar(fr(r$rz[cbind(rn[ix[o, 1]], rn[ix[o, 2]])], 2)), check.names = FALSE)
     mi <- r$mi; mi <- if (is.null(mi)) NULL else head(mi[mi$mi >= 3.84, ], 3)
     # Effets (s'ils ont été calculés pour ce modèle)
     e <- eff_observe()
     e_ok <- resultat_courant_workflow(e, signature_eff()) && isTRUE(attr(e, "diagnostics")$valid)
+    if (e_ok) e <- ordonner_effets(e, attr(e, "edges"))
     # Historique et comparaisons
     j <- journal(); m <- memo(); ok_m <- if (import_mode()) NULL else reussies()[[input$scen]]
     tagList(
@@ -1431,7 +1898,7 @@ server <- function(input, output, session) {
                    setNames(c("Corrélations", lib(names(d)))), c("left", rep("right", ncol(d)))) },
 
       h4("2. Modèle"),
-      svg_diagramme(sc()$vars, edges_eff(), coefs_aff(cf), r$r2, interactif = FALSE, masques = masques(), rexo = cor_modele_workflow(r),
+      svg_diagramme(vars_diagramme(), edges_eff(), coefs_aff(cf), r$r2, interactif = FALSE, masques = masques(), rexo = cor_modele_workflow(r),
                     erreurs = erreurs_aff(r, TRUE), covs = covs_aff(r)),
       tags$ul(
         tags$li(sprintf("Variables exogènes : %s. Variables endogènes : %s.", if (k) paste(lib(ex), collapse = ", ") else "aucune",
@@ -1479,12 +1946,17 @@ server <- function(input, output, session) {
 
       h4("7. Effets standardisés (std.all) : directs, indirects et totaux"),
       if (e_ok) tagList(
-        tab_html(data.frame(Cause = lib(e$cause), Effet = lib(e$effet), Direct = fr(e$direct, 3), Indirect = fr(e$indirect, 3),
-                            `IC 95 % indirect` = sprintf("[%s ; %s]", fr(e$ind_lo, 3), fr(e$ind_hi, 3)),
+        tab_html(data.frame(Cause = lib(e$cause), Effet = lib(e$effet), Direct = fr(e$direct, 3), Indirect = ifelse(e$a_indirect, fr(e$indirect, 3), "—"),
+                            `IC 95 % indirect` = ifelse(e$a_indirect, sprintf("[%s ; %s]", fr(e$ind_lo, 3), fr(e$ind_hi, 3)), "—"),
                             Total = fr(e$total, 3), `IC 95 % total` = sprintf("[%s ; %s]", fr(e$tot_lo, 3), fr(e$tot_hi, 3)), check.names = FALSE), c("left", "left", rep("right", 5))),
         p(class = "small text-muted", sprintf("Intervalles bootstrap percentile : %d tirages demandés, %d valides et %d échecs. Graine %d. Résultat lié aux données et au modèle ci-dessus.",
           attr(e, "diagnostics")$attempted, attr(e, "diagnostics")$successful, attr(e, "diagnostics")$failed, attr(e, "seed"))))
-      else p(class = "text-muted", em("Calculez les effets dans l'onglet Effets indirects pour les inclure ici.")),
+      else { ep <- tryCatch(ordonner_effets(effets_ponctuels(r), r$edges), error = function(err) NULL)
+        if (is.null(ep) || !nrow(ep)) p(class = "text-muted", em("Aucune paire reliée par un chemin causal."))
+        else tagList(tab_html(data.frame(Cause = lib(ep$cause), Effet = lib(ep$effet), Direct = fr(ep$direct, 3),
+            Indirect = ifelse(ep$a_indirect, fr(ep$indirect, 3), "—"), Total = fr(ep$total, 3), check.names = FALSE),
+            c("left", "left", rep("right", 3))),
+          p(class = "text-muted", em("Intervalles de confiance non calculés : lancez le bootstrap dans l'onglet Effets indirects pour les inclure ici."))) },
 
       if (length(m)) tagList(h4("8. Modèles mémorisés et comparabilité"),
         if (!memoires_comparables()) p(strong("Attention : ces mémoires ne partagent pas les mêmes données, variables ou options. Aucun classement global ni test entre toutes ces lignes n'est justifié.")),
@@ -1514,7 +1986,9 @@ server <- function(input, output, session) {
     z <- repl_observe(); if (!resultat_courant_workflow(z, signature_rep())) z <- NULL
     dm <- donnees_appliquees()$meta; dm$original_data_id <- dm$data_id
     dm$data_id <- cle_donnees(); dm$variables <- names(donnees_eff()); dm$n_analyzed <- r$n
-    list(data = donnees_eff(), data_meta = dm, scenario = sc(),
+    scenario_export <- sc()
+    scenario_export$vars <- vars_diagramme()
+    list(data = donnees_eff(), data_meta = dm, scenario = scenario_export,
       model = list(edges = edges_eff(), covs = covs_eff(), variables = actives()),
       options = options_estimation(), fit = r, effects = e, replications = z,
       journal = journal(), decisions = decisions(), memo = memo(),

@@ -31,10 +31,14 @@ for(f in qmd) {
   } else if(inside)code<-c(code,txt[i])
  }
  if(inside)stop("Bloc R non fermé : ",f)
- stopifnot(!any(grepl("!\\[.*\\]\\([^)]*images/app/",txt)))
+ # Captures de l'application (décembre 2026) : chaque image citée doit exister.
+ caps <- regmatches(txt, regexpr("images/app/[A-Za-z0-9_]+\\.png", txt))
+ manquantes <- caps[!file.exists(file.path(dirname(f), caps))]
+ if(length(manquantes)) stop(f, " : captures introuvables : ", paste(unique(manquantes), collapse=", "))
+ n_captures <- (if(exists("n_captures")) n_captures else 0L) + length(caps)
 }
 pass(paste(length(qmd),"fichiers du livre présents et blocs R syntaxiquement valides"))
-pass("aucune insertion d'ancienne capture d'interface")
+pass(paste(n_captures,"captures de l'application citées, toutes présentes"))
 
 # Les calculs réels sont nécessaires pour vérifier les tableaux, pas seulement
 # leur syntaxe. _common.R utilise un cache lié aux sources et au profil.

@@ -18,6 +18,8 @@
 
 **L'ajustement est très mauvais alors que mes flèches sont fortes.** Vérifiez qu'aucune variable n'est isolée : une variable reliée à rien est supposée non corrélée à toutes les autres. Un message en jaune sous l'ajustement la signale.
 
+**« Les variances des variables diffèrent… » ou « Les erreurs-types des paramètres libres ne sont pas disponibles ».** Avec vos propres données, une variable a sans doute une variance des milliers de fois plus grande que celle d'une autre, par exemple un revenu en dollars à côté d'une échelle de 1 à 5. Cliquez **Changer ces unités**, sous **Importer les données**, ou divisez cette variable par une puissance de 10 dans votre fichier (@sec-importer). Les β, le χ² et les R² ne changent pas.
+
 **Je ne vois pas la décomposition, les missions ou l'historique.** Ces résultats sont dans les onglets sous le diagramme : cliquez le titre de l'onglet voulu. Un clic sur une case du tableau des résidus ouvre directement l'onglet **Décomposition**.
 
 **Je ne peux pas cliquer sur les cercles d'erreur.** Cochez **Mode avancé : corréler des erreurs**. Seules les variables qui reçoivent une flèche ont un cercle.

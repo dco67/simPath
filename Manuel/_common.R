@@ -166,7 +166,7 @@ calculer_reference <- function() {
   R
 }
 
-REF_VERSION <- "3.0-audit-20261127"
+REF_VERSION <- "3.1-revision-20261202"
 cle_reference <- function() {
   f <- list.files(MOTEUR_DIR, full.names = TRUE)
   paste(c(REF_VERSION, PROFIL_MANUEL, as.character(getRversion()),

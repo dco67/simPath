@@ -113,8 +113,8 @@ test("FIML : exogenes manquantes conservees et listwise explicite",{
   e<-SCENARIOS$formation$vrai[,c("de","vers")]
   f<-checked(d,e,missing="fiml");l<-checked(d,e,missing="listwise")
   stopifnot(f$n==180,l$n==145,f$n_input==180,f$missing_count==35,f$options$fixed.x==FALSE)
-  fr<-checked(d,e,missing="fiml",estimator="MLR")
-  stopifnot(fr$n==180,fr$options$estimator=="MLR")
+  rf<-checked(d,e,missing="fiml",estimator="MLR")
+  stopifnot(rf$n==180,rf$options$estimator=="MLR")
   ef<-decomposer_effets(d,e,B_boot=6,graine=61,missing="fiml")
   stopifnot(attr(ef,"diagnostics")$valid,attr(ef,"bootstrap")$valid==6)
 })
@@ -151,6 +151,41 @@ test("Arcs, MLR en simulation et incertitude Monte-Carlo aux bornes",{
             all(is.finite(z$parameter_summary$power)))
   p<-resume_proportion(rep(TRUE,3))
   stopifnot(p['lower']<1,p['upper']==1,p['mcse']==0)
+})
+test("Scenarios : depart et vrai modele estimes sans avertissement, erreurs-types disponibles",{
+  # Garde-fou ajoute apres le defaut de Glaces et noyades (variances 1 : 90 000).
+  for (k in names(SCENARIOS)) {
+    sc<-SCENARIOS[[k]]
+    for (n in if (is.null(sc$publie)) c(60,400) else NA) {
+      d<-simuler_donnees(k,ifelse(is.na(n),100,n),graine=3)
+      stopifnot(!diagnostic_echelles(d)$probleme)
+      for (mod in c("depart","vrai")) {
+        r<-ajuster_chemins(d,sc[[mod]][,c("de","vers")],sc$vars$nom,covs=if (mod=="vrai") sc$cov_err else NULL)
+        if (!isTRUE(r$ok) || length(r$warnings) || !all(is.finite(r$pe$se[r$pe$op=="~"])))
+          stop(sprintf("Scenario %s, modele %s, N = %s : %s", k, mod, n, paste(c(r$msg, r$warnings), collapse=" | ")))
+      }
+    }
+  }
+})
+test("Echelles tres differentes : diagnostic, message et remede",{
+  set.seed(3); n<-300; x<-rnorm(n); m<-.5*x+rnorm(n); y<-.4*m+.2*x+rnorm(n)
+  d<-data.frame(revenu=50000+15000*x,motiv=3+.8*m,score=70+10*y)
+  e<-data.frame(de=c("revenu","motiv"),vers=c("motiv","score"),stringsAsFactors=FALSE)
+  de<-diagnostic_echelles(d); stopifnot(de$probleme, identical(names(de$diviseurs),"revenu"), de$diviseurs[["revenu"]]==1000)
+  r<-ajuster_chemins(d,e,names(d)); stopifnot(!isTRUE(r$ok), grepl("Changez l'unit", r$msg), isTRUE(r$echelles$probleme))
+  d2<-d; d2$revenu<-d2$revenu/1000; stopifnot(!diagnostic_echelles(d2)$probleme)
+  r2<-ajuster_chemins(d2,e,names(d2)); stopifnot(isTRUE(r2$ok))
+  # standardises inchanges, b multiplie par 1000
+  r3<-lavaan::sem("motiv~revenu\nscore~motiv",data=d2,fixed.x=FALSE,meanstructure=TRUE)
+  near(coefs_fleches(r2)$beta, lavaan::standardizedSolution(r3)$est.std[1:2], 1e-6)
+})
+test("Affichage : decimales selon l'erreur-type et effets ponctuels = bootstrap",{
+  stopifnot(identical(dec_se(c(.003,.04,.24,NA)), c(3L,2L,2L,2L)), identical(frd(c(.0131,NA),3), c("0,013","\u2014")))
+  sc<-SCENARIOS$reussite; d<-simuler_donnees("reussite",400,2026)
+  r<-ajuster_chemins(d,sc$depart,sc$vars$nom)
+  ep<-ordonner_effets(effets_ponctuels(r), r$edges); eb<-decomposer_effets(d,sc$depart,B_boot=20,graine=1)
+  m<-merge(ep,eb,by=c("cause","effet")); near(m$total.x,m$total.y,1e-10); near(m$indirect.x,m$indirect.y,1e-10)
+  stopifnot(ep$a_indirect[1], !ep$a_indirect[nrow(ep)], all(diff(abs(ep$indirect[ep$a_indirect]))<=0))
 })
 cat("\n",passed,"groupes de tests passes.\n")
 print(sessionInfo())

@@ -1,3 +1,33 @@
+# simPath 2.1.0 — Journal de révision
+
+**2 décembre 2026** — Révision de l'interface et de la robustesse, avec mise à jour du manuel.
+
+## Corrections
+
+- **Données importées à échelles très différentes.** Au-delà d'un rapport de 1 000 entre variances, lavaan peut ne plus calculer les erreurs-types (le défaut de Glaces et noyades, corrigé le 27 novembre, venait de là). simPath le détecte à l'import, propose de diviser les plus grandes variables par une puissance de 10 (bouton *Changer ces unités*, modèle conservé, décision consignée au journal) et remplace le message d'échec par une explication et un remède (`diagnostic_echelles()`, `message_echelles()`).
+- **Précision des coefficients b.** Décimales choisies ligne par ligne selon l'erreur-type (`dec_se()`, `frd()`) : 0,013 (0,003) au lieu de 0,01 (0,00). Diagramme en b, tableau des coefficients et rapport.
+- **Résidus standardisés** à deux décimales : 1,957 n'apparaît plus « 2,0 » alors qu'il ne dépasse pas 1,96.
+- **Comparer** : test de différence au format français (« Δχ² = 40,52, p < 0,001 »), ligne en double supprimée.
+- **Effets indirects** : « — » au lieu d'un IC « [0,000 ; 0,000] » pour les paires sans chemin indirect.
+- **Répliquer l'étude** : vue simple en β (comme les histogrammes), détails techniques sur demande; virgule décimale sur les axes; méthode des indirects écrite une seule fois.
+- **Typographie** : plus d'espace parasite autour du gras et de l'italique (`strong()`/`em()` avec `.noWS = "outside"`).
+
+## Lisibilité
+
+- Panneau latéral collant, qui défile indépendamment de la page (écrans d'au moins 768 px) : le diagramme reste visible pendant qu'on change un réglage. Barre de navigation collante.
+- Textes du diagramme agrandis (R², termes d'erreur, r, covariances).
+- Coefficients en pleine largeur sous l'ajustement global.
+- Comparer : diagrammes lisibles, l'un sous l'autre; flèches propres à un seul modèle en violet épais; méthode repliée sous *Détails de la méthode*.
+
+## Pédagogie
+
+- Effets direct, indirect et total affichés dès qu'un modèle est estimé (`effets_ponctuels()`); le bouton devient *Calculer les intervalles (bootstrap)*. Les paires avec chemin indirect viennent en tête (`ordonner_effets()`), et le rapport reprend ces effets en attendant le bootstrap.
+
+## Tests et manuel
+
+- `tests/test-statistics.R` : 17 groupes (trois nouveaux : chaque scénario s'estime sans avertissement à N = 60 et 400; diagnostic et remède des échelles; décimales et effets ponctuels identiques au bootstrap). Correction d'un test qui écrasait la fonction `fr()`.
+- Manuel : 24 captures refaites et une nouvelle (`ch12_echelles.png`); textes ajustés (parcours, ch. 5, 6, 8, 12, annexe D); `REF_VERSION` 3.1; `valider-manuel.R` vérifie désormais que chaque capture citée existe au lieu d'interdire les captures.
+
 # simPath 2.0.0 — Journal de révision
 
 **27 novembre 2026** — Révision coordonnée de l'application, du manuel et du matériel de transfert à la recherche.

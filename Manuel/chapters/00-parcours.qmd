@@ -54,10 +54,10 @@ diagramme_simple(SC$reussite$depart, SC$reussite$vars$nom,
 
 ## Étape 2 — Le verdict d'ajustement {#sec-parcours-verdict}
 
-L'onglet **Ajustement et coefficients**, ouvert par défaut, donne à gauche l'**Ajustement global**. Le modèle de l'équipe obtient `r ajust(D)`. Le verdict, sur fond rouge, indique que plusieurs indices n'atteignent pas leurs repères et invite à examiner les résidus avant de modifier le modèle (@fig-app-p0-ajustement).
+L'onglet **Ajustement et coefficients**, ouvert par défaut, commence par l'**Ajustement global**. Le modèle de l'équipe obtient `r ajust(D)`. Le verdict, sur fond rouge, indique que plusieurs indices n'atteignent pas leurs repères et invite à examiner les résidus avant de modifier le modèle (@fig-app-p0-ajustement).
 
 
-![L’onglet **Ajustement et coefficients** pour le modèle de départ : à gauche l’ajustement global et son verdict sur fond rouge; à droite les coefficients b et β avec leurs intervalles de confiance.](images/app/p0_ajustement.png){#fig-app-p0-ajustement fig-alt="Capture d’écran de simPath : L’onglet Ajustement et coefficients pour le modèle de départ : à gauche l’ajustement global et son verdict sur fond rouge; à droite les coefficients b et β avec leurs intervalles de confiance"}
+![L’onglet **Ajustement et coefficients** pour le modèle de départ : en haut, l’ajustement global et son verdict sur fond rouge; dessous, sur toute la largeur, les coefficients b et β avec leurs intervalles de confiance.](images/app/p0_ajustement.png){#fig-app-p0-ajustement fig-alt="Capture d’écran de simPath : L’onglet Ajustement et coefficients pour le modèle de départ : en haut, l’ajustement global et son verdict sur fond rouge; dessous, sur toute la largeur, les coefficients b et β avec leurs intervalles de confiance"}
 
 Que veut dire « reproduire » ? Un modèle de chemins fait des **prédictions** sur les corrélations : si la réussite ne dépend que de l'effort, alors la corrélation entre SSE et réussite doit être faible, puisqu'elle ne passe que par une longue chaîne de coefficients modestes. Le χ² évalue l'écart entre les moments observés et ceux que le modèle reproduit. Sous les hypothèses du test, un écart au moins aussi grand serait peu probable si les restrictions étaient exactes dans la population (chapitre 3).
 

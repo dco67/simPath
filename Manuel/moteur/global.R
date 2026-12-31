@@ -425,6 +425,39 @@ diagnostiquer_fit <- function(fit, edges, vars, inference = TRUE, warnings = cha
        reasons=unique(reasons),warnings=unique(warnings),B=B,Sigma=Sigma,Psi=Psi)
 }
 
+# ── Échelles très différentes ────────────────────────────────────────────
+# Au-delà d'un rapport de 1 000 entre la plus grande et la plus petite variance,
+# lavaan avertit et peut ne plus inverser la matrice d'information (erreurs-types
+# indisponibles). On repère les variables trop « grandes » et on propose de les
+# diviser par une puissance de 10 : coefficients standardisés, χ² et R² inchangés.
+SEUIL_ECHELLES <- 1000
+UNITES_DIX <- c("dizaines", "centaines", "milliers", "dizaines de milliers",
+                "centaines de milliers", "millions", "dizaines de millions", "centaines de millions", "milliards")
+diagnostic_echelles <- function(d) {
+  v <- vapply(d, function(x) if (is.numeric(x)) stats::var(x, na.rm = TRUE) else NA_real_, numeric(1))
+  v <- v[is.finite(v) & v > 0]
+  if (length(v) < 2) return(list(probleme = FALSE, ratio = 1, diviseurs = numeric()))
+  ratio <- max(v) / min(v)
+  l <- log10(sqrt(v)); ref <- min(l)
+  k <- ifelse(l - ref > 1.5, pmin(9, floor(l - ref - 0.5)), 0)
+  div <- 10^k[k > 0]; names(div) <- names(v)[k > 0]
+  list(probleme = ratio > SEUIL_ECHELLES, ratio = ratio, var = v, diviseurs = div,
+       plus_grande = names(v)[which.max(v)], plus_petite = names(v)[which.min(v)])
+}
+texte_diviseurs <- function(div, lib = identity) {
+  if (!length(div)) return("")
+  paste(sprintf("%s ÷ %s (en %s)", lib(names(div)),
+                formatC(div, format = "d", big.mark = "\u00a0"), UNITES_DIX[round(log10(div))]), collapse = " ; ")
+}
+message_echelles <- function(diag, lib = identity) {
+  sprintf(paste("Les variances des variables diffèrent d'un facteur d'environ %s (%s contre %s).",
+                "Avec des échelles aussi éloignées, lavaan ne parvient pas toujours à calculer les erreurs-types.",
+                "Changez l'unité des plus grandes variables : %s. Les coefficients standardisés, le χ² et les R² ne changent pas;",
+                "seuls les coefficients b et les moyennes changent d'unité."),
+          formatC(signif(diag$ratio, 2), format = "fg", big.mark = "\u00a0"),
+          lib(diag$plus_grande), lib(diag$plus_petite), texte_diviseurs(diag$diviseurs, lib))
+}
+
 ajuster_chemins <- function(d, edges, vars_tous = names(d), covs = NULL, mi_cov = FALSE,
                            estimator = "ML", missing = "listwise") {
   vars <- vars_tous
@@ -446,6 +479,7 @@ ajuster_chemins <- function(d, edges, vars_tous = names(d), covs = NULL, mi_cov 
   ds <- check; n_input <- nrow(ds); missing_count <- sum(is.na(as.matrix(ds)))
   if (opts$missing == "listwise") ds <- ds[stats::complete.cases(ds),,drop=FALSE]
   if (nrow(ds) < 3) return(statut_echec("Moins de trois observations utilisables."))
+  echelles <- diagnostic_echelles(ds)
   syn <- paste(syntaxe_lavaan(edges,vars,covs),collapse="\n")
   avert <- character()
   fit <- tryCatch(withCallingHandlers(
@@ -453,8 +487,13 @@ ajuster_chemins <- function(d, edges, vars_tous = names(d), covs = NULL, mi_cov 
       missing=if (opts$missing=="fiml") "fiml" else "listwise",
       fixed.x=FALSE,meanstructure=TRUE,auto.cov.y=FALSE),
     warning=function(w){avert <<- c(avert,conditionMessage(w));invokeRestart("muffleWarning")}),error=function(e)e)
-  if (inherits(fit,"error")) return(statut_echec(paste("Estimation impossible :",conditionMessage(fit)),warnings=avert))
+  if (inherits(fit,"error")) {
+    if (echelles$probleme) { r <- statut_echec(message_echelles(echelles),warnings=avert); r$echelles <- echelles; return(r) }
+    return(statut_echec(paste("Estimation impossible :",conditionMessage(fit)),warnings=avert))
+  }
   diagnostic <- diagnostiquer_fit(fit,edges,vars,TRUE,avert)
+  if (!diagnostic$valid && echelles$probleme)
+    diagnostic$reasons <- c(message_echelles(echelles), diagnostic$reasons)
   n <- as.integer(lavaan::lavInspect(fit,"nobs"))
   base <- list(ok=diagnostic$valid,fit=fit,diagnostic=diagnostic,
     msg=paste(diagnostic$reasons,collapse=" "),non_ident=!diagnostic$identified,
@@ -464,7 +503,7 @@ ajuster_chemins <- function(d, edges, vars_tous = names(d), covs = NULL, mi_cov 
     syntaxe=syn,options=opts,estimator=opts$estimator,missing=opts$missing,
     signature_modele=signature_modele(edges,vars,covs,opts),
     data_id=empreinte_objet(ds),sample_cov=if (!anyNA(ds)) stats::cov(ds) else NULL,
-    arcs_bow=paires_arc(edges,covs),isoles=setdiff(vars,c(edges$de,edges$vers)),
+    arcs_bow=paires_arc(edges,covs),isoles=setdiff(vars,c(edges$de,edges$vers)),echelles=echelles,
     echelle="b : unités originales; beta : std.all (variances impliquées par le modèle)")
   if (!diagnostic$valid) return(base)
   pe <- lavaan::parameterEstimates(fit,standardized=TRUE)
@@ -627,6 +666,39 @@ decomposer_effets <- function(d, edges, B_boot = 500, graine = 1, covs = NULL,
 
 
 
+# Effets ponctuels (sans bootstrap) : mêmes matrices et même convention std.all
+# que decomposer_effets, calculés à partir de l'estimation courante. Les colonnes
+# d'intervalles sont présentes et vides (NA).
+effets_ponctuels <- function(res) {
+  if (is.null(res) || !isTRUE(res$ok)) return(NULL)
+  edges <- res$edges; vars <- res$vars
+  c0 <- coefs_fleches(res)
+  Bs <- matrice_B(edges, c0$beta, vars); Br <- matrice_B(edges, c0$b, vars)
+  Ts <- effets_totaux(Bs); Tr <- effets_totaux(Br)
+  pairs <- paires_structurelles(edges, vars)
+  if (!nrow(pairs)) return(NULL)
+  na <- rep(NA_real_, nrow(pairs))
+  data.frame(cause = colnames(Ts)[pairs[, 2]], effet = rownames(Ts)[pairs[, 1]],
+    direct = Bs[pairs], indirect = Ts[pairs] - Bs[pairs], total = Ts[pairs],
+    ind_lo = na, ind_hi = na, tot_lo = na, tot_hi = na,
+    direct_b = Br[pairs], indirect_b = Tr[pairs] - Br[pairs], total_b = Tr[pairs],
+    ind_b_lo = na, ind_b_hi = na, tot_b_lo = na, tot_b_hi = na,
+    dir_lo = na, dir_hi = na, dir_b_lo = na, dir_b_hi = na, stringsAsFactors = FALSE)
+}
+# Ordre d'affichage : paires reliées par au moins un chemin indirect d'abord
+# (de l'indirect le plus fort au plus faible), puis les effets purement directs.
+ordonner_effets <- function(e, edges) {
+  if (is.null(e) || !nrow(e)) return(e)
+  a <- attributes(e)[setdiff(names(attributes(e)), c("names", "row.names", "class"))]
+  ind <- vapply(seq_len(nrow(e)), function(i)
+    length(chemins_paire(edges, e$cause[i], e$effet[i], non_causal = FALSE)$ind) > 0, logical(1))
+  e$a_indirect <- ind
+  e <- e[order(!ind, -abs(e$indirect), -abs(e$total)), , drop = FALSE]
+  rownames(e) <- NULL
+  for (k in names(a)) attr(e, k) <- a[[k]]
+  e
+}
+
 # ── Décomposition d'une corrélation (règle de traçage) ──────────────────
 # r observé = r reproduit + résidu ; r reproduit = effet causal total
 # (direct + indirect, si l'une est en amont de l'autre) + partie non causale
@@ -772,7 +844,7 @@ compare_modeles <- function(a,b) {
   if(!all(is.finite(c(stat,pv,df)))||stat< -1e-7||df<=0) {out$message<-"Le test natif retourne un résultat invalide : comparaison inférentielle refusée.";return(out)}
   out$ok<-TRUE;out$nested<-TRUE;out$statistic<-max(stat,0);out$df<-df;out$pvalue<-pv;out$warnings<-warns
   out$method<-paste(rel$method,"; lavTestLRT",if(identical(a$options$estimator,"MLR"))"avec correction robuste" else "ML")
-  out$message<-sprintf("Le modèle %d est le modèle restreint. Test de différence natif : Δχ² = %.3f, Δddl = %d, p = %.4g. %s",rel$restricted,out$statistic,df,pv,
+  out$message<-sprintf("Le modèle %d est le modèle restreint. Test de différence : Δχ² = %s, Δddl = %d, p %s. %s",rel$restricted,fr(out$statistic),as.integer(df),fpe(pv),
     if(pv<.05)"Les restrictions dégradent l'ajustement; leur pertinence scientifique reste à discuter." else "Les données ne mettent pas en évidence de dégradation; cela ne prouve pas l'absence d'effet.")
   out
 }
@@ -798,6 +870,14 @@ lecture_ajustement <- function(fm) {
 }
 
 fr <- function(x, d = 2) { x <- round(x, d) + 0; x[x == 0] <- 0; formatC(x, format = "f", digits = d, decimal.mark = ",") }
+# Décimales d'un coefficient non standardisé, ligne par ligne : au moins 2, et
+# assez pour que l'erreur-type garde un chiffre significatif (0,013 et 0,003
+# plutôt que 0,01 et 0,00). Plafond de 5.
+dec_se <- function(se) {
+  d <- ifelse(is.finite(se) & se > 0, -floor(log10(se)), 2)
+  as.integer(pmin(5, pmax(2, d)))
+}
+frd <- function(x, d) vapply(seq_along(x), function(i) if (is.na(x[i])) "\u2014" else fr(x[i], d[(i - 1) %% length(d) + 1]), "")
 fp <- function(p) ifelse(p < .001, "<\u00a00,001", fr(p, 3))   # espace insécable : pas de coupure
 fpe <- function(p) ifelse(p < .001, "<\u00a00,001", paste("=", fr(p, 3)))
 # « de motivation », mais « d'effort » : élision devant voyelle

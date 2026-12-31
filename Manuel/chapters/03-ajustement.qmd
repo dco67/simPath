@@ -102,7 +102,7 @@ Le modèle saturé contient toutes les flèches compatibles avec un ordre causal
 Le bouton **Modèle saturé (toutes les flèches)** ajoute toutes les flèches dans l'ordre de présentation des variables du scénario. L'application affiche alors : *Modèle saturé (0 degré de liberté) : il reproduit exactement les corrélations observées. Son ajustement ne peut pas être testé; seuls les coefficients et les R² sont informatifs.*
 :::
 
-![Le bloc **Ajustement global** du modèle saturé : χ² nul pour 0 ddl, CFI de 1, et un message qui rappelle que cet ajustement ne peut pas être testé.](images/app/ch3_sature_ajust.png){#fig-app-ch3-sature-ajust width="55%" fig-alt="Capture d’écran de simPath : Le bloc Ajustement global du modèle saturé : χ² nul pour 0 ddl, CFI de 1, et un message qui rappelle que cet ajustement ne peut pas être testé"}
+![Le bloc **Ajustement global** du modèle saturé : χ² nul pour 0 ddl, CFI de 1, et un message qui rappelle que cet ajustement ne peut pas être testé.](images/app/ch3_sature_ajust.png){#fig-app-ch3-sature-ajust width="80%" fig-alt="Capture d’écran de simPath : Le bloc Ajustement global du modèle saturé : χ² nul pour 0 ddl, CFI de 1, et un message qui rappelle que cet ajustement ne peut pas être testé"}
 
 
 ### Expérience déclic 2 — Parfait dans les deux sens {#sec-declic-2}
